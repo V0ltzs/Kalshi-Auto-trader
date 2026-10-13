@@ -1,7 +1,7 @@
 import re
 import threading
 from collections import defaultdict
-from datetime import datetime
+from datetime import UTC, datetime, timedelta
 from decimal import Decimal
 from functools import wraps
 from pathlib import Path
@@ -10,6 +10,9 @@ import numpy as np
 
 from ..domain import Forecast, utcnow
 from ..kalshi import DataUnavailable
+from ..research.archive import EvidenceArchive
+from ..sports.consensus import sportsbook_consensus
+from ..sports.providers import NBA_NAMES, NFL_NAMES
 from ..sports.types import NBA_ALIASES, NFL_ALIASES, team_code
 from .features import FEATURES, state_at
 from .models import load_model, train_models
@@ -28,6 +31,47 @@ def unavailable_forecast(reason):
     )
 
 
+def winner_rules_verified(market, game):
+    if market.market_type != "binary" or market.notional_value != 1 or not market.outcome_team:
+        return False
+    names = NFL_NAMES if game.league == "NFL" else NBA_NAMES
+    if game.home_team not in names or game.away_team not in names:
+        return False
+    overrides = {
+        "NFL": {"LAR": "Los Angeles R", "LAC": "Los Angeles C", "NYG": "New York G", "NYJ": "New York J"},
+        "NBA": {"LAL": "Los Angeles L", "LAC": "Los Angeles C", "POR": "Portland"},
+    }
+
+    def forms(team):
+        full = names[team]
+        city = overrides[game.league].get(team, full.rsplit(" ", 1)[0])
+        aliases = NFL_ALIASES if game.league == "NFL" else NBA_ALIASES
+        codes = {team, *[old for old, new in aliases.items() if new == team]}
+        if team in {"LAC", "LAR", "LAL"}:
+            codes.add("LA")
+        return {full, city, *[code + " " + full.split()[-1] for code in codes]}
+
+    subject = market.yes_sub_title
+    primary = market.rules.split("\n", 1)[0]
+    rule = re.fullmatch(
+        r"If (.+?) wins the (.+?) vs (.+?) (?:Pro|professional) (Football|Basketball) game originally scheduled for (.+?), then the market resolves to Yes\.",
+        primary,
+    )
+    if not rule or subject != rule[1] or subject not in forms(market.outcome_team):
+        return False
+    if rule[4] != ("Football" if game.league == "NFL" else "Basketball"):
+        return False
+    if not (
+        (rule[2] in forms(game.home_team) and rule[3] in forms(game.away_team))
+        or (rule[3] in forms(game.home_team) and rule[2] in forms(game.away_team))
+    ):
+        return False
+    try:
+        return datetime.strptime(rule[5], "%b %d, %Y").date() == game.game_date
+    except ValueError:
+        return False
+
+
 def synchronized(function):
     @wraps(function)
     def locked(self, *args, **kwargs):
@@ -41,6 +85,7 @@ class ForecastService:
     def __init__(self, settings, store):
         self.lock = threading.RLock()
         self.settings, self.store = settings, store
+        self.evidence = EvidenceArchive(settings.research_directory)
         self.models = {}
         self.metadata = {}
         self.states = {}
@@ -90,6 +135,10 @@ class ForecastService:
         parts = market.ticker.upper().split("-")
         if len(parts) < 3 or not re.fullmatch(r"KX(NFL|NBA)(GAME|SPREAD|TOTAL)", parts[0]):
             return None
+        if not parts[0].startswith("KX" + market.league) or market.event_ticker.upper() != "-".join(
+            parts[:2]
+        ):
+            return None
         match = re.fullmatch(r"(\d{2})([A-Z]{3})(\d{2})([A-Z]{4,8})", parts[1])
         if not match:
             return None
@@ -135,7 +184,48 @@ class ForecastService:
             return unavailable_forecast(
                 "No unambiguous scheduled game-winner mapping; spreads, totals and propositions require separate models"
             )
-        return self.for_game(game, market.outcome_team)
+        if not winner_rules_verified(market, game):
+            return unavailable_forecast(
+                "Winner contract rules, subject, or one-dollar binary payout are unverified"
+            )
+        market.rules_verified = True
+        forecast = self.for_game(game, market.outcome_team)
+        if market.quote_source == "kalshi-public-rest" and market.fee_verified:
+            book = self.evidence.save(
+                "books",
+                market.model_dump(mode="json"),
+                "Kalshi current public REST orderbook + market/event/series metadata",
+                market.observed_at,
+            )
+            meta = self.metadata.get(game.league, {})
+            through = meta.get("training_results_through")
+            # Date-only coverage is rounded to the end of that UTC date;
+            # strict replay must not pretend a more precise cutoff was recorded.
+            through = (
+                (datetime.fromisoformat(through).replace(tzinfo=UTC) + timedelta(days=1)).isoformat()
+                if through
+                else None
+            )
+            self.evidence.save(
+                "decisions",
+                {
+                    "ticker": market.ticker,
+                    "forecast": forecast.model_dump(mode="json"),
+                    "book_sha256": book["sha256"],
+                    "model_trained_at": meta.get("trained_at"),
+                    "training_results_through": through,
+                    "features_available_at": forecast.timestamp.isoformat(),
+                    "feature_availability": "Results downloaded before this recorded forecast; historical release times remain imputed",
+                    "provenance": "recorded-pregame"
+                    if game.starts_at > forecast.timestamp
+                    else "unavailable",
+                    "schedule_calculated_fees": True,
+                    "actual_paid_fees": False,
+                },
+                "Recorded independent forecast; no order submission",
+                forecast.timestamp,
+            )
+        return forecast
 
     @synchronized
     def for_game(self, game, team):
@@ -158,6 +248,14 @@ class ForecastService:
         disagreement = float(np.std(components))
         low = max(0, min(p, low) - disagreement)
         high = min(1, max(p, high) + disagreement)
+        opponent = game.away_team if team == game.home_team else game.home_team
+        other_x = state.vector(game, opponent)
+        other_p = float(model.predict(other_x)[0])
+        other_low, _, other_n = model.interval(other_p)
+        other_disagreement = float(np.std(model.components(other_x)[0]))
+        # NFL ties pay half, not a full NO win. Opponent strict wins bound full
+        # NO payout conservatively; tie and cancellation payouts add no assumed EV.
+        no_low = max(0, min(1 - p, other_low - other_disagreement))
         warnings = []
         quality = 40 if meta["validated"] else 20
         last = [state.last_available.get(code) for code in (game.home_team, game.away_team)]
@@ -186,14 +284,16 @@ class ForecastService:
             ]
             if len(reports) < (40 if league == "NFL" else 12):
                 warnings.append(f"{code}: fresh injury/roster coverage missing")
-            injured.extend(r for r in reports if r.status.lower() not in {"healthy", "active", "probable"})
-        if not any("coverage" in w for w in warnings):
+            if any(r.status.lower() == "unknown" for r in reports):
+                warnings.append(f"{code}: injury status missing for roster players")
+            injured.extend(r for r in reports if r.status.lower() not in {"healthy", "active", "unknown"})
+        if not any("coverage" in w or "injury status missing" in w for w in warnings):
             quality += 20
         if injured:
             warnings.append(
                 "Unresolved injuries cannot be quantified by the current historical-results model"
             )
-        if n < 30:
+        if n < 30 or other_n < 30:
             warnings.append("Insufficient independent uncertainty-bin observations")
         last_test = datetime.fromisoformat(meta["walk_forward"][-1]["last_test_date"])
         if (now - last_test).total_seconds() > 365 * 86400:
@@ -208,13 +308,14 @@ class ForecastService:
             f"Independent Elo/logistic/boosted/Bayesian ensemble; outcome {team} wins",
             *[f"{name}: logistic log-odds contribution {value:+.3f}" for name, value in ranked],
             f"Uncertainty from separate historical bin: {n:g} effective games; 90% interval [{low:.3f}, {high:.3f}]",
+            "YES and NO use separate team-win lower bounds; partial tie/fair-price payouts are excluded from expected profit",
             *warnings,
         ]
         return Forecast(
             raw_probability=Decimal(str(raw)),
             calibrated_probability=Decimal(str(p)),
             conservative_probability=Decimal(str(low)),
-            no_conservative_probability=Decimal(str(1 - high)),
+            no_conservative_probability=min(Decimal(str(no_low)), 1 - Decimal(str(p))),
             uncertainty=Decimal(str(min(1, max(p - low, high - p)))),
             disagreement=Decimal(str(disagreement)),
             data_quality=min(100, quality),
@@ -257,6 +358,7 @@ class ForecastService:
                 }
                 for q in quotes
             ],
+            "sportsbook_consensus": sportsbook_consensus(game, self.store.records("odds", game.league), now),
         }
 
     @synchronized

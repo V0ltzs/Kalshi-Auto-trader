@@ -1,0 +1,805 @@
+{
+  "observed_at": "2026-10-13T18:52:37.043157+00:00",
+  "mode": "paper",
+  "live_enabled": false,
+  "orders_submitted": 0,
+  "credential_presence": {
+    "sportsdataio": true,
+    "odds_api": true
+  },
+  "sportsdataio_production_access": false,
+  "licensed_feeds": {
+    "sportsdataio-NFL": {
+      "status": "unavailable",
+      "error": "Production data entitlement must be confirmed; scrambled trial data is prohibited"
+    },
+    "odds-NFL": {
+      "status": "ok",
+      "quotes": 125
+    },
+    "sportsdataio-NBA": {
+      "status": "unavailable",
+      "error": "Production data entitlement must be confirmed; scrambled trial data is prohibited"
+    },
+    "odds-NBA": {
+      "status": "ok",
+      "quotes": 134
+    }
+  },
+  "leagues": {
+    "NFL": {
+      "games": 7548,
+      "team_statistics": 32,
+      "injury_records": 0,
+      "stored_odds_quotes": 125,
+      "matched_schedule_events": 14,
+      "sufficient_consensus_events": 14,
+      "example_consensus": {
+        "game_id": "NFL:2026-10-15:SEA:DEN",
+        "available": true,
+        "reason": null,
+        "groups": [
+          {
+            "outcome_set": "home/away",
+            "bookmakers": [
+              "betmgm",
+              "betonlineag",
+              "betrivers",
+              "betus",
+              "bovada",
+              "draftkings",
+              "fanduel",
+              "lowvig",
+              "mybookieag"
+            ],
+            "bookmaker_count": 9,
+            "sufficient_books": true,
+            "home_probability": 0.43444730077120824,
+            "away_probability": 0.5655526992287918,
+            "draw_probability": null,
+            "home_probability_range": [
+              0.4177215189873418,
+              0.4373401534526854
+            ],
+            "method": "Proportional no-vig per book, equal-book median, normalized outcome vector",
+            "probability_semantics": "NFL two-way odds may refund ties; probabilities may be conditional on no tie",
+            "settlement_equivalence_verified": false
+          }
+        ],
+        "rejected": {
+          "wrong_game": 116,
+          "stale_or_future": 0,
+          "unauthorized_source": 0
+        },
+        "used_in_model_or_eligibility": false
+      }
+    },
+    "NBA": {
+      "games": 20350,
+      "team_statistics": 30,
+      "injury_records": 0,
+      "stored_odds_quotes": 134,
+      "matched_schedule_events": 11,
+      "sufficient_consensus_events": 11,
+      "example_consensus": {
+        "game_id": "NBA:2026-10-20:BOS:DET",
+        "available": true,
+        "reason": null,
+        "groups": [
+          {
+            "outcome_set": "home/away",
+            "bookmakers": [
+              "betmgm",
+              "betrivers",
+              "bovada",
+              "draftkings",
+              "fanduel",
+              "mybookieag"
+            ],
+            "bookmaker_count": 6,
+            "sufficient_books": true,
+            "home_probability": 0.5324675324675325,
+            "away_probability": 0.4675324675324676,
+            "draw_probability": null,
+            "home_probability_range": [
+              0.5194805194805195,
+              0.5364583333333334
+            ],
+            "method": "Proportional no-vig per book, equal-book median, normalized outcome vector",
+            "probability_semantics": "Outcome probabilities; provider settlement rules still require verification",
+            "settlement_equivalence_verified": false
+          }
+        ],
+        "rejected": {
+          "wrong_game": 128,
+          "stale_or_future": 0,
+          "unauthorized_source": 0
+        },
+        "used_in_model_or_eligibility": false
+      }
+    }
+  },
+  "quote_checks": [
+    {
+      "market": {
+        "ticker": "KXNFLGAME-26OCT26DALPHI-PHI",
+        "event_ticker": "KXNFLGAME-26OCT26DALPHI",
+        "league": "NFL",
+        "title": "Philadelphia wins",
+        "rules": "If Philadelphia wins the Dallas vs Philadelphia Pro Football game originally scheduled for Oct 26, 2026, then the market resolves to Yes.\nThe following market refers to the team who wins the Dallas vs Philadelphia Pro Football game originally scheduled for Oct 26, 2026. If the game ends in a tie, the market will resolve to $0.50 for each team. If the game is postponed but begins within 48 hours from its originally scheduled start time, the market will remain open and resolve based on the official final result. If the game is not started within 48 hours, the market will resolve to a fair price.\n\nKalshi is not affiliated, associated, authorized, endorsed by, or in any way officially connected with the Governing League. All trademarks, logos, and brand names are the property of their respective owners.",
+        "status": "active",
+        "close_time": "2026-10-29T00:15:00Z",
+        "observed_at": "2026-10-13T18:52:42.953123Z",
+        "yes_bid": "0.4700",
+        "yes_ask": "0.5100",
+        "no_bid": "0.4900",
+        "no_ask": "0.5300",
+        "volume": "160.52",
+        "yes_asks": [
+          {
+            "price": "0.5100",
+            "quantity": 3600
+          },
+          {
+            "price": "0.5200",
+            "quantity": 10624
+          },
+          {
+            "price": "0.6100",
+            "quantity": 436
+          },
+          {
+            "price": "0.6200",
+            "quantity": 1000
+          },
+          {
+            "price": "0.6300",
+            "quantity": 640
+          },
+          {
+            "price": "0.7500",
+            "quantity": 100
+          },
+          {
+            "price": "0.7700",
+            "quantity": 300
+          },
+          {
+            "price": "0.8500",
+            "quantity": 500
+          },
+          {
+            "price": "0.8800",
+            "quantity": 510
+          },
+          {
+            "price": "0.9400",
+            "quantity": 608
+          },
+          {
+            "price": "0.9500",
+            "quantity": 1405
+          },
+          {
+            "price": "0.9600",
+            "quantity": 770
+          },
+          {
+            "price": "0.9700",
+            "quantity": 920
+          },
+          {
+            "price": "0.9800",
+            "quantity": 8337
+          },
+          {
+            "price": "0.9900",
+            "quantity": 1072672
+          }
+        ],
+        "no_asks": [
+          {
+            "price": "0.5300",
+            "quantity": 13400
+          },
+          {
+            "price": "0.5400",
+            "quantity": 785
+          },
+          {
+            "price": "0.5500",
+            "quantity": 250
+          },
+          {
+            "price": "0.5600",
+            "quantity": 278
+          },
+          {
+            "price": "0.7000",
+            "quantity": 1
+          },
+          {
+            "price": "0.7100",
+            "quantity": 1
+          },
+          {
+            "price": "0.7200",
+            "quantity": 141
+          },
+          {
+            "price": "0.7300",
+            "quantity": 1
+          },
+          {
+            "price": "0.7400",
+            "quantity": 1
+          },
+          {
+            "price": "0.7500",
+            "quantity": 2
+          },
+          {
+            "price": "0.7600",
+            "quantity": 202
+          },
+          {
+            "price": "0.7700",
+            "quantity": 502
+          },
+          {
+            "price": "0.7800",
+            "quantity": 2
+          },
+          {
+            "price": "0.7900",
+            "quantity": 2
+          },
+          {
+            "price": "0.8000",
+            "quantity": 7
+          },
+          {
+            "price": "0.8100",
+            "quantity": 2
+          },
+          {
+            "price": "0.8200",
+            "quantity": 2
+          },
+          {
+            "price": "0.8300",
+            "quantity": 2
+          },
+          {
+            "price": "0.8400",
+            "quantity": 3
+          },
+          {
+            "price": "0.8500",
+            "quantity": 503
+          },
+          {
+            "price": "0.8600",
+            "quantity": 3
+          },
+          {
+            "price": "0.8700",
+            "quantity": 3
+          },
+          {
+            "price": "0.8800",
+            "quantity": 504
+          },
+          {
+            "price": "0.8900",
+            "quantity": 4
+          },
+          {
+            "price": "0.9000",
+            "quantity": 5
+          },
+          {
+            "price": "0.9100",
+            "quantity": 5
+          },
+          {
+            "price": "0.9200",
+            "quantity": 6
+          },
+          {
+            "price": "0.9300",
+            "quantity": 7
+          },
+          {
+            "price": "0.9400",
+            "quantity": 560
+          },
+          {
+            "price": "0.9500",
+            "quantity": 406
+          },
+          {
+            "price": "0.9600",
+            "quantity": 762
+          },
+          {
+            "price": "0.9700",
+            "quantity": 389
+          },
+          {
+            "price": "0.9800",
+            "quantity": 9272
+          },
+          {
+            "price": "0.9900",
+            "quantity": 1123495
+          }
+        ],
+        "correlation_groups": [
+          "game:NFL:2026-10-26:DAL:PHI",
+          "team:NFL:PHI:2026-W44",
+          "team:NFL:DAL:2026-W44"
+        ],
+        "game_id": "NFL:2026-10-26:DAL:PHI",
+        "outcome_team": "PHI",
+        "fee_verified": true,
+        "fee_multiplier": "1",
+        "market_type": "binary",
+        "notional_value": "1.0000",
+        "yes_sub_title": "Philadelphia",
+        "rules_verified": true,
+        "quote_source": "kalshi-public-rest",
+        "fee_type": "quadratic_with_maker_fees"
+      },
+      "forecast": {
+        "raw_probability": "0.6556668241402035",
+        "calibrated_probability": "0.642559833712988",
+        "conservative_probability": "0.5918030343268753",
+        "uncertainty": "0.20827207970216033",
+        "no_conservative_probability": "0.16900647854501866",
+        "basis": "independent-sports",
+        "disagreement": "0.05075679938611265",
+        "data_quality": 80,
+        "model_version": "nfl-sports-results-v2-tail1-20261013T185125-72cad0d4df58",
+        "timestamp": "2026-10-13T18:52:42.953455Z",
+        "validated": true,
+        "provisional": true,
+        "factors": [
+          "Independent Elo/logistic/boosted/Bayesian ensemble; outcome PHI wins",
+          "home_advantage: logistic log-odds contribution +0.300",
+          "recent_scoring_difference: logistic log-odds contribution -0.198",
+          "elo_difference: logistic log-odds contribution +0.171",
+          "Uncertainty from separate historical bin: 89 effective games; 90% interval [0.592, 0.851]",
+          "YES and NO use separate team-win lower bounds; partial tie/fair-price payouts are excluded from expected profit",
+          "PHI: fresh injury/roster coverage missing",
+          "DAL: fresh injury/roster coverage missing"
+        ]
+      }
+    },
+    {
+      "market": {
+        "ticker": "KXNBAGAME-26OCT20OKCSAS-SAS",
+        "event_ticker": "KXNBAGAME-26OCT20OKCSAS",
+        "league": "NBA",
+        "title": "San Antonio wins",
+        "rules": "If San Antonio wins the Oklahoma City vs San Antonio Pro Basketball game originally scheduled for Oct 20, 2026, then the market resolves to Yes.\nIf the game is postponed but begins within 48 hours of its originally scheduled start time, the market will remain open and resolve based on the official final result. If the game is cancelled or not started within 48 hours of its originally scheduled start, all markets will resolve to a fair price.\n\nKalshi is not affiliated, associated, authorized, endorsed by, or in any way officially connected with the Governing League. All trademarks, logos, and brand names are the property of their respective owners.",
+        "status": "active",
+        "close_time": "2026-10-23T01:30:00Z",
+        "observed_at": "2026-10-13T18:52:44.971347Z",
+        "yes_bid": "0.5500",
+        "yes_ask": "0.5600",
+        "no_bid": "0.4400",
+        "no_ask": "0.4500",
+        "volume": "17732.00",
+        "yes_asks": [
+          {
+            "price": "0.5600",
+            "quantity": 13997
+          },
+          {
+            "price": "0.5700",
+            "quantity": 1628
+          },
+          {
+            "price": "0.5800",
+            "quantity": 3611
+          },
+          {
+            "price": "0.5900",
+            "quantity": 2105
+          },
+          {
+            "price": "0.6000",
+            "quantity": 251
+          },
+          {
+            "price": "0.6100",
+            "quantity": 938
+          },
+          {
+            "price": "0.6200",
+            "quantity": 1544
+          },
+          {
+            "price": "0.6400",
+            "quantity": 750
+          },
+          {
+            "price": "0.6500",
+            "quantity": 7748
+          },
+          {
+            "price": "0.6700",
+            "quantity": 605
+          },
+          {
+            "price": "0.6900",
+            "quantity": 556
+          },
+          {
+            "price": "0.7100",
+            "quantity": 96
+          },
+          {
+            "price": "0.7200",
+            "quantity": 907
+          },
+          {
+            "price": "0.7300",
+            "quantity": 1990
+          },
+          {
+            "price": "0.7400",
+            "quantity": 1990
+          },
+          {
+            "price": "0.7500",
+            "quantity": 2062
+          },
+          {
+            "price": "0.7600",
+            "quantity": 1990
+          },
+          {
+            "price": "0.7700",
+            "quantity": 1990
+          },
+          {
+            "price": "0.7800",
+            "quantity": 1990
+          },
+          {
+            "price": "0.7900",
+            "quantity": 1998
+          },
+          {
+            "price": "0.8000",
+            "quantity": 2016
+          },
+          {
+            "price": "0.8100",
+            "quantity": 1990
+          },
+          {
+            "price": "0.8200",
+            "quantity": 32117
+          },
+          {
+            "price": "0.8300",
+            "quantity": 15764
+          },
+          {
+            "price": "0.8400",
+            "quantity": 16766
+          },
+          {
+            "price": "0.8500",
+            "quantity": 17866
+          },
+          {
+            "price": "0.8600",
+            "quantity": 19180
+          },
+          {
+            "price": "0.8700",
+            "quantity": 57731
+          },
+          {
+            "price": "0.8800",
+            "quantity": 22856
+          },
+          {
+            "price": "0.8900",
+            "quantity": 24362
+          },
+          {
+            "price": "0.9000",
+            "quantity": 26833
+          },
+          {
+            "price": "0.9100",
+            "quantity": 29800
+          },
+          {
+            "price": "0.9200",
+            "quantity": 33498
+          },
+          {
+            "price": "0.9300",
+            "quantity": 110239
+          },
+          {
+            "price": "0.9400",
+            "quantity": 44669
+          },
+          {
+            "price": "0.9500",
+            "quantity": 54105
+          },
+          {
+            "price": "0.9600",
+            "quantity": 67049
+          },
+          {
+            "price": "0.9700",
+            "quantity": 97714
+          },
+          {
+            "price": "0.9800",
+            "quantity": 148891
+          },
+          {
+            "price": "0.9900",
+            "quantity": 1594080
+          }
+        ],
+        "no_asks": [
+          {
+            "price": "0.4500",
+            "quantity": 17
+          },
+          {
+            "price": "0.4600",
+            "quantity": 505
+          },
+          {
+            "price": "0.4700",
+            "quantity": 1291
+          },
+          {
+            "price": "0.4800",
+            "quantity": 739
+          },
+          {
+            "price": "0.4900",
+            "quantity": 708
+          },
+          {
+            "price": "0.5000",
+            "quantity": 250
+          },
+          {
+            "price": "0.5300",
+            "quantity": 30
+          },
+          {
+            "price": "0.5500",
+            "quantity": 749
+          },
+          {
+            "price": "0.5800",
+            "quantity": 1
+          },
+          {
+            "price": "0.5900",
+            "quantity": 2
+          },
+          {
+            "price": "0.6000",
+            "quantity": 824
+          },
+          {
+            "price": "0.6100",
+            "quantity": 1135
+          },
+          {
+            "price": "0.6200",
+            "quantity": 1022
+          },
+          {
+            "price": "0.6300",
+            "quantity": 1990
+          },
+          {
+            "price": "0.6400",
+            "quantity": 1990
+          },
+          {
+            "price": "0.6500",
+            "quantity": 1990
+          },
+          {
+            "price": "0.6600",
+            "quantity": 1990
+          },
+          {
+            "price": "0.6700",
+            "quantity": 1990
+          },
+          {
+            "price": "0.6800",
+            "quantity": 1990
+          },
+          {
+            "price": "0.6900",
+            "quantity": 2139
+          },
+          {
+            "price": "0.7000",
+            "quantity": 1993
+          },
+          {
+            "price": "0.7100",
+            "quantity": 2017
+          },
+          {
+            "price": "0.7200",
+            "quantity": 1994
+          },
+          {
+            "price": "0.7300",
+            "quantity": 1990
+          },
+          {
+            "price": "0.7400",
+            "quantity": 1990
+          },
+          {
+            "price": "0.7500",
+            "quantity": 18569
+          },
+          {
+            "price": "0.7600",
+            "quantity": 10657
+          },
+          {
+            "price": "0.7700",
+            "quantity": 11149
+          },
+          {
+            "price": "0.7800",
+            "quantity": 11630
+          },
+          {
+            "price": "0.7900",
+            "quantity": 12184
+          },
+          {
+            "price": "0.8000",
+            "quantity": 12789
+          },
+          {
+            "price": "0.8100",
+            "quantity": 13462
+          },
+          {
+            "price": "0.8200",
+            "quantity": 14217
+          },
+          {
+            "price": "0.8300",
+            "quantity": 16126
+          },
+          {
+            "price": "0.8400",
+            "quantity": 46094
+          },
+          {
+            "price": "0.8500",
+            "quantity": 17051
+          },
+          {
+            "price": "0.8600",
+            "quantity": 18269
+          },
+          {
+            "price": "0.8700",
+            "quantity": 20186
+          },
+          {
+            "price": "0.8800",
+            "quantity": 21614
+          },
+          {
+            "price": "0.8900",
+            "quantity": 23752
+          },
+          {
+            "price": "0.9000",
+            "quantity": 25577
+          },
+          {
+            "price": "0.9100",
+            "quantity": 28418
+          },
+          {
+            "price": "0.9200",
+            "quantity": 100410
+          },
+          {
+            "price": "0.9300",
+            "quantity": 36543
+          },
+          {
+            "price": "0.9400",
+            "quantity": 42639
+          },
+          {
+            "price": "0.9500",
+            "quantity": 51654
+          },
+          {
+            "price": "0.9600",
+            "quantity": 67941
+          },
+          {
+            "price": "0.9700",
+            "quantity": 92504
+          },
+          {
+            "price": "0.9800",
+            "quantity": 141351
+          },
+          {
+            "price": "0.9900",
+            "quantity": 1516652
+          }
+        ],
+        "correlation_groups": [
+          "game:NBA:2026-10-20:OKC:SAS",
+          "team:NBA:SAS:2026-W43",
+          "team:NBA:OKC:2026-W43"
+        ],
+        "game_id": "NBA:2026-10-20:OKC:SAS",
+        "outcome_team": "SAS",
+        "fee_verified": true,
+        "fee_multiplier": "1",
+        "market_type": "binary",
+        "notional_value": "1.0000",
+        "yes_sub_title": "San Antonio",
+        "rules_verified": true,
+        "quote_source": "kalshi-public-rest",
+        "fee_type": "quadratic_with_maker_fees"
+      },
+      "forecast": {
+        "raw_probability": "0.5238063018603483",
+        "calibrated_probability": "0.5239743156635308",
+        "conservative_probability": "0.4400269542438959",
+        "uncertainty": "0.10962018664669249",
+        "no_conservative_probability": "0.3653684683441264",
+        "basis": "independent-sports",
+        "disagreement": "0.055540471158403215",
+        "data_quality": 60,
+        "model_version": "nba-sports-results-v2-tail1-20261013T185128-c3ed96a6f317",
+        "timestamp": "2026-10-13T18:52:44.971735Z",
+        "validated": true,
+        "provisional": true,
+        "factors": [
+          "Independent Elo/logistic/boosted/Bayesian ensemble; outcome SAS wins",
+          "home_advantage: logistic log-odds contribution +0.352",
+          "elo_difference: logistic log-odds contribution -0.217",
+          "recent_win_rate_difference: logistic log-odds contribution +0.107",
+          "Uncertainty from separate historical bin: 402 effective games; 90% interval [0.440, 0.634]",
+          "YES and NO use separate team-win lower bounds; partial tie/fair-price payouts are excluded from expected profit",
+          "SAS: current-season team statistics missing/stale",
+          "OKC: current-season team statistics missing/stale",
+          "SAS: fresh injury/roster coverage missing",
+          "OKC: fresh injury/roster coverage missing"
+        ]
+      }
+    }
+  ],
+  "kalshi_scanned_markets": 969,
+  "schedule_mapped_markets": 687,
+  "verified_winner_rules": 58
+}

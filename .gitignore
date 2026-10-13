@@ -17,4 +17,4 @@ test-results/
 .coverage
 coverage/
 *.tsbuildinfo
-research/
+/research/

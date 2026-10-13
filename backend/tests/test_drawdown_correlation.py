@@ -127,3 +127,18 @@ def test_next_utc_day_starts_at_previous_marked_equity(ledger, market, forecast,
     after = ledger.mark_positions({m.ticker: m})
     assert after["equity"] == before["equity"] and after["daily_pnl"] == 0
     assert after["daily_drawdown"] == 0
+
+
+def test_opposite_sides_and_sibling_winner_contracts_do_not_reduce_gross_exposure(ledger, market, forecast):
+    total = D(0)
+    for index, side in enumerate(["yes", "no", "yes"]):
+        m = fresh_book(market)
+        m.ticker = f"KXNFLGAME-SIBLING-{index}"
+        m.game_id = "same-game"
+        m.correlation_groups = ["game:same-game", "team:NFL:PHI:2026-W41"]
+        req = request(m, f"opposite-exposure-{index}", quantity=10)
+        req.side, req.limit_price = side, D(".52")
+        total += ledger.fill(req, m, forecast)["cost"]
+    p = ledger.portfolio()
+    assert p["exposure"] == total and p["group_exposures"]["game:same-game"] == total
+    assert p["group_exposures"]["team:NFL:PHI:2026-W41"] == total

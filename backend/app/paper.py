@@ -20,8 +20,9 @@ class RiskRejected(ValueError):
 
 
 class PaperEngine:
-    def __init__(self, engine, sessions, initial_cash: Decimal):
+    def __init__(self, engine, sessions, initial_cash: Decimal, clock=None):
         self.engine, self.sessions = engine, sessions
+        self.now = clock or (lambda: utcnow())
         with self.transaction() as session:
             account = session.get(Account, 1)
             if session.get(RiskPolicy, 1) is None:
@@ -36,7 +37,7 @@ class PaperEngine:
                         reserve=initial_cash * D(".30"),
                         realized_pnl=0,
                         day_pnl=0,
-                        day=utcnow().date().isoformat(),
+                        day=self.now().date().isoformat(),
                         day_equity=initial_cash,
                     )
                 )
@@ -56,8 +57,7 @@ class PaperEngine:
                 session.rollback()
                 raise
 
-    @staticmethod
-    def snapshot(session, account):
+    def snapshot(self, session, account):
         positions = list(session.scalars(select(Trade).where(Trade.status == "open")))
         exposure = sum((p.cost for p in positions), D(0))
         marked = D(0)
@@ -65,7 +65,7 @@ class PaperEngine:
         correlation_complete = True
         groups = {}
         event_exposures = {}
-        now = utcnow()
+        now = self.now()
         for position in positions:
             mark = session.get(PositionMark, position.request_id)
             if mark and mark.verified and 0 <= (now - aware(mark.observed_at)).total_seconds() <= 60:
@@ -82,7 +82,7 @@ class PaperEngine:
                 groups[group] = groups.get(group, D(0)) + position.cost
         equity = account.cash + marked
         unrealized = marked - exposure
-        day = utcnow().date().isoformat()
+        day = self.now().date().isoformat()
         baseline = session.get(EquityDay, day)
         if baseline is None:
             baseline = EquityDay(day=day, baseline_equity=account.day_equity, high_water=account.day_equity)
@@ -139,9 +139,8 @@ class PaperEngine:
             },
         }
 
-    @staticmethod
-    def roll_day(account, session=None):
-        today = utcnow().date().isoformat()
+    def roll_day(self, account, session=None):
+        today = self.now().date().isoformat()
         if account.day != today:
             marked = D(0)
             if session is not None:
@@ -169,13 +168,13 @@ class PaperEngine:
                 select(Trade).where(Trade.status == "open").order_by(Trade.created_at, Trade.request_id)
             ):
                 market = markets.get(trade.ticker)
-                verified = bool(market and market.fresh() and market.fee_verified)
+                verified = bool(market and market.fresh(self.now()) and market.fee_verified)
                 mark = session.get(PositionMark, trade.request_id)
                 value = liquidation(trade, market, consumed) if verified else D(0)
                 if mark:
                     mark.liquidation_value, mark.observed_at, mark.verified = (
                         value,
-                        market.observed_at if market else utcnow(),
+                        market.observed_at if market else self.now(),
                         verified,
                     )
                 else:
@@ -183,7 +182,7 @@ class PaperEngine:
                         PositionMark(
                             request_id=trade.request_id,
                             liquidation_value=value,
-                            observed_at=market.observed_at if market else utcnow(),
+                            observed_at=market.observed_at if market else self.now(),
                             verified=verified,
                         )
                     )
@@ -198,7 +197,7 @@ class PaperEngine:
             snap = self.snapshot(session, account)
             session.add(
                 Audit(
-                    timestamp=utcnow(),
+                    timestamp=self.now(),
                     action="mark_to_market",
                     detail=json.dumps(
                         {
@@ -235,7 +234,7 @@ class PaperEngine:
             ):
                 raise RiskRejected("Fresh complete marks and cleared daily drawdown required")
             account.halted = False
-            session.add(Audit(timestamp=utcnow(), action="paper_resume", detail="User authorized resume"))
+            session.add(Audit(timestamp=self.now(), action="paper_resume", detail="User authorized resume"))
         return self.portfolio()
 
     @staticmethod
@@ -284,7 +283,7 @@ class PaperEngine:
                 raise RiskRejected("Emergency stop or daily loss halt is active")
             if not market.fee_verified:
                 raise RiskRejected("Verified market fee schedule required")
-            if order.ticker != market.ticker or not market.fresh():
+            if order.ticker != market.ticker or not market.fresh(self.now()):
                 raise RiskRejected("Fresh matching open market required")
             if forecast.provisional and not order.acknowledge_provisional:
                 raise RiskRejected("Explicit acknowledgement of provisional manual paper experiment required")
@@ -331,14 +330,14 @@ class PaperEngine:
                 requested_quantity=order.quantity,
                 cost=cost,
                 fees=fees,
-                created_at=utcnow(),
+                created_at=self.now(),
                 status="open",
                 payout=0,
                 forecast=forecast.model_dump_json(),
                 fills=json.dumps(fills),
             )
             session.add(trade)
-            session.add(Audit(timestamp=utcnow(), action="paper_fill", detail=order.request_id))
+            session.add(Audit(timestamp=self.now(), action="paper_fill", detail=order.request_id))
             session.flush()
             session.add(
                 PositionMark(
@@ -373,23 +372,30 @@ class PaperEngine:
     def settle(self, request_id: str, winning_side: str):
         if winning_side not in {"yes", "no"}:
             raise RiskRejected("Binary verified outcome required")
+        return self.settle_value(request_id, D(1) if winning_side == "yes" else D(0))
+
+    def settle_value(self, request_id: str, yes_value: Decimal):
+        if not yes_value.is_finite() or not 0 <= yes_value <= 1:
+            raise RiskRejected("Verified settlement value between zero and one required")
         with self.transaction() as session:
             account = session.get(Account, 1)
             self.roll_day(account, session)
             trade = session.get(Trade, request_id)
             if not trade:
                 raise RiskRejected("Unknown paper trade")
+            payout = D(trade.quantity) * (yes_value if trade.side == "yes" else 1 - yes_value)
             if trade.status == "settled":
+                if trade.payout != payout:
+                    raise RiskRejected("Conflicting settlement cannot overwrite a settled paper trade")
                 return self.trade_dict(trade)
-            payout = D(trade.quantity) if trade.side == winning_side else D(0)
             account.cash += payout
             pnl = payout - trade.cost
             account.realized_pnl += pnl
             account.day_pnl += pnl
-            trade.status, trade.payout, trade.settled_at = "settled", payout, utcnow()
+            trade.status, trade.payout, trade.settled_at = "settled", payout, self.now()
             session.flush()
             self.snapshot(session, account)
-            session.add(Audit(timestamp=utcnow(), action="paper_settlement", detail=request_id))
+            session.add(Audit(timestamp=self.now(), action="paper_settlement", detail=request_id))
             return self.trade_dict(trade)
 
     def configure(self, request):
@@ -417,7 +423,7 @@ class PaperEngine:
             session.flush()
             self.snapshot(session, account)
             session.add(
-                Audit(timestamp=utcnow(), action="risk_configuration", detail=request.model_dump_json())
+                Audit(timestamp=self.now(), action="risk_configuration", detail=request.model_dump_json())
             )
         return self.portfolio()
 
@@ -426,7 +432,7 @@ class PaperEngine:
             session.get(Account, 1).halted = True
             session.add(
                 Audit(
-                    timestamp=utcnow(),
+                    timestamp=self.now(),
                     action="emergency_stop",
                     detail="No pending orders; positions retained",
                 )

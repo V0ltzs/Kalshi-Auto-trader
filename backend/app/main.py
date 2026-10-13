@@ -10,9 +10,10 @@ from .config import Settings
 from .database import make_database
 from .domain import PaperOrderRequest, RiskPolicyRequest
 from .finance import conservative_for, eligible, expected_value, position_size
-from .kalshi import DataUnavailable, KalshiClient
+from .kalshi import DataUnavailable, KalshiClient, settlement_value
 from .ml.service import ForecastService
 from .paper import PaperEngine, RiskRejected
+from .research.history import market_detail
 from .scanner import Scanner
 from .sports.service import SportsService
 
@@ -229,12 +230,11 @@ def create_app(settings: Settings | None = None, client=None):
         for trade in paper.history():
             if trade["status"] != "open":
                 continue
-            from urllib.parse import quote
-
-            response = await kalshi.get("markets/" + quote(trade["ticker"], safe=""))
-            market = response.get("market", {})
-            if market.get("status") in {"settled", "finalized"} and market.get("result") in {"yes", "no"}:
-                results.append(paper.settle(trade["request_id"], market["result"]))
+            market = await market_detail(kalshi, trade["ticker"])
+            if market.get("status") in {"settled", "finalized"}:
+                value = settlement_value(market, trade["ticker"])
+                forecasts.evidence.save("settlements", market, "Kalshi finalized market settlement")
+                results.append(paper.settle_value(trade["request_id"], value))
         return respond({"settled": results})
 
     @app.post("/api/emergency-stop", dependencies=[Depends(authorize)])

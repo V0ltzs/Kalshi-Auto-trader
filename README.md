@@ -2,7 +2,7 @@
 
 NFL/NBA sports research, independent calibrated win models, and safeguarded paper trading. FastAPI/Python backend; React/TypeScript/Tailwind/Recharts dashboard. **Execution stays in paper mode.** No live order, deposit, withdrawal, or real-account management implementation is present.
 
-The authoritative requirements are [PROJECT_SPECIFICATIONS.md](docs/PROJECT_SPECIFICATIONS.md). Current scope, model results, source details, and limitations are in [PHASE_2_3.md](docs/PHASE_2_3.md).
+The authoritative requirements are [PROJECT_SPECIFICATIONS.md](docs/PROJECT_SPECIFICATIONS.md). Phase 2–3 design is in [PHASE_2_3.md](docs/PHASE_2_3.md); the latest probability-tail results, licensed consensus, historical quote replay, and limitations are in [RESEARCH_EXECUTION.md](docs/RESEARCH_EXECUTION.md). See [VALIDATION.md](docs/VALIDATION.md) for executed checks.
 
 ## Install and start
 

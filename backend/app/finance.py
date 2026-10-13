@@ -7,8 +7,10 @@ CENT = D("0.01")
 
 
 def taker_fee(quantity: int, price: Decimal, multiplier: Decimal = D(1)) -> Decimal:
-    """Standard Kalshi taker fee estimate, rounded upward to the next cent.
+    """Conservative Kalshi taker fee estimate, rounded upward to the next cent.
 
+    The July 2026 PDF's rounding prose and examples differ; cent ceilings retain
+    a conservative cost bound. These are schedule estimates, not paid fees.
     Special-market schedules must be verified separately before auto eligibility.
     """
     if quantity < 0 or not 0 <= price <= 1 or multiplier <= 0:
@@ -56,7 +58,8 @@ def conservative_for(forecast, side):
     )
 
 
-def eligible(market: Market, forecast: Forecast, side: str = "yes") -> list[str]:
+def eligible(market: Market, forecast: Forecast, side: str = "yes", now=None) -> list[str]:
+    now = now or utcnow()
     reasons = []
     price = market.yes_ask if side == "yes" else market.no_ask
     bid = market.yes_bid if side == "yes" else market.no_bid
@@ -66,11 +69,11 @@ def eligible(market: Market, forecast: Forecast, side: str = "yes") -> list[str]
         reasons.append("Conservative probability below 95%")
     if forecast.provisional or not forecast.validated or forecast.calibrated_probability is None:
         reasons.append("Model is provisional or unvalidated")
-    if not 0 <= (utcnow() - forecast.timestamp).total_seconds() <= 300:
+    if not 0 <= (now - forecast.timestamp).total_seconds() <= 300:
         reasons.append("Forecast is stale")
     if forecast.data_quality < 90:
         reasons.append("Data quality below 90/100")
-    if not market.fresh():
+    if not market.fresh(now):
         reasons.append("Market is stale, closed, or expired")
     if not market.fee_verified:
         reasons.append("Market fee schedule is unverified")

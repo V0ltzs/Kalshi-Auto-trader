@@ -21,6 +21,8 @@ def row(ticker="KXNFLGAME-TEST-HOME"):
         "no_bid_dollars": ".5",
         "no_ask_dollars": ".52",
         "volume_fp": "20.00",
+        "market_type": "binary",
+        "notional_value_dollars": "1.0000",
     }
 
 
@@ -70,6 +72,7 @@ async def test_orderbook_complement_and_event_fee_override():
                 200,
                 json={
                     "event": {
+                        "event_ticker": "GAME-1",
                         "series_ticker": "KXNFLGAME",
                         "fee_type_override": "quadratic",
                         "fee_multiplier_override": 2,
@@ -77,7 +80,9 @@ async def test_orderbook_complement_and_event_fee_override():
                 },
             )
         if "/series/" in req.url.path:
-            return httpx.Response(200, json={"series": {"fee_type": "quadratic", "fee_multiplier": 1}})
+            return httpx.Response(
+                200, json={"series": {"ticker": "KXNFLGAME", "fee_type": "quadratic", "fee_multiplier": 1}}
+            )
         return httpx.Response(200, json={"market": row()})
 
     client = KalshiClient(BASE, httpx.MockTransport(handler))
@@ -86,6 +91,42 @@ async def test_orderbook_complement_and_event_fee_override():
         assert str(m.yes_asks[0].price) == "0.5" and m.yes_asks[0].quantity == 7
         assert str(m.no_asks[0].price) == "0.52" and m.no_asks[0].quantity == 12
         assert m.fee_verified and m.fee_multiplier == 2
+    finally:
+        await client.close()
+
+
+@pytest.mark.parametrize("fault", ["market", "event", "series"])
+async def test_execution_rejects_mismatched_market_and_fee_identities(fault):
+    def handler(req):
+        if "/events/" in req.url.path:
+            return httpx.Response(
+                200,
+                json={
+                    "event": {
+                        "event_ticker": "wrong" if fault == "event" else "GAME-1",
+                        "series_ticker": "KXNFLGAME",
+                    }
+                },
+            )
+        if "/series/" in req.url.path:
+            return httpx.Response(
+                200,
+                json={
+                    "series": {
+                        "ticker": "wrong" if fault == "series" else "KXNFLGAME",
+                        "fee_type": "quadratic",
+                        "fee_multiplier": 1,
+                    }
+                },
+            )
+        return httpx.Response(
+            200, json={"market": row("KXNFLGAME-WRONG" if fault == "market" else "KXNFLGAME-TEST-HOME")}
+        )
+
+    client = KalshiClient(BASE, httpx.MockTransport(handler), requests_per_second=5)
+    try:
+        with pytest.raises(DataUnavailable, match="identity mismatch"):
+            await client.executable_market("KXNFLGAME-TEST-HOME")
     finally:
         await client.close()
 

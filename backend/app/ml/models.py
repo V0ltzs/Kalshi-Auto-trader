@@ -4,6 +4,7 @@ import hashlib
 import json
 import math
 import threading
+from datetime import datetime
 from pathlib import Path
 
 import joblib
@@ -14,6 +15,7 @@ from xgboost import XGBClassifier
 
 from ..domain import utcnow
 from ..kalshi import DataUnavailable
+from .evaluation import EVALUATION_VERSION, tail_evaluation
 from .features import FEATURES, VERSION, build_samples
 
 BINS = [0, 0.05, 0.10, 0.20, 0.30, 0.40, 0.50, 0.60, 0.70, 0.80, 0.90, 0.95, 1.000001]
@@ -78,7 +80,7 @@ class WinEnsemble:
         return 0.0, 1.0, 0
 
 
-def reliability(y, p):
+def reliability(y, p, samples=None):
     result = []
     for low, high in zip(BINS[:-1], BINS[1:], strict=True):
         mask = (p >= low) & (p < high)
@@ -89,7 +91,9 @@ def reliability(y, p):
                 "low": low,
                 "high": min(high, 1.0),
                 "rows": int(mask.sum()),
-                "effective_games": float(mask.sum() / 2),
+                "effective_games": len({samples[i]["game_id"] for i in np.flatnonzero(mask)})
+                if samples is not None
+                else float(mask.sum() / 2),
                 "mean_probability": float(p[mask].mean()),
                 "observed_win_rate": float(y[mask].mean()),
             }
@@ -97,15 +101,15 @@ def reliability(y, p):
     return result
 
 
-def metrics(y, p):
-    bins = reliability(y, p)
+def metrics(y, p, samples=None):
+    bins = reliability(y, p, samples)
     ece = sum(row["rows"] * abs(row["mean_probability"] - row["observed_win_rate"]) for row in bins) / len(y)
     return {
         "brier": float(brier_score_loss(y, p)),
         "log_loss": float(log_loss(y, p, labels=[0, 1])),
         "expected_calibration_error": float(ece),
         "predictions": len(y),
-        "games": len(y) // 2,
+        "games": len({r["game_id"] for r in samples}) if samples is not None else len(y) // 2,
         "reliability": bins,
     }
 
@@ -138,7 +142,7 @@ def fit_fold(samples, season_order, test_index):
     model.calibrator.fit(logit(model.raw(xc)).reshape(-1, 1), yc)
     pu = model.predict(xu)
     rng = np.random.default_rng(42)
-    for row in reliability(yu, pu):
+    for row in reliability(yu, pu, ru):
         n = row["effective_games"]
         wins = row["observed_win_rate"] * n
         low, high = wilson(wins, n)
@@ -148,11 +152,11 @@ def fit_fold(samples, season_order, test_index):
         )
         model.bounds.append(row)
     p = model.predict(xe)
-    report = metrics(ye, p)
+    report = metrics(ye, p, re)
     home_rate = yt[xt[:, 6] > 0].mean() if (xt[:, 6] > 0).any() else 0.5
     away_rate = yt[xt[:, 6] < 0].mean() if (xt[:, 6] < 0).any() else 0.5
     baseline = np.where(xe[:, 6] > 0, home_rate, away_rate)
-    report["baseline"] = metrics(ye, baseline)
+    report["baseline"] = metrics(ye, baseline, re)
     report.update(
         train_seasons=train,
         calibration_seasons=cal,
@@ -161,13 +165,36 @@ def fit_fold(samples, season_order, test_index):
         first_test_date=min(r["starts_at"] for r in re).isoformat(),
         last_test_date=max(r["starts_at"] for r in re).isoformat(),
     )
-    eligible = [i for i, v in enumerate(p) if model.interval(v)[0] >= 0.95]
+    # Match runtime's disagreement haircut, including the independent opponent
+    # estimate used for NO when ties are not full-payout outcomes.
+    disagreement = np.std(model.components(xe), axis=1)
+    lower = np.array([max(0, model.interval(v)[0] - d) for v, d in zip(p, disagreement, strict=True)])
+    report["high_probability"] = {
+        "raw": tail_evaluation(ye, model.raw(xe), re),
+        "calibrated": tail_evaluation(ye, p, re),
+        "conservative": tail_evaluation(ye, lower, re),
+    }
+    eligible = np.flatnonzero(lower >= 0.95)
     report["high_confidence"] = {
         "qualified_predictions": len(eligible),
-        "wins": int(ye[eligible].sum()) if eligible else 0,
-        "win_rate": float(ye[eligible].mean()) if eligible else None,
+        "wins": int(ye[eligible].sum()) if len(eligible) else 0,
+        "win_rate": float(ye[eligible].mean()) if len(eligible) else None,
     }
-    return model, report
+    predictions = [
+        {
+            "game_id": r["game_id"],
+            "team": r["team"],
+            "season": r["season"],
+            "starts_at": r["starts_at"].isoformat(),
+            "outcome": int(y),
+            "raw_probability": float(raw),
+            "calibrated_probability": float(v),
+            "conservative_probability": float(bound),
+            "test_season": test[0],
+        }
+        for r, y, raw, v, bound in zip(re, ye, model.raw(xe), p, lower, strict=True)
+    ]
+    return model, report, predictions
 
 
 def train_models(games, league, directory: Path, folds=3):
@@ -183,9 +210,11 @@ def train_models(games, league, directory: Path, folds=3):
             raise DataUnavailable("At least six sufficiently complete seasons required")
         reports = []
         model = None
+        predictions = []
         for index in range(max(3, len(years) - folds), len(years)):
-            model, report = fit_fold(samples, years, index)
+            model, report, rows = fit_fold(samples, years, index)
             reports.append(report)
+            predictions.extend(rows)
         last = reports[-1]
         validated = (
             last["games"] >= minimum
@@ -205,11 +234,25 @@ def train_models(games, league, directory: Path, folds=3):
         meta = {
             "league": league,
             "feature_version": VERSION,
+            "evaluation_version": EVALUATION_VERSION,
             "features": FEATURES,
-            "model_version": f"{league.lower()}-{VERSION}-{utcnow().strftime('%Y%m%dT%H%M%S')}-{fingerprint[:12]}",
+            "model_version": f"{league.lower()}-{VERSION}-tail1-{utcnow().strftime('%Y%m%dT%H%M%S')}-{fingerprint[:12]}",
             "trained_at": utcnow().isoformat(),
             "dataset_sha256": fingerprint,
             "walk_forward": reports,
+            "pooled_high_probability": {
+                stage: tail_evaluation(
+                    np.array([r["outcome"] for r in predictions]),
+                    np.array([r[field] for r in predictions]),
+                    [{**r, "starts_at": datetime.fromisoformat(r["starts_at"])} for r in predictions],
+                )
+                for stage, field in [
+                    ("raw", "raw_probability"),
+                    ("calibrated", "calibrated_probability"),
+                    ("conservative", "conservative_probability"),
+                ]
+            },
+            "pooled_evaluation_note": "Disjoint held-out seasons with different expanding-window models; pooling is descriptive, not validation of one fixed model",
             "validated": bool(validated),
             "validation_policy": "Chronological holdout >=200 NFL/800 NBA games, Brier/log loss better than training-prior baseline, ECE <=0.08. High-confidence probabilities additionally require independent uncertainty-bin evidence.",
             "training_results_through": max(g.game_date for g in games if g.status == "final").isoformat(),
@@ -221,6 +264,15 @@ def train_models(games, league, directory: Path, folds=3):
         }
         model.metadata = meta
         directory.mkdir(parents=True, exist_ok=True)
+        prediction_text = "".join(json.dumps(row) + "\n" for row in predictions)
+        prediction_path = directory / (meta["model_version"] + ".oos.jsonl")
+        prediction_path.write_text(prediction_text)
+        meta["oos_predictions"] = {
+            "file": prediction_path.name,
+            "sha256": hashlib.sha256(prediction_text.encode()).hexdigest(),
+            "rows": len(predictions),
+            "provenance": "Retrospective walk-forward; score availability imputed, not recorded pregame forecasts",
+        }
         artifact = directory / f"{league.lower()}.joblib"
         temp = artifact.with_suffix(".tmp")
         joblib.dump(model, temp)

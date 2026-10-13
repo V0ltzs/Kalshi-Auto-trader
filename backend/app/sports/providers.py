@@ -270,6 +270,8 @@ def normalize_games(league, season, rows):
 
 
 def normalize_stats(league, season, rows):
+    if not rows or any(row.get("IsScrambled") for row in rows):
+        raise DataUnavailable("Missing or scrambled team statistics rejected")
     result = []
     for row in rows:
         games = int(row.get("Games", row.get("Played", 0)))
@@ -313,7 +315,7 @@ def normalize_stats(league, season, rows):
 
 
 def normalize_injuries(league, rows):
-    if not rows or any("InjuryStatus" not in row for row in rows):
+    if not rows or any("InjuryStatus" not in row or row.get("IsScrambled") for row in rows):
         raise DataUnavailable("Roster does not include injury status coverage")
     # Include healthy players so an empty injured-player list cannot be confused with missing coverage.
     return [
@@ -322,7 +324,7 @@ def normalize_injuries(league, rows):
             team=team_code(league, row["Team"]),
             player_id=str(row["PlayerID"]),
             player_name=f"{row.get('FirstName', '')} {row.get('LastName', '')}".strip(),
-            status=row.get("InjuryStatus") or "Healthy",
+            status=row.get("InjuryStatus") or "Unknown",
             body_part=row.get("InjuryBodyPart"),
             source="sportsdataio-production",
         )
@@ -361,7 +363,10 @@ class TheOddsAPI(ProviderClient):
                     if market["key"] != "h2h":
                         continue
                     outcomes = {outcome["name"]: outcome["price"] for outcome in market["outcomes"]}
-                    if row["home_team"] not in outcomes or row["away_team"] not in outcomes:
+                    if set(outcomes) not in [
+                        {row["home_team"], row["away_team"]},
+                        {row["home_team"], row["away_team"], "Draw"},
+                    ] or len(outcomes) != len(market["outcomes"]):
                         continue
                     quotes.append(
                         OddsQuote(

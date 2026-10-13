@@ -62,7 +62,13 @@ def test_provider_stats_and_injury_completeness():
         "NBA",
         [{"Team": "BOS", "PlayerID": 1, "FirstName": "Test", "LastName": "Player", "InjuryStatus": None}],
     )
-    assert injuries[0].status == "Healthy"
+    assert injuries[0].status == "Unknown"  # Blank coverage is not evidence of health.
+    with pytest.raises(DataUnavailable):
+        normalize_injuries(
+            "NBA", [{"Team": "BOS", "PlayerID": 1, "InjuryStatus": "Healthy", "IsScrambled": True}]
+        )
+    with pytest.raises(DataUnavailable):
+        normalize_stats("NFL", 2026, [{"Team": "DAL", "IsScrambled": True}])
     with pytest.raises(DataUnavailable):
         normalize_stats("NFL", 2026, [{"Team": "DAL", "PassingYards": float("inf")}])
 

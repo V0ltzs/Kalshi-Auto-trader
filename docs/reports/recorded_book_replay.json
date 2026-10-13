@@ -1,0 +1,92 @@
+{
+  "mode": "paper",
+  "live_enabled": false,
+  "evidence_mode": "actual-recorded",
+  "latency_ms": 1000,
+  "decisions": 2,
+  "fills": 0,
+  "fees": "0",
+  "fee_basis": "Verified applicable schedule, calculated per fill; no actual account fees claimed",
+  "settled_trades": 0,
+  "complete_settlement_coverage": false,
+  "net_profit_after_entry_fees": null,
+  "return_on_initial_cash": null,
+  "portfolio": {
+    "mode": "paper",
+    "live_enabled": false,
+    "initial_cash": "1000.0000",
+    "cash": "1000.0000",
+    "allocation": "700.0000",
+    "reserve": "300.0000",
+    "equity": "1000.0000",
+    "equity_basis": "executable_liquidation",
+    "exposure": "0",
+    "liquidation_value": "0",
+    "unrealized_pnl": "0",
+    "realized_pnl": "0.0000",
+    "daily_realized_pnl": "0.0000",
+    "daily_pnl": "0.0000",
+    "daily_drawdown": "0",
+    "daily_drawdown_fraction": "0E+4",
+    "day_high_water": "1000.0000",
+    "marks_complete": true,
+    "correlation_complete": true,
+    "group_exposures": {},
+    "event_exposures": {},
+    "remaining": "700.0000",
+    "halted": false,
+    "open_positions": 0,
+    "allocation_fraction": "0.7",
+    "risk_policy": {
+      "trade_fraction": 0.01,
+      "event_fraction": 0.03,
+      "drawdown_fraction": 0.05,
+      "probability_threshold": 0.95,
+      "minimum_roi": 0.02
+    }
+  },
+  "equity_path": [
+    {
+      "timestamp": "2026-10-13T18:56:54.432337+00:00",
+      "equity": "1000.0000",
+      "drawdown": "0E+4",
+      "exposure": "0",
+      "halted": false
+    },
+    {
+      "timestamp": "2026-10-13T18:56:56.470384+00:00",
+      "equity": "1000.0000",
+      "drawdown": "0E+4",
+      "exposure": "0",
+      "halted": false
+    }
+  ],
+  "rejections": [
+    {
+      "decision_id": "0bd68f4859c479f8f01fee720a9dbdcb98d5c2e0cadac47e313bf261efc63318-yes",
+      "reasons": [
+        "Conservative probability below 95%",
+        "Model is provisional or unvalidated",
+        "Data quality below 90/100",
+        "Spread unavailable or greater than 3 cents"
+      ]
+    },
+    {
+      "decision_id": "53538ba0284314ba9b765c8f06a863b9bf04e0dd8e2be9766507a0b058afea2b-yes",
+      "reasons": [
+        "Applicable historical fee schedule is unverified",
+        "Conservative probability below 95%",
+        "Model is provisional or unvalidated",
+        "Data quality below 90/100",
+        "Net expected ROI below 2%"
+      ]
+    }
+  ],
+  "trades": [],
+  "profitability_supported": false,
+  "limitations": [
+    "Displayed-book replay assumes liquidity survives latency; queue priority and hidden cancellations are unknown",
+    "No maker fills, hedge netting, or inferred candle depth",
+    "Small or zero selected samples cannot support strategy profitability"
+  ]
+}

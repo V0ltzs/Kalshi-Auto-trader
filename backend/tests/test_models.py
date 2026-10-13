@@ -122,7 +122,10 @@ def test_actual_trained_forecasts_are_independent_of_kalshi_prices(ledger, train
         event_ticker=ticker.rsplit("-", 1)[0],
         league="NFL",
         title="Fixture only",
-        rules="Team PHI wins",
+        rules=f"If Philadelphia wins the Dallas vs Philadelphia Pro Football game originally scheduled for {start.strftime('%b %d, %Y')}, then the market resolves to Yes.",
+        market_type="binary",
+        notional_value=Decimal(1),
+        yes_sub_title="Philadelphia",
         status="active",
         close_time=start + timedelta(hours=6),
         yes_bid=Decimal(".1"),
@@ -156,3 +159,73 @@ def test_missing_model_has_no_market_price_probability_fallback():
     f = unavailable_forecast("No trained model")
     assert f.basis == "unavailable" and f.conservative_probability == 0 and f.no_conservative_probability == 0
     assert f.calibrated_probability is None and f.provisional and not f.validated
+
+
+def test_no_probability_uses_opponent_win_bound_instead_of_counting_ties_as_wins(ledger, tmp_path):
+    from types import SimpleNamespace
+
+    class Model:
+        logistic = SimpleNamespace(coef_=np.zeros((1, len(FEATURES))))
+
+        def predict(self, x):
+            return np.array([x[0]])
+
+        raw = predict
+
+        def components(self, x):
+            return np.full((1, 4), x[0])
+
+        def interval(self, p):
+            return p - 0.01, p + 0.01, 100
+
+    now = utcnow()
+    g = game(now.year, 0).model_copy(update={"starts_at": now + timedelta(days=1), "status": "scheduled"})
+    service = ForecastService(Settings(research_directory=str(tmp_path)), SportsStore(ledger.sessions))
+
+    def vector(game, team):
+        x = np.zeros(len(FEATURES))
+        x[0] = 0.80 if team == game.home_team else 0.18
+        return x
+
+    service.models["NFL"] = Model()
+    service.metadata["NFL"] = {
+        "validated": True,
+        "model_version": "tie-fixture",
+        "walk_forward": [{"last_test_date": now.isoformat()}],
+    }
+    service.states["NFL"] = SimpleNamespace(vector=vector, last_available={"PHI": now, "DAL": now})
+    f = service.for_game(g, g.home_team)
+    assert float(f.conservative_probability) == pytest.approx(0.79)
+    assert float(f.no_conservative_probability) == pytest.approx(0.17)
+    assert float(f.no_conservative_probability) < 0.19
+    from app.sports.types import InjuryReport, TeamStatistics
+
+    service.stats["NFL"] = {
+        code: TeamStatistics(
+            league="NFL",
+            team=code,
+            season=g.season,
+            games=1,
+            metrics={"Points": 10, "OpponentPoints": 10},
+            source="fixture",
+            observed_at=now,
+        )
+        for code in ["PHI", "DAL"]
+    }
+    service.injuries["NFL"] = [
+        InjuryReport(
+            league="NFL",
+            team=code,
+            player_id=f"{code}-{i}",
+            player_name="Fixture player",
+            status="Unknown",
+            source="fixture",
+            observed_at=now,
+        )
+        for code in ["PHI", "DAL"]
+        for i in range(40)
+    ]
+    f = service.for_game(g, g.home_team)
+    assert f.provisional and f.data_quality == 80
+    assert any("injury status missing" in reason for reason in f.factors)
+    assert not any("Unresolved injuries" in reason for reason in f.factors)

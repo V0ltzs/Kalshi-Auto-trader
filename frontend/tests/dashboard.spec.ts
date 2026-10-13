@@ -51,7 +51,17 @@ test("model validation cards use actual backend reports", async ({
   ).toBeVisible();
   const models = Object.entries(data.forecasting.models) as [
     string,
-    { model_version: string; walk_forward: { brier: number }[] },
+    {
+      model_version: string;
+      walk_forward: {
+        brier: number;
+        high_probability?: {
+          calibrated: {
+            bins: { games: number; observed_win_rate: number | null }[];
+          };
+        };
+      }[];
+    },
   ][];
   for (const [league, model] of models) {
     await expect(
@@ -63,6 +73,28 @@ test("model validation cards use actual backend reports", async ({
     await expect(
       page.getByText(model.model_version, { exact: false }),
     ).toBeVisible();
+    const tail =
+      model.walk_forward[model.walk_forward.length - 1].high_probability;
+    if (tail) {
+      const card = page
+        .getByRole("heading", {
+          name: league + " independent model",
+          exact: true,
+        })
+        .locator("..");
+      await expect(
+        card.getByText("90–100% held-out predictions", { exact: true }),
+      ).toBeVisible();
+      for (const [index, bin] of tail.calibrated.bins.entries()) {
+        const cells = card
+          .getByRole("row")
+          .nth(index + 1)
+          .getByRole("cell");
+        await expect(cells.nth(1)).toHaveText(String(bin.games));
+        if (bin.observed_win_rate === null)
+          await expect(cells.nth(2)).toHaveText("Unavailable");
+      }
+    }
   }
   if (!models.length)
     await expect(

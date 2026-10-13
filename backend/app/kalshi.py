@@ -43,6 +43,11 @@ def parse_market(row: dict) -> Market | None:
     rules = row.get("rules_primary", "")
     if not rules or not row.get("event_ticker") or not row.get("close_time"):
         raise DataUnavailable("Sports market lacks rules, event identifier, or close time")
+    if row.get("market_type") not in {None, "binary"}:
+        raise DataUnavailable("Scalar markets are unsupported")
+    notional = money(row, "notional_value")
+    if notional is not None and notional != 1:
+        raise DataUnavailable("Only one-dollar contracts are supported")
     return Market(
         ticker=row["ticker"],
         event_ticker=row["event_ticker"],
@@ -56,6 +61,9 @@ def parse_market(row: dict) -> Market | None:
         no_bid=money(row, "no_bid"),
         no_ask=money(row, "no_ask"),
         volume=Decimal(str(row.get("volume_fp", row.get("volume", 0)))),
+        market_type=row.get("market_type"),
+        notional_value=notional,
+        yes_sub_title=row.get("yes_sub_title"),
     )
 
 
@@ -201,11 +209,19 @@ class KalshiClient:
         market = parse_market(row)
         if market is None:
             raise DataUnavailable("Unsupported sports market")
+        if market.ticker != ticker:
+            raise DataUnavailable("Requested market identity mismatch")
+        if row.get("fee_waiver_expiration_time"):
+            raise DataUnavailable("Fee-waiver handling is unsupported; paper fill rejected")
+        if market.market_type != "binary" or market.notional_value != 1:
+            raise DataUnavailable("Executable quotes require verified one-dollar binary metadata")
         event = (await self.get("events/" + quote(market.event_ticker, safe=""))).get("event", {})
         series_ticker = event.get("series_ticker")
-        if not series_ticker:
-            raise DataUnavailable("Missing event fee metadata")
+        if event.get("event_ticker") != market.event_ticker or series_ticker != market.ticker.split("-")[0]:
+            raise DataUnavailable("Event or series fee identity mismatch")
         series = (await self.get("series/" + quote(series_ticker, safe=""))).get("series", {})
+        if series.get("ticker") != series_ticker:
+            raise DataUnavailable("Series fee metadata identity mismatch")
         fee_type = event.get("fee_type_override") or series.get("fee_type")
         multiplier = event.get("fee_multiplier_override")
         if multiplier is None:
@@ -219,6 +235,8 @@ class KalshiClient:
         if market.fee_multiplier <= 0:
             raise DataUnavailable("Invalid fee multiplier")
         market.fee_verified = True
+        market.fee_type = fee_type
+        market.quote_source = "kalshi-public-rest"
         book = await self.get(path + "/orderbook", {"depth": 100})
         # Kalshi returns YES/NO bids; the opposite bid creates an executable ask.
         fp = book.get("orderbook_fp")
@@ -249,4 +267,36 @@ class KalshiClient:
         market.yes_asks, market.no_asks = asks(no), asks(yes)
         market.yes_ask = market.yes_asks[0].price if market.yes_asks else None
         market.no_ask = market.no_asks[0].price if market.no_asks else None
+        # Summary bid prices may predate the book; use the same book for both sides.
+        market.yes_bid = 1 - market.no_ask if market.no_ask is not None else None
+        market.no_bid = 1 - market.yes_ask if market.yes_ask is not None else None
+        if market.yes_bid is not None and market.no_bid is not None and market.yes_bid + market.no_bid > 1:
+            raise DataUnavailable("Crossed binary order book rejected")
         return market
+
+
+def settlement_value(row, ticker, now=None):
+    """Use the exchange's finalized dollar payout, never infer it from game scores."""
+    if row.get("ticker") != ticker or row.get("status") not in {"finalized", "settled"}:
+        raise DataUnavailable("Matching finalized market required for settlement")
+    if row.get("market_type") != "binary" or money(row, "notional_value") != 1:
+        raise DataUnavailable("Verified one-dollar binary settlement required")
+    value = money(row, "settlement_value")
+    result = row.get("result")
+    if value is None or not value.is_finite() or not 0 <= value <= 1:
+        raise DataUnavailable("Verified settlement dollar value is missing or invalid")
+    if result == "yes" and value != 1 or result == "no" and value != 0:
+        raise DataUnavailable("Settlement result and dollar value disagree")
+    if result not in {"yes", "no", "scalar"} or not row.get("settlement_ts"):
+        raise DataUnavailable("Incomplete settlement evidence")
+    try:
+        settled = datetime.fromisoformat(row["settlement_ts"].replace("Z", "+00:00"))
+    except ValueError:
+        raise DataUnavailable("Invalid settlement timestamp") from None
+    if settled.tzinfo is None:
+        raise DataUnavailable("Timezone-aware settlement timestamp required")
+    from .domain import utcnow
+
+    if settled > (now or utcnow()):
+        raise DataUnavailable("Future settlement evidence rejected")
+    return value

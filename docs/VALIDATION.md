@@ -1,25 +1,35 @@
-# Current validation: Phases 2–3
+# Current validation: probability and execution evidence
 
-Executed in the cloud development machine on 2026-10-13:
+Executed in the cloud development machine on 2026-10-13. Earlier Phase 2–3 validation is recorded in [PHASE_2_3.md](PHASE_2_3.md); current results and limitations are in [RESEARCH_EXECUTION.md](RESEARCH_EXECUTION.md).
 
 | Check | Outcome |
 | --- | --- |
-| `./scripts/install.sh` repeated with updated frozen dependencies | Passed; private `.env` preserved |
-| `python -m pytest -q` | 60 passed; one upstream Starlette/httpx warning |
-| `ruff check backend scripts` | Passed |
-| `python -m pip check` | Passed |
+| `./scripts/install.sh` with frozen dependencies | Passed; private `.env` preserved, explicit SciPy dependency already pinned |
+| `python -m pytest -q` | 120 passed; one upstream Starlette/httpx deprecation warning |
+| `ruff check backend scripts` and `git diff --check` | Passed |
+| `python -m pip check` | Passed; no broken requirements |
 | Frontend `npm run build` | Passed: TypeScript and production bundles |
-| Frontend `npm test` | Two Chromium tests passed against the actual local backend |
-| Public NFL/NBA ingestion | 7,548 NFL and 20,350 NBA game records; 32 NFL and 30 NBA team-stat summaries |
-| Independent league training | Three chronological folds per league; separate fit/calibration/uncertainty/test partitions |
-| Actual scheduled-game model forecasts | NFL and NBA independent probabilities returned; provisional due to missing current critical data |
-| Authenticated local Kalshi refresh | 969 markets; 56 independent NFL rows in an inspected page; zero automatic paper trades |
-| Real order book/temporary paper smoke | NFL/NBA depth, estimated fees, protected reserve, and restart replay passed |
-| Production SportsDataIO/The Odds API | Not run: credentials absent; current provider domains blocked by proxy |
-| PostgreSQL service | Not run: no service configured |
-| Real Kalshi account / live execution | Not run: intentionally absent |
-| Hosted GitHub Actions | Workflow retained; local validation does not establish hosted CI status |
+| Frontend `npm test` | Two Chromium tests passed against the actual local backend, including tail counts and unavailable win rates |
+| Public NFL/NBA ingestion | Passed: 7,548 NFL and 20,350 NBA games; 32 NFL and 30 NBA team-stat summaries |
+| Independent walk-forward training | Passed: three folds per league, 855 NFL and 3,944 NBA held-out games, checksummed prediction/model artifacts |
+| Licensed The Odds API | Passed: 125 NFL and 134 NBA quotes; 14 NFL and 11 NBA matched scheduled events with sufficient fresh consensus |
+| Real Kalshi matching/book checks | Passed: 969 scanned markets, 687 schedule matches, 58 verified winner-rule contracts; inspected actual NFL/NBA complementary quotes |
+| Historical NFL quotes | Passed: 1,430 actual one-minute candles, finalized $0 YES payout, applicable October fee-change evidence |
+| Historical NBA quotes | Passed: 1,440 archived candles and finalized $0 YES payout; June historical fees remain unavailable |
+| Actual recorded-book archive/export/replay | Passed: two real book/prediction records checked; zero qualifying fills, return remains null |
+| Temporary virtual-book smoke | Passed: real NFL/NBA books, conservative schedule costs, partial paper fills, reserve, duplicate/restart behavior; scratch ledger only |
+| API/model/scanner smoke | Passed: independent NFL/NBA forecasts, actual scan, zero automatic paper trades, live disabled |
+| Production SportsDataIO | Blocked: key present, production entitlement flag remains false; no injury/stat requests made |
+| PostgreSQL service | Unrun: no service configured |
+| Real Kalshi account / live execution | Unrun: intentionally absent |
+| New hosted GitHub Actions run | Not established by local checks; the existing workflow runs the expanded suite on push |
 
-Tests include 100 attempted concurrent allocation orders and a separate shared team/week cap across 20 concurrent correlated attempts. Duplicate replays, existing positions, asymmetric YES/NO bounds, future results, independent price inputs, corrupted model files, incomplete rosters, trial feeds, secret redaction, liquidation slippage/depth, unrealized daily loss, stale marks, midnight rollover, and restart halts are covered.
+The added tests exercise exact tail intervals and empty bins, one prediction per game, week clustering, missing/future data, recorded-evidence integrity, latency price changes, missing depth, stale quotes, fee-effective windows/overrides, partial/fair-price settlements, contradictory/future settlement evidence, gross YES/NO sibling exposure, shared book depth, and unrealized replay drawdown. All original tests were retained. Test datasets and simulated returns are explicitly fixtures; actual provider checks and historical reports use real response data.
 
-Test-model datasets/API responses are explicitly synthetic fixtures. Production evaluation uses actual published historical results. No historical trading profit, current injury coverage, sportsbook connection, or 95%-win reliability is fabricated. See [PHASE_2_3.md](PHASE_2_3.md) for model numbers and exact limitations.
+Initial lint findings and a fixture Decimal serialization warning were corrected. No required test remains failed or skipped. The upstream deprecation and npm color/cache/update notices are nonfatal and remain visible. SportsDataIO's entitlement block and missing execution evidence are coverage limitations, not passing production integrations.
+
+No performance/profitability claim is supported: NFL has zero calibrated predictions at or above 90%; pooled NBA has 33 such games and 28 wins, with a central 95% interval of 68.10–94.89%. Both leagues have zero predictions passing the conservative 95% gate. OHLC candles lack displayed depth; historical release times are imputed; exact paid fees and complete point-in-time forecast/feature coverage are unavailable.
+
+Reports committed for review: [model/tail evaluation](reports/high_probability_models.json), [current provider and contract checks](reports/data_integrations.json), [actual historical quote coverage](reports/historical_quote_coverage.json), and [strict recorded-book replay](reports/recorded_book_replay.json). Raw payloads, source archives, trained binaries, and private credentials remain ignored. All risk limits and paper-only execution remain in effect.
+
+The development account's earlier emergency stop at 16:49 UTC remains set. Its cash is $1,000, allocation $700, and protected reserve $300. Existing halts were preserved while scans, model evaluation, and isolated replay remained available. Updated cloud startup instructions were saved as a reviewable draft; publication and fresh-task restoration were not asserted.

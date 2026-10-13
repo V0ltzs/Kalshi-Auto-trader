@@ -74,6 +74,18 @@ type Opportunity = {
       no_vig_probabilities: number[];
       settlement_equivalence_verified: boolean;
     }[];
+    sportsbook_consensus?: {
+      available: boolean;
+      reason: string | null;
+      groups: {
+        outcome_set: string;
+        bookmaker_count: number;
+        home_probability: number;
+        away_probability: number;
+        draw_probability: number | null;
+        sufficient_books: boolean;
+      }[];
+    };
   } | null;
 };
 type Trade = {
@@ -105,6 +117,19 @@ type Evaluation = {
     rows: number;
   }[];
   high_confidence: { qualified_predictions: number };
+  high_probability?: {
+    calibrated: {
+      maximum_probability: number | null;
+      bins: {
+        low: number;
+        high: number;
+        games: number;
+        observed_win_rate: number | null;
+        exact_binomial_95: { lower: number; upper: number };
+        sparse: boolean;
+      }[];
+    };
+  };
 };
 type ModelReport = {
   model_version: string;
@@ -521,6 +546,57 @@ export default function App() {
                       />
                     </LineChart>
                   </ResponsiveContainer>
+                  {report.high_probability && (
+                    <div className="mt-3 text-xs">
+                      <p className="font-semibold">
+                        90–100% held-out predictions
+                      </p>
+                      <p className="my-1 text-slate-400">
+                        One team per game. Exact 95% intervals assume
+                        independent games; repeated teams and sparse samples
+                        limit confidence.
+                      </p>
+                      <table className="w-full text-left">
+                        <thead>
+                          <tr>
+                            <th>Predicted</th>
+                            <th>Games</th>
+                            <th>Win rate</th>
+                            <th>95% interval</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {report.high_probability.calibrated.bins.map(
+                            (bin) => (
+                              <tr key={bin.low}>
+                                <td>
+                                  {Math.round(bin.low * 100)}–
+                                  {Math.round(bin.high * 100)}%
+                                </td>
+                                <td>{bin.games}</td>
+                                <td>
+                                  {bin.observed_win_rate === null
+                                    ? "Unavailable"
+                                    : (100 * bin.observed_win_rate).toFixed(1) +
+                                      "%"}
+                                </td>
+                                <td>
+                                  {(100 * bin.exact_binomial_95.lower).toFixed(
+                                    1,
+                                  )}
+                                  –
+                                  {(100 * bin.exact_binomial_95.upper).toFixed(
+                                    1,
+                                  )}
+                                  %{bin.sparse ? " · sparse" : ""}
+                                </td>
+                              </tr>
+                            ),
+                          )}
+                        </tbody>
+                      </table>
+                    </div>
+                  )}
                 </div>
               );
             },
@@ -790,6 +866,26 @@ export default function App() {
                     {comparison.no_vig_probabilities
                       .map((p) => (100 * p).toFixed(1) + "%")
                       .join(" / ")}{" "}
+                    · settlement equivalence unverified
+                  </p>
+                ))}
+                <p className="mt-2 text-xs">
+                  Licensed sportsbook consensus:{" "}
+                  {detail.sports.sportsbook_consensus?.available
+                    ? "available for comparison"
+                    : detail.sports.sportsbook_consensus?.reason ||
+                      "unavailable"}
+                </p>
+                {detail.sports.sportsbook_consensus?.groups.map((group) => (
+                  <p className="mt-1 text-xs" key={group.outcome_set}>
+                    {group.bookmaker_count} books · {group.outcome_set} ·{" "}
+                    {(100 * group.home_probability).toFixed(1)}% /{" "}
+                    {(100 * group.away_probability).toFixed(1)}%
+                    {group.draw_probability === null
+                      ? ""
+                      : " / " +
+                        (100 * group.draw_probability).toFixed(1) +
+                        "%"}{" "}
                     · settlement equivalence unverified
                   </p>
                 ))}

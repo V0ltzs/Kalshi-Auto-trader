@@ -35,6 +35,12 @@ class Market(BaseModel):
     outcome_team: str | None = None
     fee_verified: bool = False
     fee_multiplier: Decimal = Field(default=Decimal(1), gt=0)
+    market_type: str | None = None
+    notional_value: Decimal | None = None
+    yes_sub_title: str | None = None
+    rules_verified: bool = False
+    quote_source: str | None = None
+    fee_type: str | None = None
 
     @model_validator(mode="after")
     def aware(self):
@@ -70,6 +76,8 @@ class Forecast(BaseModel):
         )
         if self.conservative_probability > ceiling:
             raise ValueError("Conservative probability exceeds the central estimate")
+        if self.no_conservative_probability is not None and self.no_conservative_probability > 1 - ceiling:
+            raise ValueError("Conservative NO probability exceeds the complementary central estimate")
         if self.timestamp.tzinfo is None:
             raise ValueError("Forecast timestamp must include timezone")
         return self
