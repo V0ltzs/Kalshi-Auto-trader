@@ -9,11 +9,12 @@ from fastapi.responses import JSONResponse
 from .config import Settings
 from .database import make_database
 from .domain import PaperOrderRequest, RiskPolicyRequest
-from .finance import eligible, expected_value, position_size
+from .finance import conservative_for, eligible, expected_value, position_size
 from .kalshi import DataUnavailable, KalshiClient
+from .ml.service import ForecastService
 from .paper import PaperEngine, RiskRejected
-from .probability import provisional_consensus
 from .scanner import Scanner
+from .sports.service import SportsService
 
 
 def respond(value):
@@ -27,12 +28,16 @@ def create_app(settings: Settings | None = None, client=None):
     kalshi = client or KalshiClient(
         settings.kalshi_base_url, requests_per_second=settings.kalshi_requests_per_second
     )
+    sports = SportsService(settings, sessions)
+    forecasts = ForecastService(settings, sports.store)
     scanner = Scanner(
         kalshi,
         sessions,
         paper,
         settings.scan_interval_seconds,
         settings.scan_series if client is None else None,
+        forecaster=forecasts,
+        sports=sports,
     )
 
     @asynccontextmanager
@@ -44,6 +49,7 @@ def create_app(settings: Settings | None = None, client=None):
 
     app = FastAPI(title="Kalshi Quant AI — Paper Research", version="0.1.0", lifespan=lifespan)
     app.state.paper, app.state.scanner = paper, scanner
+    app.state.sports, app.state.forecasts = sports, forecasts
 
     def authorize(authorization: str | None = Header(default=None)):
         if len(settings.control_token) < 24:
@@ -66,7 +72,12 @@ def create_app(settings: Settings | None = None, client=None):
 
     @app.get("/api/health")
     def health():
-        return {"status": "ok", "mode": "paper", "live_enabled": False, "model": "provisional"}
+        return {
+            "status": "ok",
+            "mode": "paper",
+            "live_enabled": False,
+            "model": "independent-sports" if forecasts.models else "unavailable",
+        }
 
     @app.get("/api/portfolio")
     def portfolio():
@@ -80,24 +91,9 @@ def create_app(settings: Settings | None = None, client=None):
     def scanner_status():
         return scanner.status()
 
-    def opportunity(market, side="yes", snap=None):
-        forecast = scanner.forecasts.get(market.ticker) or provisional_consensus(
-            market.yes_bid, market.yes_ask
-        )
-        p = (
-            forecast.conservative_probability
-            if side == "yes"
-            else max(
-                Decimal(0),
-                1
-                - (
-                    forecast.calibrated_probability
-                    if forecast.calibrated_probability is not None
-                    else forecast.raw_probability
-                )
-                - forecast.uncertainty,
-            )
-        )
+    def opportunity(market, side="yes", snap=None, details=False):
+        forecast = scanner.forecasts.get(market.ticker) or forecasts.forecast(market)
+        p = conservative_for(forecast, side)
         ask = market.yes_ask if side == "yes" else market.no_ask
         levels = market.yes_asks if side == "yes" else market.no_asks
         reasons = eligible(market, forecast, side)
@@ -105,6 +101,10 @@ def create_app(settings: Settings | None = None, client=None):
         policy = snap["risk_policy"]
         if p < policy["probability_threshold"] and "Conservative probability below 95%" not in reasons:
             reasons.append("Below configured probability threshold")
+        if not snap["correlation_complete"]:
+            reasons.append("Portfolio correlation metadata is incomplete")
+        if not snap["marks_complete"]:
+            reasons.append("Portfolio liquidation marks are incomplete")
         if snap["halted"]:
             reasons.append("Paper trading halted")
         if snap["remaining"] <= 0:
@@ -120,18 +120,15 @@ def create_app(settings: Settings | None = None, client=None):
             position_size(
                 ask,
                 p,
-                [
-                    snap["remaining"],
-                    snap["equity"] * policy["trade_fraction"],
-                    snap["equity"] * policy["event_fraction"]
-                    - snap["event_exposures"].get(market.event_ticker, Decimal(0)),
-                ],
+                [paper.permitted_budget(snap, market)],
                 sum(level.quantity for level in levels),
                 market.fee_multiplier,
             )
             if ev
             else 0
         )
+        if size <= 0:
+            reasons.append("No permitted quantity under capital, liquidity, or correlated exposure limits")
         return {
             "market": market,
             "side": side,
@@ -142,6 +139,9 @@ def create_app(settings: Settings | None = None, client=None):
             "eligible": not reasons,
             "reasons": reasons,
             "category": "REJECTED" if reasons else "AUTO-TRADE ELIGIBLE",
+            "sports": forecasts.game_details(forecasts.match(market))
+            if details and market.game_id and forecasts.match(market)
+            else None,
         }
 
     @app.get("/api/markets")
@@ -192,7 +192,7 @@ def create_app(settings: Settings | None = None, client=None):
 
     @app.get("/api/markets/{ticker}")
     async def detail(ticker: str):
-        return respond(opportunity(await kalshi.executable_market(ticker)))
+        return respond(opportunity(await kalshi.executable_market(ticker), details=True))
 
     @app.post("/api/scanner/start", dependencies=[Depends(authorize)])
     async def start():
@@ -219,7 +219,8 @@ def create_app(settings: Settings | None = None, client=None):
         except Exception:
             paper.halt()
             raise HTTPException(502, "Market data verification failed; paper trading halted") from None
-        forecast = provisional_consensus(market.yes_bid, market.yes_ask)
+        await scanner.refresh_marks()
+        forecast = forecasts.forecast(market)
         return respond(paper.fill(body, market, forecast))
 
     @app.post("/api/paper/reconcile", dependencies=[Depends(authorize)])
@@ -249,24 +250,50 @@ def create_app(settings: Settings | None = None, client=None):
 
         if (utcnow() - scanner.last_success).total_seconds() > 60:
             raise HTTPException(409, "Scan is stale")
-        with paper.transaction() as session:
-            from .database import Account, Audit, RiskPolicy
-
-            account = session.get(Account, 1)
-            paper.roll_day(account)
-            policy = session.get(RiskPolicy, 1)
-            if account.day_pnl <= -account.day_equity * policy.drawdown_fraction:
-                raise RiskRejected("Daily loss limit remains active")
-            account.halted = False
-            session.add(Audit(timestamp=utcnow(), action="paper_resume", detail="User authorized resume"))
-        return respond(paper.portfolio())
+        await scanner.refresh_marks()
+        return respond(paper.resume())
 
     @app.post("/api/risk", dependencies=[Depends(authorize)])
     def configure_risk(body: RiskPolicyRequest):
         return respond(paper.configure(body))
 
+    @app.get("/api/research")
+    def research_status():
+        return respond(
+            {
+                "data": sports.store.status(),
+                "forecasting": forecasts.status(),
+                "credentials": {
+                    "sportsdataio": bool(settings.sportsdataio_api_key),
+                    "odds_api": bool(settings.odds_api_key),
+                    "production_access": settings.sportsdataio_production_access,
+                },
+            }
+        )
+
+    @app.post("/api/research/refresh", dependencies=[Depends(authorize)])
+    async def refresh_research():
+        result = await sports.refresh()
+        forecasts.reload()
+        scanner.forecasts.clear()
+        return respond(result)
+
+    @app.post("/api/research/train/{league}", dependencies=[Depends(authorize)])
+    def train_research(league: str):
+        if league not in {"NFL", "NBA"}:
+            raise HTTPException(422, "NFL or NBA required")
+        result = forecasts.train(league)
+        scanner.forecasts.clear()
+        return respond(result)
+
+    @app.post("/api/paper/mark", dependencies=[Depends(authorize)])
+    async def mark():
+        return respond(await scanner.refresh_marks())
+
     @app.post("/api/live/enable", dependencies=[Depends(authorize)])
     def live_disabled():
-        raise HTTPException(403, "Live execution is not implemented in Phase 1")
+        raise HTTPException(
+            403, "Live execution is unavailable; this application supports paper trading only"
+        )
 
     return app

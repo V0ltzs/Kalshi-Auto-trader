@@ -1,49 +1,85 @@
 # Kalshi Quant AI
 
-Phase 1 sports-market research and paper trading, with a FastAPI backend and a React/TypeScript/Tailwind dashboard. **Live trading is unavailable.** This code has no authenticated order-submission, deposit, withdrawal, or account-management API.
+NFL/NBA sports research, independent calibrated win models, and safeguarded paper trading. FastAPI/Python backend; React/TypeScript/Tailwind/Recharts dashboard. **Execution stays in paper mode.** No live order, deposit, withdrawal, or real-account management implementation is present.
 
-The authoritative requirements are in [docs/PROJECT_SPECIFICATIONS.md](docs/PROJECT_SPECIFICATIONS.md). Read [docs/IMPLEMENTATION_STATUS.md](docs/IMPLEMENTATION_STATUS.md) for verified capabilities and remaining phases.
+The authoritative requirements are [PROJECT_SPECIFICATIONS.md](docs/PROJECT_SPECIFICATIONS.md). Current scope, model results, source details, and limitations are in [PHASE_2_3.md](docs/PHASE_2_3.md).
 
-## Start locally
+## Install and start
 
-Requires Python 3.12+, Node 22+, and npm. On Linux/macOS:
+Requires Python 3.12+, Node 22+, and npm:
 
 ```bash
 ./scripts/install.sh
 ./scripts/start_backend.sh
 ```
 
-In another terminal, from this repository:
+In another terminal:
 
 ```bash
 cd frontend
 npm run dev
 ```
 
-The frontend proxies `/api` to the backend on port 8000. Both development servers bind to loopback. The API health endpoint is `/api/health`; API documentation is `/docs`. Do not expose these development servers publicly; production deployment requires HTTPS, user authentication, and deployment hardening.
+The frontend proxies `/api` to port 8000. Both development servers bind to loopback. Health is `/api/health`; API documentation is `/docs`. Production deployment still needs HTTPS, multi-user authentication, and deployment hardening.
 
-The install script preserves an existing `.env`. Otherwise it creates an ignored `.env` with a random local `CONTROL_TOKEN`. Enter that token from your local configuration in the dashboard to authorize controls. Never commit the file or share its token. All mutations require a token of at least 24 characters. Read-only local research endpoints are unauthenticated. No Kalshi credentials are required for public market discovery.
+Installation preserves `.env` or creates an ignored file with a random local `CONTROL_TOKEN`. Enter that token in the dashboard to authorize mutations. Tokens must have at least 24 characters. Keep the file private; never commit it or paste keys into chat. No Kalshi key is needed for public market discovery.
 
-Start the scanner using **Start scanner** or **Scan now**. Default discovery prioritizes NFL/NBA game winners, spreads, and totals. Set `SCAN_SERIES=[]` to include all supported NFL/basketball series, including player/season markets; a broad scan can take several minutes. `KALSHI_REQUESTS_PER_SECOND` defaults to 2, with shared Retry-After/backoff handling to avoid request bursts. The dashboard polls every five seconds and paginates results. Inspect a market to fetch current order book depth and effective fee metadata. Stale snapshots are rejected for trading; each paper order fetches current executable depth again.
+## Prepare sports data and models
 
-All estimates are **provisional market midpoints**, not independent trained sports predictions. The 15 percentage-point haircut is a heuristic, not a statistically validated confidence bound. No markets qualify for automatic execution in Phase 1. Manual paper experiments require explicit acknowledgement. If no contracts meet the strategy, the automatic paper engine executes zero trades.
+From repository root:
 
-## Capital and paper fills
+```bash
+.venv/bin/python scripts/research.py ingest
+.venv/bin/python scripts/research.py train
+.venv/bin/python scripts/research.py status
+```
 
-The virtual account begins with `PAPER_INITIAL_CASH` (default $1,000). This is a simulated balance, never your real Kalshi balance. Its initial balance and allocation persist in SQLite across restarts. Changing the environment variable does not reset an existing session.
+Ingestion downloads published NFL schedules/results and team statistics from nflverse, and NBA schedules/results/box-score summaries from SportsDataverse. It records source URLs, retrieval times, and SHA-256 digests. The NBA archive includes regular-season/playoff games and upcoming schedules; unresolved placeholders and exhibitions are excluded. Historical final scores are replayed only after their conservatively estimated availability. No historical exchange prices or betting profits are fabricated.
 
-- At most 70% of the original cash is allocated; at least 30% stays protected.
-- Defaults: 1% cost at risk per trade, 3% exposure per event, and a 5% **realized** daily loss halt.
-- Dashboard risk controls can tighten these ceilings. Increasing a previously reduced allocation needs a separate explicit checkbox and cannot exceed 70% of original cash.
-- Remaining buying power accounts for open acquisition costs including fees, fixed allocation, losses, and reserve. Profits never expand the original allocation ceiling.
-- Database transactions serialize fills and settlements. Request IDs prevent replayed orders from spending twice; reused IDs with different payloads are rejected.
-- Fills walk executable order book levels up to the limit price, quantity, depth, and all risk ceilings. Fractional depth is rounded down to whole contracts. Fees round up per consumed price level, giving a conservative fill estimate.
-- A critical scan/data failure or emergency stop blocks new trades without liquidating positions. Resume requires a successful fresh scan and a cleared daily loss condition.
-- **Reconcile settlements** reads actual Kalshi results for paper positions; it does not invent outcomes.
+Training builds separate NFL/NBA Elo, logistic regression, XGBoost, and Beta-posterior strength ensembles. Sigmoid calibration, uncertainty estimation, and evaluation use distinct later seasons. Three expanding walk-forward folds report Brier score, log loss, reliability bins, calibration error, and conservative-threshold coverage. Models never use Kalshi prices, sportsbook prices, or an upstream Elo forecast as features.
 
-For a contract paying $1, `EV = conservative probability - acquisition price - fee per contract`. Net ROI divides expected profit by total cost including fees. Both YES and NO are supported, with NO probability derived from the calibrated complement when available.
+Model files, immutable version copies, source archives, and provenance are retained under ignored `research/`. They are not committed to Git. Cloud publication can retain them in the prepared snapshot. A fresh checkout can reproduce them with the commands above. After CLI training, restart the backend to load the models; dashboard training reloads them under a lock. Artifact SHA-256 and feature-version checks reject incompatible/corrupted files before deserialization. Load only locally trained artifacts.
 
-## Test and build
+Dashboard controls provide **Refresh sports data**, **Train NFL model**, **Train NBA model**, and **Mark positions**. The model panels show actual backend validation reports. Missing models display an unavailable forecast with zero actionable conservative probability; no exchange-price probability fallback is used.
+
+## Licensed current injuries and sportsbook odds
+
+Public historical data works without provider keys. Current production roster/injury coverage and licensed odds require:
+
+```dotenv
+SPORTSDATAIO_API_KEY=
+SPORTSDATAIO_PRODUCTION_ACCESS=false
+ODDS_API_KEY=
+```
+
+Supply values securely through environment settings or private `.env`. Confirm your production NFL/NBA data entitlement before setting `SPORTSDATAIO_PRODUCTION_ACCESS=true`. Scrambled trial data is rejected. The SportsDataIO adapter reads schedules, team statistics, and player injury fields; The Odds API adapter reads authorized US head-to-head bookmaker odds. Missing keys make these feeds explicitly unavailable and block current-data completeness. Their live response contracts remain unverified in this environment until credential/network access is supplied; fixtures validate parsing and secret redaction.
+
+While scanning, configured licensed feeds refresh at most every five minutes. Fresh full-roster coverage is required for both teams; insufficient coverage and unresolved injuries keep forecasts provisional. NBA preseason, spreads, totals, and props remain unmodeled; they require separately trained targets. Current injury/weather/lineup effects are not assigned invented coefficients. Advanced-stat summaries are available for research; the initial trained features use timestamped previous game results, Elo, scoring/defense, wins, rest, home advantage, and Beta strength.
+
+Bookmaker odds are normalized and margins removed only for complete outcome sets. Comparisons require exact teams and start time; settlement equivalence remains explicitly unverified. Odds do not feed the independent model or qualify a trade.
+
+## Scanner and paper controls
+
+Use **Scan now** or **Start scanner**. Default series cover NFL/NBA game winners, spreads, and totals. `SCAN_SERIES=[]` includes the broader supported NFL/basketball universe. Public request rate defaults to two per second with shared Retry-After cooldowns and cancellation of outstanding requests on a failed/stopped scan. Results are paginated and cached. Inspecting a market fetches current depth and effective fee metadata.
+
+Automatic paper orders require every gate: conservative probability >=95%, net ROI >=2%, data quality >=90/100, validated calibration, current data, executable liquidity/spread, fresh portfolio marks, complete correlation metadata, and all financial limits. Calibration success alone does not establish 95% reliability. The measured models currently have zero held-out forecasts clearing the conservative 95% gate. Missing injuries/other critical data keep current forecasts provisional. Manual paper experiments require explicit acknowledgement.
+
+**Scan now → Resume paper trading** is the explicit recovery path after a halt. Complete marks and a cleared drawdown condition are required. Emergency stop blocks new orders and preserves holdings; it does not liquidate positions. Reconciliation reads actual market settlement outcomes for virtual positions.
+
+## Capital, unrealized losses, and correlation
+
+The persistent virtual account starts with `PAPER_INITIAL_CASH` (default $1,000). It never represents the user's real Kalshi balance. Existing initial cash, allocation, positions, and halts survive upgrades/restarts.
+
+- Allocation stays at or below 70% of original cash; at least 30% remains a protected cash reserve. Profits never expand the authorized ceiling. Losses reduce usable capital.
+- Defaults remain 1% cost at risk per trade and 3% per event. Contracts sharing a mapped game or the same team/ISO week also share the 3% cap, even with different Kalshi event IDs. Exposure uses gross costs without assumed hedge offsets.
+- Daily risk now uses executable liquidation equity, including depth and estimated exit fees, rather than cost basis. A 5% drop from the persisted UTC-day high-water equity halts new orders. Daily total P/L includes unrealized changes.
+- Liquidation walks actual held-side bids; unfillable quantities have zero liquidation value. A shared book's bid depth is consumed once across all lots. Missing or >60-second-old marks fail closed and halt trading. A scanner mark loop refreshes open holdings every 15 seconds; API orders refresh them before sizing.
+- New UTC-day baselines use previous known liquidation values and current cash. Infrequent/stale observation creates an approximate boundary baseline and blocks new trading until marks recover; it is not a fabricated midnight tick.
+- Transactions serialize fills, marks, settlements, and risk updates. Unique request IDs prevent duplicate spending. Position size is bounded by reserve, fixed allocation, executable liquidity, and event/correlation caps using conservative post-trade equity.
+
+YES/NO EV, fees, capital costs, and ledger arithmetic use Decimal. HTTP financial values are strings. The NO side uses its explicit asymmetric conservative calibration bound. Paper fills account for depth, limit prices, estimated taker fees, slippage, and partial fills; unfilled remainders are canceled immediately. Queue priority, latency/market impact, and contested liquidity between paper clients are not simulated.
+
+## Validate
 
 ```bash
 .venv/bin/python -m pytest -q
@@ -54,33 +90,19 @@ npm run build
 npm test
 ```
 
-Playwright starts the backend/frontend if they are not already running. It uses system Chromium when available. Otherwise install the browser with `npx playwright install chromium` or set `PLAYWRIGHT_CHROMIUM_EXECUTABLE` to an installed Chromium executable. Browser tests exercise the real local backend; unit tests use clearly identified API fixtures and no real-money operations.
+Playwright starts missing local services and uses system Chromium when available. Otherwise run `npx playwright install chromium` or set `PLAYWRIGHT_CHROMIUM_EXECUTABLE`. Tests use fixtures explicitly; they never connect a live trading account.
 
-Optional, network-dependent checks:
+Optional actual-data checks from repository root, with the backend running for the second command:
 
 ```bash
 .venv/bin/python scripts/smoke_real.py
+.venv/bin/python scripts/smoke_phase23.py
 ```
 
-This retrieves live NFL/NBA data and tests virtual fills in temporary databases, then deletes them. It never submits a real order or changes your development portfolio. Market availability varies; the script reports an empty league without fabricating data.
+The first checks real books and temporary virtual fills without changing the development ledger. The second checks trained forecasts for actual upcoming schedules and an authenticated local Kalshi scan without placing any order.
 
-## Configuration and storage
+## Storage and deployment status
 
-See `.env.example`. The SQLite development database is `paper.db` (ignored). Financial arithmetic uses Decimal and HTTP financial values are serialized as strings. UTC timestamps are used internally. The database stores initial allocation, positions, fills, forecasts, realized P/L, and audit entries. Current market discovery cache is in memory; scanner processes must be restarted after environment restoration.
+SQLite `paper.db` is ignored. SQLAlchemy adds research, mark, correlation, and daily-equity tables without changing the Phase 1 financial rows. Initial-schema bootstrap is supported; versioned production migrations remain future work. PostgreSQL uses the installed psycopg driver and financial advisory lock path, but an actual PostgreSQL service has not been validated.
 
-For PostgreSQL use `DATABASE_URL=postgresql+psycopg://...` supplied securely. The driver and PostgreSQL transaction-lock path are implemented; an actual PostgreSQL service has not yet been validated. Phase 1 creates the initial schema through SQLAlchemy. Versioned production migrations, multi-user isolation, and production deployment are later work; never use this development ledger to manage a real account.
-
-Required public network destinations: `api.elections.kalshi.com` for data and `docs.kalshi.com` for official documentation. Dependency setup needs PyPI and npm registries. The official fee schedule is linked at `https://kalshi.com/docs/kalshi-fee-schedule.pdf`. The taker calculation currently implements the standard quadratic formula `ceil_cent(0.07 × multiplier × contracts × price × (1 − price))`. Effective series/event fee type and multiplier are fetched before paper fills; unsupported fee schedules fail closed. Fees are estimates, with no live execution readiness claim.
-
-## Repository layout
-
-```text
-backend/app/        API, scanner, probability utilities, strategy, Decimal math, database, ledger
-backend/tests/      Financial, risk, concurrency, recovery, API, and adapter tests
-frontend/src/       Responsive dark-mode dashboard
-frontend/tests/     Playwright browser tests
-scripts/            Repeatable install, backend startup, and opt-in real-data smoke check
-docs/               Full specifications, evidence, and phased roadmap
-```
-
-The frozen Python dependency set is `requirements-lock.txt`; `pyproject.toml` declares direct dependencies and `requirements.txt` supports the usual editable development install. The frontend has a committed npm lockfile; use `npm ci`. Cloud tasks are already isolated: use the existing checkout rather than creating another Git worktree.
+Runtime processes must restart after cloud restoration. `.env.example` describes configuration. Python dependencies are frozen in `requirements-lock.txt`; npm uses `frontend/package-lock.json`. Current sources need GitHub/raw GitHub/release assets; licensed feeds and documentation need the SportsDataIO and The Odds API domains listed in the phase report. Each cloud task is isolated: reuse the existing checkout instead of creating another Git worktree.

@@ -33,3 +33,42 @@ test("dashboard reflects backend state and disables controls without a token", a
   ).toBeVisible();
   await expect(page.getByRole("alert")).toHaveCount(0);
 });
+
+test("model validation cards use actual backend reports", async ({
+  page,
+  request,
+}) => {
+  const response = await request.get("/api/research");
+  expect(response.ok()).toBeTruthy();
+  const data = await response.json();
+  expect(data.forecasting.price_inputs_used).toBe(false);
+  await page.goto("/");
+  await expect(
+    page.getByRole("heading", {
+      name: "Sports data & model validation",
+      exact: true,
+    }),
+  ).toBeVisible();
+  const models = Object.entries(data.forecasting.models) as [
+    string,
+    { model_version: string; walk_forward: { brier: number }[] },
+  ][];
+  for (const [league, model] of models) {
+    await expect(
+      page.getByRole("heading", {
+        name: league + " independent model",
+        exact: true,
+      }),
+    ).toBeVisible();
+    await expect(
+      page.getByText(model.model_version, { exact: false }),
+    ).toBeVisible();
+  }
+  if (!models.length)
+    await expect(
+      page.getByText("No trained league models available.", { exact: false }),
+    ).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "Train NFL model" }),
+  ).toBeDisabled();
+});

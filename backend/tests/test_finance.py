@@ -103,3 +103,19 @@ def test_no_contract_uses_calibrated_complement(market):
         factors=["Fixture"],
     )
     assert eligible(market, f, "no") == []
+
+
+def test_no_side_honors_asymmetric_calibrated_uncertainty_bound():
+    from app.finance import conservative_for
+
+    f = Forecast(
+        raw_probability=D(".1"),
+        calibrated_probability=D(".1"),
+        conservative_probability=D(".01"),
+        no_conservative_probability=D(".8"),
+        uncertainty=D(".5"),
+        data_quality=80,
+        model_version="FIXTURE",
+        factors=["Fixture"],
+    )
+    assert conservative_for(f, "no") == D(".8")

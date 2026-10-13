@@ -1,5 +1,16 @@
 import { useEffect, useState } from "react";
-import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip } from "recharts";
+import {
+  PieChart,
+  Pie,
+  Cell,
+  ResponsiveContainer,
+  Tooltip,
+  LineChart,
+  Line,
+  XAxis,
+  YAxis,
+  CartesianGrid,
+} from "recharts";
 
 type Portfolio = {
   cash: string;
@@ -10,6 +21,11 @@ type Portfolio = {
   remaining: string;
   realized_pnl: string;
   daily_pnl: string;
+  unrealized_pnl: string;
+  daily_drawdown: string;
+  daily_drawdown_fraction: string;
+  marks_complete: boolean;
+  correlation_complete: boolean;
   halted: boolean;
   allocation_fraction: string;
   risk_policy: Record<string, string>;
@@ -31,6 +47,10 @@ type Opportunity = {
   market: Market;
   forecast: {
     raw_probability: string;
+    calibrated_probability: string | null;
+    basis: string;
+    data_quality: number;
+    provisional: boolean;
     uncertainty: string;
     model_version: string;
     factors: string[];
@@ -40,6 +60,21 @@ type Opportunity = {
   reasons: string[];
   recommended_quantity: number;
   eligible: boolean;
+  sports: {
+    game: { home_team: string; away_team: string; starts_at: string };
+    team_statistics: ({
+      team: string;
+      season: number;
+      metrics: Record<string, number>;
+      observed_at: string;
+    } | null)[];
+    injuries: { player_name: string; team: string; status: string }[];
+    sportsbook_comparisons: {
+      quote: { bookmaker: string };
+      no_vig_probabilities: number[];
+      settlement_equivalence_verified: boolean;
+    }[];
+  } | null;
 };
 type Trade = {
   request_id: string;
@@ -58,6 +93,40 @@ type Scanner = {
   last_success: string | null;
   auto_trading_reason: string;
 };
+type Evaluation = {
+  games: number;
+  brier: number;
+  log_loss: number;
+  expected_calibration_error: number;
+  test_seasons: number[];
+  reliability: {
+    mean_probability: number;
+    observed_win_rate: number;
+    rows: number;
+  }[];
+  high_confidence: { qualified_predictions: number };
+};
+type ModelReport = {
+  model_version: string;
+  validated: boolean;
+  walk_forward: Evaluation[];
+  features: string[];
+};
+type Research = {
+  data: {
+    counts: { league: string; kind: string; rows: number }[];
+    feeds: { source: string; status: string; error?: string }[];
+  };
+  forecasting: {
+    models: Record<string, ModelReport>;
+    price_inputs_used: boolean;
+  };
+  credentials: {
+    sportsdataio: boolean;
+    odds_api: boolean;
+    production_access: boolean;
+  };
+};
 const money = (v: string | number) =>
   new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" }).format(
     Number(v),
@@ -68,6 +137,7 @@ export default function App() {
   const [token, setToken] = useState("");
   const [risk, setRisk] = useState<Record<string, string> | null>(null);
   const [authorizeIncrease, setAuthorizeIncrease] = useState(false);
+  const [research, setResearch] = useState<Research | null>(null);
   const [portfolio, setPortfolio] = useState<Portfolio | null>(null);
   const [markets, setMarkets] = useState<Opportunity[]>([]);
   const [page, setPage] = useState(0);
@@ -100,7 +170,7 @@ export default function App() {
   }
   async function refresh() {
     try {
-      const [p, m, t, s] = await Promise.all([
+      const [p, m, t, s, r] = await Promise.all([
         request("/portfolio"),
         request(
           "/markets?" +
@@ -114,12 +184,14 @@ export default function App() {
         ),
         request("/trades"),
         request("/scanner"),
+        request("/research"),
       ]);
       setPortfolio(p);
       setMarkets(m.items);
       setTotal(m.total);
       setTrades(t);
       setScanner(s);
+      setResearch(r);
     } catch (e) {
       setError(String(e));
     }
@@ -211,9 +283,10 @@ export default function App() {
         </span>
       </header>
       <div className="card mb-6 border-amber-900 text-amber-200">
-        Phase 1 · All forecasts are provisional market-midpoint estimates. No
-        trained AI or calibrated confidence claims. Automatic trading is
-        blocked. Paper balances are virtual.
+        Independent sports forecasts · Models learn from historical game
+        results, not Kalshi prices. Missing data or calibration evidence blocks
+        automatic paper orders. The 95% probability and 2% net ROI requirements
+        remain mandatory. Paper balances are virtual.
       </div>
       {error && (
         <p role="alert" className="mb-4 rounded bg-red-950 p-4 text-red-200">
@@ -231,14 +304,16 @@ export default function App() {
           className="grid grid-cols-2 gap-3 md:grid-cols-4"
         >
           {[
-            ["Cost-basis equity", portfolio.equity],
+            ["Executable liquidation equity", portfolio.equity],
             ["Available virtual cash", portfolio.cash],
             ["Fixed bot allocation", portfolio.allocation],
             ["Protected reserve", portfolio.reserve],
             ["Open exposure", portfolio.exposure],
             ["Remaining permitted capital", portfolio.remaining],
-            ["Daily realized P/L", portfolio.daily_pnl],
+            ["Daily total P/L", portfolio.daily_pnl],
             ["Total realized P/L", portfolio.realized_pnl],
+            ["Unrealized P/L", portfolio.unrealized_pnl],
+            ["Daily drawdown", portfolio.daily_drawdown],
           ].map(([label, value]) => (
             <div className="card" key={label}>
               <p className="text-sm text-slate-400">{label}</p>
@@ -312,8 +387,9 @@ export default function App() {
           )}
           <p className="mt-2 text-xs text-slate-400">
             Limits: 1% per trade · 3% per event · 5% daily loss · 70% allocation
-            ceiling. Configuration and live authorization will follow validated
-            research phases.
+            ceiling. Drawdown includes unrealized losses. Cross-event contracts
+            sharing a game or team/week also share the exposure limit. Live
+            trading remains unavailable.
           </p>
         </div>
         <div className="card">
@@ -351,6 +427,113 @@ export default function App() {
         </div>
       </section>
       <section className="card mb-6">
+        <h2 className="mb-3 text-xl">Sports data & model validation</h2>
+        <p className="mb-3 text-sm text-slate-400">
+          Published NFL/NBA results and team statistics are available without
+          account keys. Licensed injury and sportsbook feeds require your
+          provider credentials; trial/scrambled data is rejected.
+        </p>
+        <div className="mb-4 flex flex-wrap gap-2">
+          <button
+            disabled={!token || busy}
+            onClick={() => action("/research/refresh")}
+          >
+            Refresh sports data
+          </button>
+          {["NFL", "NBA"].map((league) => (
+            <button
+              key={league}
+              disabled={!token || busy}
+              onClick={() => action("/research/train/" + league)}
+            >
+              Train {league} model
+            </button>
+          ))}
+          <button
+            disabled={!token || busy}
+            onClick={() => action("/paper/mark")}
+          >
+            Mark positions
+          </button>
+        </div>
+        <p className="mb-3 text-sm">
+          SportsDataIO:{" "}
+          {research?.credentials.sportsdataio
+            ? research.credentials.production_access
+              ? "production access configured"
+              : "production entitlement unconfirmed"
+            : "key missing"}{" "}
+          · The Odds API:{" "}
+          {research?.credentials.odds_api ? "key configured" : "key missing"}
+        </p>
+        <div className="mb-3 flex flex-wrap gap-3 text-sm text-slate-400">
+          {research?.data.counts.map((c) => (
+            <span key={c.league + c.kind}>
+              {c.league} {c.kind}: {c.rows.toLocaleString()}
+            </span>
+          ))}
+        </div>
+        <div className="grid gap-4 md:grid-cols-2">
+          {Object.entries(research?.forecasting.models || {}).map(
+            ([league, model]) => {
+              const report = model.walk_forward[model.walk_forward.length - 1];
+              return (
+                <div
+                  key={league}
+                  className="rounded-lg border border-slate-700 p-4"
+                >
+                  <h3 className="text-lg">{league} independent model</h3>
+                  <p className="text-xs text-slate-400">
+                    {model.model_version} · Holdout skill/calibration{" "}
+                    {model.validated ? "passed" : "failed"}
+                  </p>
+                  <p className="my-2 text-sm">
+                    {report.games} test games · Brier {report.brier.toFixed(4)}{" "}
+                    · Log loss {report.log_loss.toFixed(4)} · Calibration error{" "}
+                    {(100 * report.expected_calibration_error).toFixed(2)}%
+                  </p>
+                  <p className="mb-2 text-xs text-amber-200">
+                    {report.high_confidence.qualified_predictions} retrospective
+                    predictions cleared the conservative 95% probability gate.
+                    Historical scores do not establish current data completeness
+                    or profit.
+                  </p>
+                  <ResponsiveContainer width="100%" height={170}>
+                    <LineChart data={report.reliability}>
+                      <CartesianGrid stroke="#334155" />
+                      <XAxis
+                        dataKey="mean_probability"
+                        type="number"
+                        domain={[0, 1]}
+                      />
+                      <YAxis domain={[0, 1]} />
+                      <Tooltip />
+                      <Line
+                        dataKey="observed_win_rate"
+                        name="Observed win rate"
+                        stroke="#10b981"
+                      />
+                      <Line
+                        dataKey="mean_probability"
+                        name="Ideal calibration"
+                        stroke="#64748b"
+                        dot={false}
+                      />
+                    </LineChart>
+                  </ResponsiveContainer>
+                </div>
+              );
+            },
+          )}
+        </div>
+        {!Object.keys(research?.forecasting.models || {}).length && (
+          <p className="text-amber-200">
+            No trained league models available. Refresh actual data, then train;
+            unsupported markets remain unmodeled.
+          </p>
+        )}
+      </section>
+      <section className="card mb-6">
         <h2 className="mb-3 text-lg">Conservative risk configuration</h2>
         <p className="mb-3 text-sm text-slate-400">
           Limits can be tightened below the specification ceilings. Increasing
@@ -362,7 +545,7 @@ export default function App() {
             {Object.entries({
               trade_fraction: "Per-trade risk % (max 1)",
               event_fraction: "Per-event exposure % (max 3)",
-              drawdown_fraction: "Daily realized loss % (max 5)",
+              drawdown_fraction: "Daily drawdown % (max 5)",
               probability_threshold: "Conservative probability % (min 95)",
               minimum_roi: "Minimum net ROI % (min 2)",
               allocation_fraction: "Capital allocation % (max 70)",
@@ -459,7 +642,7 @@ export default function App() {
                   "League / Event",
                   "Market",
                   "YES / NO ask",
-                  "Estimate / Conservative",
+                  "Calibrated / Conservative",
                   "Net ROI*",
                   "Volume",
                   "Suggested",
@@ -492,8 +675,13 @@ export default function App() {
                     {o.market.yes_ask || "—"} / {o.market.no_ask || "—"}
                   </td>
                   <td>
-                    {pct(o.forecast.raw_probability)} /{" "}
-                    {pct(o.conservative_probability)}
+                    {o.forecast.basis === "unavailable"
+                      ? "Unavailable"
+                      : `${pct(o.forecast.calibrated_probability || o.forecast.raw_probability)} / ${pct(o.conservative_probability)}`}
+                    <span className="block text-xs text-slate-500">
+                      {o.forecast.provisional ? "Provisional" : "Validated"} ·
+                      quality {o.forecast.data_quality}/100
+                    </span>
                   </td>
                   <td>{o.ev ? pct(o.ev.expected_roi) : "—"}</td>
                   <td>{o.market.volume}</td>
@@ -527,9 +715,10 @@ export default function App() {
           </p>
         )}
         <p className="mt-3 text-xs text-slate-500">
-          *ROI uses provisional probabilities and an unverified standard fee
-          estimate. Volume is historical volume, not executable liquidity.
-          Inspect a market to retrieve current depth.
+          *ROI uses independent probabilities when available; unavailable
+          forecasts have no actionable edge. Displayed fees are estimates until
+          a current market inspection verifies the schedule. Volume is
+          historical volume, not executable liquidity.
         </p>
       </section>
       {detail && (
@@ -557,12 +746,69 @@ export default function App() {
               .map((l) => `${l.quantity} @ ${l.price}`)
               .join(", ") || "none"}
           </p>
+          {detail.sports && (
+            <div className="my-4 grid gap-3 md:grid-cols-2">
+              <div className="rounded border border-slate-700 p-3">
+                <h3>Team statistics (source dates shown)</h3>
+                {detail.sports.team_statistics.map((stat, i) =>
+                  stat ? (
+                    <div key={stat.team} className="mt-2 text-xs">
+                      <strong>
+                        {stat.team} · season {stat.season}
+                      </strong>
+                      <p>{stat.observed_at}</p>
+                      {Object.entries(stat.metrics)
+                        .slice(-8)
+                        .map(([key, value]) => (
+                          <p key={key}>
+                            {key}: {value.toFixed(2)}
+                          </p>
+                        ))}
+                    </div>
+                  ) : (
+                    <p key={i}>Team statistics unavailable</p>
+                  ),
+                )}
+              </div>
+              <div className="rounded border border-slate-700 p-3">
+                <h3>Injuries & sportsbook comparisons</h3>
+                {detail.sports.injuries.length ? (
+                  detail.sports.injuries.map((injury, i) => (
+                    <p className="text-xs" key={i}>
+                      {injury.team} · {injury.player_name} · {injury.status}
+                    </p>
+                  ))
+                ) : (
+                  <p className="text-xs">
+                    No injury records to display; coverage warnings appear
+                    above.
+                  </p>
+                )}
+                {detail.sports.sportsbook_comparisons.map((comparison, i) => (
+                  <p className="mt-2 text-xs" key={i}>
+                    {comparison.quote.bookmaker}:{" "}
+                    {comparison.no_vig_probabilities
+                      .map((p) => (100 * p).toFixed(1) + "%")
+                      .join(" / ")}{" "}
+                    · settlement equivalence unverified
+                  </p>
+                ))}
+              </div>
+            </div>
+          )}
           <h3 className="mt-5">Manual paper experiment</h3>
           <div className="mt-3 flex flex-wrap gap-3">
             <select
               aria-label="Contract side"
               value={side}
-              onChange={(e) => setSide(e.target.value)}
+              onChange={(e) => {
+                setSide(e.target.value);
+                setLimit(
+                  (e.target.value === "yes"
+                    ? detail.market.yes_ask
+                    : detail.market.no_ask) || "0.50",
+                );
+              }}
             >
               <option value="yes">YES</option>
               <option value="no">NO</option>

@@ -22,3 +22,7 @@ class Settings(BaseSettings):
             "KXNBATOTAL",
         ]
     )
+    sportsdataio_api_key: str = ""
+    odds_api_key: str = ""
+    sportsdataio_production_access: bool = False
+    research_directory: str = "./research"

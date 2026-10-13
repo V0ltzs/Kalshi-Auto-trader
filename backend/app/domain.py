@@ -30,6 +30,9 @@ class Market(BaseModel):
     volume: Decimal = Decimal(0)
     yes_asks: list[Level] = Field(default_factory=list)
     no_asks: list[Level] = Field(default_factory=list)
+    correlation_groups: list[str] = Field(default_factory=list)
+    game_id: str | None = None
+    outcome_team: str | None = None
     fee_verified: bool = False
     fee_multiplier: Decimal = Field(default=Decimal(1), gt=0)
 
@@ -50,6 +53,8 @@ class Forecast(BaseModel):
     calibrated_probability: Decimal | None = Field(default=None, ge=0, le=1)
     conservative_probability: Decimal = Field(ge=0, le=1)
     uncertainty: Decimal = Field(ge=0, le=1)
+    no_conservative_probability: Decimal | None = Field(default=None, ge=0, le=1)
+    basis: str = "provisional"
     disagreement: Decimal = Field(default=Decimal(0), ge=0, le=1)
     data_quality: int = Field(ge=0, le=100)
     model_version: str

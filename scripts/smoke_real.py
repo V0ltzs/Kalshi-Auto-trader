@@ -8,8 +8,8 @@ from tempfile import TemporaryDirectory
 from app.database import make_database
 from app.domain import PaperOrderRequest
 from app.kalshi import KalshiClient
+from app.ml.service import unavailable_forecast
 from app.paper import PaperEngine
-from app.probability import provisional_consensus
 
 
 async def main():
@@ -30,7 +30,9 @@ async def main():
             with TemporaryDirectory() as folder:
                 engine, sessions = make_database("sqlite:///" + str(Path(folder) / "smoke.db"))
                 paper = PaperEngine(engine, sessions, Decimal("1000"))
-                forecast = provisional_consensus(market.yes_bid, market.yes_ask)
+                forecast = unavailable_forecast(
+                    "This temporary book-fill check does not claim a win estimate"
+                )
                 order = PaperOrderRequest(
                     request_id="real-data-paper-smoke",
                     ticker=market.ticker,

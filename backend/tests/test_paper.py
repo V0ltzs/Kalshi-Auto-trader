@@ -56,6 +56,10 @@ def test_per_trade_and_event_exposure(ledger, market, forecast):
 
 
 def test_concurrent_orders_cannot_spend_reserve(ledger, market, forecast):
+    # A zero-spread book isolates allocation concurrency from the separate drawdown tests.
+    market.no_asks = [Level(price=D(".50"), quantity=1000)]
+    market.yes_bid = D(".50")
+
     # A fresh event for each order allows allocation and reserve limits to be exercised.
     def submit(i):
         m = market.model_copy(deep=True)

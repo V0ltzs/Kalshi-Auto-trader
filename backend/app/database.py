@@ -58,6 +58,44 @@ class Prediction(Base):
     payload: Mapped[str] = mapped_column(Text)
 
 
+class PositionMark(Base):
+    __tablename__ = "position_marks"
+    request_id: Mapped[str] = mapped_column(String(100), primary_key=True)
+    liquidation_value: Mapped[Decimal] = mapped_column(Numeric(20, 4))
+    observed_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    verified: Mapped[bool] = mapped_column(Boolean, default=False)
+
+
+class PositionGroup(Base):
+    __tablename__ = "position_groups"
+    request_id: Mapped[str] = mapped_column(String(100), primary_key=True)
+    groups: Mapped[str] = mapped_column(Text)
+
+
+class EquityDay(Base):
+    __tablename__ = "equity_days"
+    day: Mapped[str] = mapped_column(String(10), primary_key=True)
+    baseline_equity: Mapped[Decimal] = mapped_column(Numeric(20, 4))
+    high_water: Mapped[Decimal] = mapped_column(Numeric(20, 4))
+
+
+class SportsRecord(Base):
+    __tablename__ = "sports_records"
+    key: Mapped[str] = mapped_column(String(250), primary_key=True)
+    kind: Mapped[str] = mapped_column(String(20), index=True)
+    league: Mapped[str] = mapped_column(String(10), index=True)
+    observed_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    payload: Mapped[str] = mapped_column(Text)
+
+
+class FeedRun(Base):
+    __tablename__ = "feed_runs"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    source: Mapped[str] = mapped_column(String(100))
+    observed_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    metadata_json: Mapped[str] = mapped_column(Text)
+
+
 class RiskPolicy(Base):
     __tablename__ = "risk_policy"
     id: Mapped[int] = mapped_column(primary_key=True)

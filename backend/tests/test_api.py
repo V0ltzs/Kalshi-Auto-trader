@@ -87,3 +87,23 @@ def test_market_pagination_and_query_validation(tmp_path, market):
         assert client.get("/api/markets?offset=1").json()["items"] == []
         assert client.get("/api/markets?limit=500").status_code == 422
         assert client.get("/api/markets?category=AUTO-TRADE%20ELIGIBLE").json()["items"] == []
+
+
+def test_research_endpoints_require_authorization_and_remain_paper_only(tmp_path, market):
+    app = create_app(
+        Settings(
+            database_url="sqlite:///" + str(tmp_path / "research.db"),
+            control_token=TOKEN,
+            research_directory=str(tmp_path / "artifacts"),
+        ),
+        FakeKalshi(market),
+    )
+    with TestClient(app) as client:
+        info = client.get("/api/research").json()
+        assert info["forecasting"]["price_inputs_used"] is False
+        assert client.post("/api/research/train/NFL").status_code == 401
+        assert client.post("/api/research/refresh").status_code == 401
+        assert client.post("/api/paper/mark").status_code == 401
+        assert (
+            client.post("/api/live/enable", headers={"Authorization": "Bearer " + TOKEN}).status_code == 403
+        )

@@ -39,22 +39,29 @@ def expected_value(
     }
 
 
-def eligible(market: Market, forecast: Forecast, side: str = "yes") -> list[str]:
-    reasons = []
-    price = market.yes_ask if side == "yes" else market.no_ask
-    bid = market.yes_bid if side == "yes" else market.no_bid
-    levels = market.yes_asks if side == "yes" else market.no_asks
-    p = (
-        forecast.conservative_probability
-        if side == "yes"
-        else 1
+def conservative_for(forecast, side):
+    if side == "yes":
+        return forecast.conservative_probability
+    if forecast.no_conservative_probability is not None:
+        return forecast.no_conservative_probability
+    return max(
+        D(0),
+        1
         - (
             forecast.calibrated_probability
             if forecast.calibrated_probability is not None
             else forecast.raw_probability
         )
-        - forecast.uncertainty
+        - forecast.uncertainty,
     )
+
+
+def eligible(market: Market, forecast: Forecast, side: str = "yes") -> list[str]:
+    reasons = []
+    price = market.yes_ask if side == "yes" else market.no_ask
+    bid = market.yes_bid if side == "yes" else market.no_bid
+    levels = market.yes_asks if side == "yes" else market.no_asks
+    p = conservative_for(forecast, side)
     if p < D("0.95"):
         reasons.append("Conservative probability below 95%")
     if forecast.provisional or not forecast.validated or forecast.calibrated_probability is None:

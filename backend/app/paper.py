@@ -7,9 +7,10 @@ from decimal import Decimal
 
 from sqlalchemy import select, text
 
-from .database import Account, Audit, RiskPolicy, Trade
+from .database import Account, Audit, EquityDay, PositionGroup, PositionMark, RiskPolicy, Trade
 from .domain import Forecast, Market, PaperOrderRequest, utcnow
 from .finance import taker_fee
+from .valuation import aware, liquidation
 
 D = Decimal
 
@@ -59,22 +60,73 @@ class PaperEngine:
     def snapshot(session, account):
         positions = list(session.scalars(select(Trade).where(Trade.status == "open")))
         exposure = sum((p.cost for p in positions), D(0))
-        equity = account.cash + exposure  # Cost basis, not a fabricated mark-to-market valuation.
-        remaining = max(
-            D(0),
-            min(
-                account.allocation - exposure + min(D(0), account.realized_pnl),
-                account.cash - account.reserve,
-            ),
-        )
-        policy = session.get(RiskPolicy, 1)
+        marked = D(0)
+        mark_complete = True
+        correlation_complete = True
+        groups = {}
         event_exposures = {}
+        now = utcnow()
         for position in positions:
+            mark = session.get(PositionMark, position.request_id)
+            if mark and mark.verified and 0 <= (now - aware(mark.observed_at)).total_seconds() <= 60:
+                marked += mark.liquidation_value
+            else:
+                mark_complete = False  # Missing/stale holdings are conservatively valued at zero.
             event_exposures[position.event_ticker] = (
                 event_exposures.get(position.event_ticker, D(0)) + position.cost
             )
+            stored = session.get(PositionGroup, position.request_id)
+            metadata = json.loads(stored.groups) if stored else {"groups": [], "verified": False}
+            correlation_complete = correlation_complete and metadata["verified"]
+            for group in set(["event:" + position.event_ticker, *metadata["groups"]]):
+                groups[group] = groups.get(group, D(0)) + position.cost
+        equity = account.cash + marked
+        unrealized = marked - exposure
+        day = utcnow().date().isoformat()
+        baseline = session.get(EquityDay, day)
+        if baseline is None:
+            baseline = EquityDay(day=day, baseline_equity=account.day_equity, high_water=account.day_equity)
+            session.add(baseline)
+        if mark_complete:
+            baseline.high_water = max(baseline.high_water, equity)
+        drawdown = max(D(0), baseline.high_water - equity)
+        fraction = drawdown / baseline.high_water if baseline.high_water > 0 else D(1)
+        policy = session.get(RiskPolicy, 1)
+        if not mark_complete or fraction >= policy.drawdown_fraction:
+            account.halted = True
+        remaining = max(
+            D(0),
+            min(
+                account.allocation - exposure + min(D(0), account.realized_pnl + unrealized),
+                account.cash - account.reserve,
+            ),
+        )
         return {
+            "mode": "paper",
+            "live_enabled": False,
+            "initial_cash": account.initial_cash,
+            "cash": account.cash,
+            "allocation": account.allocation,
+            "reserve": account.reserve,
+            "equity": equity,
+            "equity_basis": "executable_liquidation",
+            "exposure": exposure,
+            "liquidation_value": marked,
+            "unrealized_pnl": unrealized,
+            "realized_pnl": account.realized_pnl,
+            "daily_realized_pnl": account.day_pnl,
+            "daily_pnl": equity - baseline.baseline_equity,
+            "daily_drawdown": drawdown,
+            "daily_drawdown_fraction": fraction,
+            "day_high_water": baseline.high_water,
+            "marks_complete": mark_complete,
+            "correlation_complete": correlation_complete,
+            "group_exposures": groups,
             "event_exposures": event_exposures,
+            "remaining": remaining,
+            "halted": account.halted,
+            "open_positions": len(positions),
+            "allocation_fraction": account.allocation / account.initial_cash,
             "risk_policy": {
                 field: getattr(policy, field)
                 for field in (
@@ -85,36 +137,106 @@ class PaperEngine:
                     "minimum_roi",
                 )
             },
-            "allocation_fraction": account.allocation / account.initial_cash,
-            "mode": "paper",
-            "initial_cash": account.initial_cash,
-            "cash": account.cash,
-            "equity": equity,
-            "equity_basis": "cost",
-            "allocation": account.allocation,
-            "reserve": account.reserve,
-            "exposure": exposure,
-            "remaining": remaining,
-            "realized_pnl": account.realized_pnl,
-            "daily_pnl": account.day_pnl,
-            "halted": account.halted,
-            "live_enabled": False,
-            "open_positions": len(positions),
         }
 
     @staticmethod
-    def roll_day(account):
+    def roll_day(account, session=None):
         today = utcnow().date().isoformat()
         if account.day != today:
+            marked = D(0)
+            if session is not None:
+                for position in session.scalars(select(Trade).where(Trade.status == "open")):
+                    mark = session.get(PositionMark, position.request_id)
+                    # Last known liquidation value seeds the boundary; stale marks still block trading.
+                    marked += mark.liquidation_value if mark and mark.verified else position.cost
             account.day, account.day_pnl = today, D(0)
-            account.day_equity = account.initial_cash + account.realized_pnl
-            # An emergency or drawdown halt never resets automatically.
+            account.day_equity = (
+                account.cash + marked if session is not None else account.initial_cash + account.realized_pnl
+            )
 
     def portfolio(self):
         with self.transaction() as session:
             account = session.get(Account, 1)
-            self.roll_day(account)
+            self.roll_day(account, session)
             return self.snapshot(session, account)
+
+    def mark_positions(self, markets):
+        with self.transaction() as session:
+            account = session.get(Account, 1)
+            self.roll_day(account, session)
+            consumed = {}
+            for trade in session.scalars(
+                select(Trade).where(Trade.status == "open").order_by(Trade.created_at, Trade.request_id)
+            ):
+                market = markets.get(trade.ticker)
+                verified = bool(market and market.fresh() and market.fee_verified)
+                mark = session.get(PositionMark, trade.request_id)
+                value = liquidation(trade, market, consumed) if verified else D(0)
+                if mark:
+                    mark.liquidation_value, mark.observed_at, mark.verified = (
+                        value,
+                        market.observed_at if market else utcnow(),
+                        verified,
+                    )
+                else:
+                    session.add(
+                        PositionMark(
+                            request_id=trade.request_id,
+                            liquidation_value=value,
+                            observed_at=market.observed_at if market else utcnow(),
+                            verified=verified,
+                        )
+                    )
+                if market:
+                    meta = {"groups": market.correlation_groups, "verified": bool(market.game_id)}
+                    group = session.get(PositionGroup, trade.request_id)
+                    if group:
+                        group.groups = json.dumps(meta)
+                    else:
+                        session.add(PositionGroup(request_id=trade.request_id, groups=json.dumps(meta)))
+            session.flush()
+            snap = self.snapshot(session, account)
+            session.add(
+                Audit(
+                    timestamp=utcnow(),
+                    action="mark_to_market",
+                    detail=json.dumps(
+                        {
+                            "positions": snap["open_positions"],
+                            "complete": snap["marks_complete"],
+                            "equity": str(snap["equity"]),
+                        }
+                    ),
+                )
+            )
+            return snap
+
+    @staticmethod
+    def permitted_budget(snapshot, market):
+        policy = snapshot["risk_policy"]
+        equity = snapshot["equity"]
+        budgets = [snapshot["remaining"], equity * policy["trade_fraction"] / (1 + policy["trade_fraction"])]
+        for group in set(["event:" + market.event_ticker, *market.correlation_groups]):
+            # Size against the worst-case post-trade equity: no correlation hedges are assumed.
+            budgets.append(
+                (equity * policy["event_fraction"] - snapshot["group_exposures"].get(group, D(0)))
+                / (1 + policy["event_fraction"])
+            )
+        return max(D(0), min(budgets))
+
+    def resume(self):
+        with self.transaction() as session:
+            account = session.get(Account, 1)
+            self.roll_day(account, session)
+            snap = self.snapshot(session, account)
+            if (
+                not snap["marks_complete"]
+                or snap["daily_drawdown_fraction"] >= snap["risk_policy"]["drawdown_fraction"]
+            ):
+                raise RiskRejected("Fresh complete marks and cleared daily drawdown required")
+            account.halted = False
+            session.add(Audit(timestamp=utcnow(), action="paper_resume", detail="User authorized resume"))
+        return self.portfolio()
 
     @staticmethod
     def trade_dict(trade):
@@ -142,6 +264,14 @@ class PaperEngine:
 
     def fill(self, order: PaperOrderRequest, market: Market, forecast: Forecast):
         fingerprint = hashlib.sha256(order.model_dump_json().encode()).hexdigest()
+        with self.sessions() as read_session:
+            prior = read_session.get(Trade, order.request_id)
+            if prior:
+                if prior.fingerprint != fingerprint:
+                    raise RiskRejected("Request ID was already used for a different order")
+                return self.trade_dict(prior)
+        # Persist critical valuation/drawdown halts even when the subsequent order is rejected.
+        self.portfolio()
         with self.transaction() as session:
             duplicate = session.get(Trade, order.request_id)
             if duplicate:
@@ -149,7 +279,7 @@ class PaperEngine:
                     raise RiskRejected("Request ID was already used for a different order")
                 return self.trade_dict(duplicate)
             account = session.get(Account, 1)
-            self.roll_day(account)
+            self.roll_day(account, session)
             if account.halted:
                 raise RiskRejected("Emergency stop or daily loss halt is active")
             if not market.fee_verified:
@@ -160,25 +290,9 @@ class PaperEngine:
                 raise RiskRejected("Explicit acknowledgement of provisional manual paper experiment required")
             snap = self.snapshot(session, account)
             policy = session.get(RiskPolicy, 1)
-            if account.day_pnl <= -account.day_equity * policy.drawdown_fraction:
-                raise RiskRejected("Daily drawdown limit reached")
-            event_exposure = sum(
-                (
-                    t.cost
-                    for t in session.scalars(
-                        select(Trade).where(Trade.event_ticker == market.event_ticker, Trade.status == "open")
-                    )
-                ),
-                D(0),
-            )
-            budget = max(
-                D(0),
-                min(
-                    snap["remaining"],
-                    snap["equity"] * policy.trade_fraction,
-                    snap["equity"] * policy.event_fraction - event_exposure,
-                ),
-            )
+            if snap["daily_drawdown_fraction"] >= policy.drawdown_fraction or not snap["marks_complete"]:
+                raise RiskRejected("Daily drawdown limit or stale portfolio valuation")
+            budget = self.permitted_budget(snap, market)
             levels = market.yes_asks if order.side == "yes" else market.no_asks
             quantity, cost, fees, fills = 0, D(0), D(0), []
             # Walk actual executable order book levels; partial fill at the risk/liquidity limit.
@@ -226,6 +340,34 @@ class PaperEngine:
             session.add(trade)
             session.add(Audit(timestamp=utcnow(), action="paper_fill", detail=order.request_id))
             session.flush()
+            session.add(
+                PositionMark(
+                    request_id=trade.request_id,
+                    liquidation_value=liquidation(trade, market),
+                    observed_at=market.observed_at,
+                    verified=True,
+                )
+            )
+            session.add(
+                PositionGroup(
+                    request_id=trade.request_id,
+                    groups=json.dumps(
+                        {"groups": market.correlation_groups, "verified": bool(market.game_id)}
+                    ),
+                )
+            )
+            session.flush()
+            consumed = {}
+            for held in session.scalars(
+                select(Trade)
+                .where(Trade.status == "open", Trade.ticker == market.ticker)
+                .order_by(Trade.created_at, Trade.request_id)
+            ):
+                session.get(PositionMark, held.request_id).liquidation_value = liquidation(
+                    held, market, consumed
+                )
+            session.flush()
+            self.snapshot(session, account)
             return self.trade_dict(trade)
 
     def settle(self, request_id: str, winning_side: str):
@@ -233,7 +375,7 @@ class PaperEngine:
             raise RiskRejected("Binary verified outcome required")
         with self.transaction() as session:
             account = session.get(Account, 1)
-            self.roll_day(account)
+            self.roll_day(account, session)
             trade = session.get(Trade, request_id)
             if not trade:
                 raise RiskRejected("Unknown paper trade")
@@ -245,9 +387,8 @@ class PaperEngine:
             account.realized_pnl += pnl
             account.day_pnl += pnl
             trade.status, trade.payout, trade.settled_at = "settled", payout, utcnow()
-            policy = session.get(RiskPolicy, 1)
-            if account.day_pnl <= -account.day_equity * policy.drawdown_fraction:
-                account.halted = True
+            session.flush()
+            self.snapshot(session, account)
             session.add(Audit(timestamp=utcnow(), action="paper_settlement", detail=request_id))
             return self.trade_dict(trade)
 
@@ -273,8 +414,8 @@ class PaperEngine:
             ):
                 setattr(policy, field, getattr(request, field))
             account.allocation, account.reserve = allocation, reserve
-            if account.day_pnl <= -account.day_equity * policy.drawdown_fraction:
-                account.halted = True
+            session.flush()
+            self.snapshot(session, account)
             session.add(
                 Audit(timestamp=utcnow(), action="risk_configuration", detail=request.model_dump_json())
             )

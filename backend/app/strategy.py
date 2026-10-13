@@ -1,15 +1,15 @@
 """HIGH-CONFIDENCE VALUE automated PAPER execution; never submits live orders."""
 
 import hashlib
-from decimal import Decimal
 
 from .domain import PaperOrderRequest
-from .finance import eligible, position_size
+from .finance import conservative_for, eligible, position_size
 
 
 class AutoPaperTrader:
-    def __init__(self, client, paper):
+    def __init__(self, client, paper, marker=None, forecaster=None):
         self.client, self.paper = client, paper
+        self.marker, self.forecaster = marker, forecaster
 
     async def cycle(self, markets, forecasts):
         fills = []
@@ -23,24 +23,17 @@ class AutoPaperTrader:
                 if self.paper.portfolio()["halted"]:
                     return fills
                 current = await self.client.executable_market(market.ticker)
+                if self.forecaster:
+                    forecast = self.forecaster.forecast(current)
+                if self.marker:
+                    await self.marker()
                 if eligible(current, forecast, side):
                     continue
                 snap = self.paper.portfolio()
                 policy = snap["risk_policy"]
-                p = (
-                    forecast.conservative_probability
-                    if side == "yes"
-                    else max(
-                        Decimal(0),
-                        1
-                        - (
-                            forecast.calibrated_probability
-                            if forecast.calibrated_probability is not None
-                            else forecast.raw_probability
-                        )
-                        - forecast.uncertainty,
-                    )
-                )
+                if snap["halted"] or not snap["marks_complete"] or not snap["correlation_complete"]:
+                    continue
+                p = conservative_for(forecast, side)
                 ask = current.yes_ask if side == "yes" else current.no_ask
                 levels = current.yes_asks if side == "yes" else current.no_asks
                 from .finance import expected_value
@@ -54,12 +47,7 @@ class AutoPaperTrader:
                 qty = position_size(
                     ask,
                     p,
-                    [
-                        snap["remaining"],
-                        snap["equity"] * policy["trade_fraction"],
-                        snap["equity"] * policy["event_fraction"]
-                        - snap["event_exposures"].get(current.event_ticker, Decimal(0)),
-                    ],
+                    [self.paper.permitted_budget(snap, current)],
                     levels[0].quantity if levels else 0,
                     current.fee_multiplier,
                 )

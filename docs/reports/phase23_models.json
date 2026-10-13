@@ -1,0 +1,906 @@
+{
+  "NFL": {
+    "league": "NFL",
+    "feature_version": "sports-results-v2",
+    "features": [
+      "elo_difference",
+      "recent_margin_difference",
+      "recent_scoring_difference",
+      "recent_defense_difference",
+      "recent_win_rate_difference",
+      "rest_difference",
+      "home_advantage",
+      "experience",
+      "bayesian_strength_difference"
+    ],
+    "model_version": "nfl-sports-results-v2-20261013T175716-72cad0d4df58",
+    "trained_at": "2026-10-13T17:57:16.231926+00:00",
+    "dataset_sha256": "72cad0d4df585565216825042e0fbf8ed8382b073f54963d23d4fa729e7d541e",
+    "walk_forward": [
+      {
+        "brier": 0.22926672406095916,
+        "log_loss": 0.6505785180655894,
+        "expected_calibration_error": 0.03754761426888417,
+        "predictions": 570,
+        "games": 285,
+        "reliability": [
+          {
+            "low": 0.1,
+            "high": 0.2,
+            "rows": 3,
+            "effective_games": 1.5,
+            "mean_probability": 0.17234219484272914,
+            "observed_win_rate": 0.0
+          },
+          {
+            "low": 0.2,
+            "high": 0.3,
+            "rows": 42,
+            "effective_games": 21.0,
+            "mean_probability": 0.2663344811547301,
+            "observed_win_rate": 0.3333333333333333
+          },
+          {
+            "low": 0.3,
+            "high": 0.4,
+            "rows": 91,
+            "effective_games": 45.5,
+            "mean_probability": 0.3583186312215652,
+            "observed_win_rate": 0.2857142857142857
+          },
+          {
+            "low": 0.4,
+            "high": 0.5,
+            "rows": 152,
+            "effective_games": 76.0,
+            "mean_probability": 0.4502467111151443,
+            "observed_win_rate": 0.46710526315789475
+          },
+          {
+            "low": 0.5,
+            "high": 0.6,
+            "rows": 148,
+            "effective_games": 74.0,
+            "mean_probability": 0.5482520215728157,
+            "observed_win_rate": 0.5337837837837838
+          },
+          {
+            "low": 0.6,
+            "high": 0.7,
+            "rows": 93,
+            "effective_games": 46.5,
+            "mean_probability": 0.6414492460032102,
+            "observed_win_rate": 0.6989247311827957
+          },
+          {
+            "low": 0.7,
+            "high": 0.8,
+            "rows": 38,
+            "effective_games": 19.0,
+            "mean_probability": 0.7340448181590881,
+            "observed_win_rate": 0.7105263157894737
+          },
+          {
+            "low": 0.8,
+            "high": 0.9,
+            "rows": 3,
+            "effective_games": 1.5,
+            "mean_probability": 0.8261853329831936,
+            "observed_win_rate": 1.0
+          }
+        ],
+        "baseline": {
+          "brier": 0.24582250569464634,
+          "log_loss": 0.6847697620953869,
+          "expected_calibration_error": 0.005744932278883681,
+          "predictions": 570,
+          "games": 285,
+          "reliability": [
+            {
+              "low": 0.4,
+              "high": 0.5,
+              "rows": 291,
+              "effective_games": 145.5,
+              "mean_probability": 0.4284974093264249,
+              "observed_win_rate": 0.436426116838488
+            },
+            {
+              "low": 0.5,
+              "high": 0.6,
+              "rows": 279,
+              "effective_games": 139.5,
+              "mean_probability": 0.569775474956822,
+              "observed_win_rate": 0.5663082437275986
+            }
+          ]
+        },
+        "train_seasons": [
+          1999,
+          2000,
+          2001,
+          2002,
+          2003,
+          2004,
+          2005,
+          2006,
+          2007,
+          2008,
+          2009,
+          2010,
+          2011,
+          2012,
+          2013,
+          2014,
+          2015,
+          2016,
+          2017,
+          2018,
+          2019,
+          2020
+        ],
+        "calibration_seasons": [
+          2021
+        ],
+        "uncertainty_seasons": [
+          2022
+        ],
+        "test_seasons": [
+          2023
+        ],
+        "first_test_date": "2023-09-08T00:20:00+00:00",
+        "last_test_date": "2024-02-11T23:30:00+00:00",
+        "high_confidence": {
+          "qualified_predictions": 0,
+          "wins": 0,
+          "win_rate": null
+        }
+      },
+      {
+        "brier": 0.21895442997143658,
+        "log_loss": 0.628231264511546,
+        "expected_calibration_error": 0.04865354334375508,
+        "predictions": 570,
+        "games": 285,
+        "reliability": [
+          {
+            "low": 0.1,
+            "high": 0.2,
+            "rows": 7,
+            "effective_games": 3.5,
+            "mean_probability": 0.17642470407082028,
+            "observed_win_rate": 0.0
+          },
+          {
+            "low": 0.2,
+            "high": 0.3,
+            "rows": 45,
+            "effective_games": 22.5,
+            "mean_probability": 0.2570923938231038,
+            "observed_win_rate": 0.28888888888888886
+          },
+          {
+            "low": 0.3,
+            "high": 0.4,
+            "rows": 92,
+            "effective_games": 46.0,
+            "mean_probability": 0.35305707141260495,
+            "observed_win_rate": 0.2826086956521739
+          },
+          {
+            "low": 0.4,
+            "high": 0.5,
+            "rows": 144,
+            "effective_games": 72.0,
+            "mean_probability": 0.4451604982244491,
+            "observed_win_rate": 0.4097222222222222
+          },
+          {
+            "low": 0.5,
+            "high": 0.6,
+            "rows": 144,
+            "effective_games": 72.0,
+            "mean_probability": 0.55120905435608,
+            "observed_win_rate": 0.5833333333333334
+          },
+          {
+            "low": 0.6,
+            "high": 0.7,
+            "rows": 92,
+            "effective_games": 46.0,
+            "mean_probability": 0.6463876498703046,
+            "observed_win_rate": 0.7282608695652174
+          },
+          {
+            "low": 0.7,
+            "high": 0.8,
+            "rows": 39,
+            "effective_games": 19.5,
+            "mean_probability": 0.7422313240130074,
+            "observed_win_rate": 0.7435897435897436
+          },
+          {
+            "low": 0.8,
+            "high": 0.9,
+            "rows": 7,
+            "effective_games": 3.5,
+            "mean_probability": 0.8184097947064531,
+            "observed_win_rate": 1.0
+          }
+        ],
+        "baseline": {
+          "brier": 0.24985778405890124,
+          "log_loss": 0.6928900868694624,
+          "expected_calibration_error": 0.03296286342606639,
+          "predictions": 570,
+          "games": 285,
+          "reliability": [
+            {
+              "low": 0.4,
+              "high": 0.5,
+              "rows": 292,
+              "effective_games": 146.0,
+              "mean_probability": 0.43106572228627904,
+              "observed_win_rate": 0.4657534246575342
+            },
+            {
+              "low": 0.5,
+              "high": 0.6,
+              "rows": 278,
+              "effective_games": 139.0,
+              "mean_probability": 0.5671223851095372,
+              "observed_win_rate": 0.5359712230215827
+            }
+          ]
+        },
+        "train_seasons": [
+          1999,
+          2000,
+          2001,
+          2002,
+          2003,
+          2004,
+          2005,
+          2006,
+          2007,
+          2008,
+          2009,
+          2010,
+          2011,
+          2012,
+          2013,
+          2014,
+          2015,
+          2016,
+          2017,
+          2018,
+          2019,
+          2020,
+          2021
+        ],
+        "calibration_seasons": [
+          2022
+        ],
+        "uncertainty_seasons": [
+          2023
+        ],
+        "test_seasons": [
+          2024
+        ],
+        "first_test_date": "2024-09-06T00:20:00+00:00",
+        "last_test_date": "2025-02-09T23:30:00+00:00",
+        "high_confidence": {
+          "qualified_predictions": 0,
+          "wins": 0,
+          "win_rate": null
+        }
+      },
+      {
+        "brier": 0.2274541361267567,
+        "log_loss": 0.6465250851649028,
+        "expected_calibration_error": 0.03557724748146538,
+        "predictions": 570,
+        "games": 285,
+        "reliability": [
+          {
+            "low": 0.1,
+            "high": 0.2,
+            "rows": 10,
+            "effective_games": 5.0,
+            "mean_probability": 0.16572395366508974,
+            "observed_win_rate": 0.1
+          },
+          {
+            "low": 0.2,
+            "high": 0.3,
+            "rows": 55,
+            "effective_games": 27.5,
+            "mean_probability": 0.25127425551352334,
+            "observed_win_rate": 0.3090909090909091
+          },
+          {
+            "low": 0.3,
+            "high": 0.4,
+            "rows": 90,
+            "effective_games": 45.0,
+            "mean_probability": 0.3502322843623081,
+            "observed_win_rate": 0.3111111111111111
+          },
+          {
+            "low": 0.4,
+            "high": 0.5,
+            "rows": 130,
+            "effective_games": 65.0,
+            "mean_probability": 0.44694194214249505,
+            "observed_win_rate": 0.46153846153846156
+          },
+          {
+            "low": 0.5,
+            "high": 0.6,
+            "rows": 129,
+            "effective_games": 64.5,
+            "mean_probability": 0.5526324440642872,
+            "observed_win_rate": 0.5271317829457365
+          },
+          {
+            "low": 0.6,
+            "high": 0.7,
+            "rows": 91,
+            "effective_games": 45.5,
+            "mean_probability": 0.6488358065981608,
+            "observed_win_rate": 0.6923076923076923
+          },
+          {
+            "low": 0.7,
+            "high": 0.8,
+            "rows": 55,
+            "effective_games": 27.5,
+            "mean_probability": 0.7479734632942836,
+            "observed_win_rate": 0.6909090909090909
+          },
+          {
+            "low": 0.8,
+            "high": 0.9,
+            "rows": 10,
+            "effective_games": 5.0,
+            "mean_probability": 0.8360644898101237,
+            "observed_win_rate": 0.9
+          }
+        ],
+        "baseline": {
+          "brier": 0.2498725731859305,
+          "log_loss": 0.6929202348957296,
+          "expected_calibration_error": 0.033230247957638244,
+          "predictions": 570,
+          "games": 285,
+          "reliability": [
+            {
+              "low": 0.4,
+              "high": 0.5,
+              "rows": 293,
+              "effective_games": 146.5,
+              "mean_probability": 0.4306868304977946,
+              "observed_win_rate": 0.4641638225255973
+            },
+            {
+              "low": 0.5,
+              "high": 0.6,
+              "rows": 277,
+              "effective_games": 138.5,
+              "mean_probability": 0.5672652804032766,
+              "observed_win_rate": 0.5342960288808665
+            }
+          ]
+        },
+        "train_seasons": [
+          1999,
+          2000,
+          2001,
+          2002,
+          2003,
+          2004,
+          2005,
+          2006,
+          2007,
+          2008,
+          2009,
+          2010,
+          2011,
+          2012,
+          2013,
+          2014,
+          2015,
+          2016,
+          2017,
+          2018,
+          2019,
+          2020,
+          2021,
+          2022
+        ],
+        "calibration_seasons": [
+          2023
+        ],
+        "uncertainty_seasons": [
+          2024
+        ],
+        "test_seasons": [
+          2025
+        ],
+        "first_test_date": "2025-09-05T00:20:00+00:00",
+        "last_test_date": "2026-02-08T23:30:00+00:00",
+        "high_confidence": {
+          "qualified_predictions": 0,
+          "wins": 0,
+          "win_rate": null
+        }
+      }
+    ],
+    "validated": true,
+    "validation_policy": "Chronological holdout >=200 NFL/800 NBA games, Brier/log loss better than training-prior baseline, ECE <=0.08. High-confidence probabilities additionally require independent uncertainty-bin evidence.",
+    "training_results_through": "2026-10-12",
+    "known_limits": [
+      "Retrospective score archives; availability imputed conservatively, not archived live snapshots",
+      "Injury, weather, roster, and advanced-stat features are not trained without point-in-time historical coverage",
+      "No exchange prices or sportsbook odds used; future current-data completeness is checked separately"
+    ],
+    "artifact_sha256": "7614bb3a22730ae78cdcafe046fea3b802c68747cb9f8b26c3198368898e6aad"
+  },
+  "NBA": {
+    "league": "NBA",
+    "feature_version": "sports-results-v2",
+    "features": [
+      "elo_difference",
+      "recent_margin_difference",
+      "recent_scoring_difference",
+      "recent_defense_difference",
+      "recent_win_rate_difference",
+      "rest_difference",
+      "home_advantage",
+      "experience",
+      "bayesian_strength_difference"
+    ],
+    "model_version": "nba-sports-results-v2-20261013T175719-c3ed96a6f317",
+    "trained_at": "2026-10-13T17:57:19.089466+00:00",
+    "dataset_sha256": "c3ed96a6f317bc11a59461bfbcf63b92c7c183fa791c296ea9aba901bc3100d4",
+    "walk_forward": [
+      {
+        "brier": 0.21280932124461388,
+        "log_loss": 0.6129640742355129,
+        "expected_calibration_error": 0.03188463696840762,
+        "predictions": 2626,
+        "games": 1313,
+        "reliability": [
+          {
+            "low": 0.05,
+            "high": 0.1,
+            "rows": 6,
+            "effective_games": 3.0,
+            "mean_probability": 0.08773790668342102,
+            "observed_win_rate": 0.16666666666666666
+          },
+          {
+            "low": 0.1,
+            "high": 0.2,
+            "rows": 101,
+            "effective_games": 50.5,
+            "mean_probability": 0.16710566597420604,
+            "observed_win_rate": 0.1188118811881188
+          },
+          {
+            "low": 0.2,
+            "high": 0.3,
+            "rows": 274,
+            "effective_games": 137.0,
+            "mean_probability": 0.25255125574147264,
+            "observed_win_rate": 0.1897810218978102
+          },
+          {
+            "low": 0.3,
+            "high": 0.4,
+            "rows": 416,
+            "effective_games": 208.0,
+            "mean_probability": 0.3525397440613034,
+            "observed_win_rate": 0.36778846153846156
+          },
+          {
+            "low": 0.4,
+            "high": 0.5,
+            "rows": 513,
+            "effective_games": 256.5,
+            "mean_probability": 0.4509639806951336,
+            "observed_win_rate": 0.4756335282651072
+          },
+          {
+            "low": 0.5,
+            "high": 0.6,
+            "rows": 527,
+            "effective_games": 263.5,
+            "mean_probability": 0.5495983050923829,
+            "observed_win_rate": 0.523719165085389
+          },
+          {
+            "low": 0.6,
+            "high": 0.7,
+            "rows": 410,
+            "effective_games": 205.0,
+            "mean_probability": 0.6483122236986998,
+            "observed_win_rate": 0.6341463414634146
+          },
+          {
+            "low": 0.7,
+            "high": 0.8,
+            "rows": 271,
+            "effective_games": 135.5,
+            "mean_probability": 0.7478772741917646,
+            "observed_win_rate": 0.8118081180811808
+          },
+          {
+            "low": 0.8,
+            "high": 0.9,
+            "rows": 102,
+            "effective_games": 51.0,
+            "mean_probability": 0.8341136544687936,
+            "observed_win_rate": 0.8823529411764706
+          },
+          {
+            "low": 0.9,
+            "high": 0.95,
+            "rows": 6,
+            "effective_games": 3.0,
+            "mean_probability": 0.914639828386466,
+            "observed_win_rate": 0.8333333333333334
+          }
+        ],
+        "baseline": {
+          "brier": 0.24926376177411336,
+          "log_loss": 0.6917241670028358,
+          "expected_calibration_error": 0.03676909539817676,
+          "predictions": 2626,
+          "games": 1313,
+          "reliability": [
+            {
+              "low": 0.4,
+              "high": 0.5,
+              "rows": 1316,
+              "effective_games": 658.0,
+              "mean_probability": 0.41753402722177757,
+              "observed_win_rate": 0.45440729483282677
+            },
+            {
+              "low": 0.5,
+              "high": 0.6,
+              "rows": 1310,
+              "effective_games": 655.0,
+              "mean_probability": 0.5824659727782224,
+              "observed_win_rate": 0.5458015267175572
+            }
+          ]
+        },
+        "train_seasons": [
+          2012,
+          2013,
+          2014,
+          2015,
+          2016,
+          2017,
+          2018,
+          2019,
+          2020,
+          2021
+        ],
+        "calibration_seasons": [
+          2022
+        ],
+        "uncertainty_seasons": [
+          2023
+        ],
+        "test_seasons": [
+          2024
+        ],
+        "first_test_date": "2023-10-24T23:30:00+00:00",
+        "last_test_date": "2024-06-18T00:30:00+00:00",
+        "high_confidence": {
+          "qualified_predictions": 0,
+          "wins": 0,
+          "win_rate": null
+        }
+      },
+      {
+        "brier": 0.2126011752004559,
+        "log_loss": 0.613211748766129,
+        "expected_calibration_error": 0.01043551208918751,
+        "predictions": 2630,
+        "games": 1315,
+        "reliability": [
+          {
+            "low": 0.05,
+            "high": 0.1,
+            "rows": 3,
+            "effective_games": 1.5,
+            "mean_probability": 0.09286639467581008,
+            "observed_win_rate": 0.0
+          },
+          {
+            "low": 0.1,
+            "high": 0.2,
+            "rows": 113,
+            "effective_games": 56.5,
+            "mean_probability": 0.16373323845427237,
+            "observed_win_rate": 0.1504424778761062
+          },
+          {
+            "low": 0.2,
+            "high": 0.3,
+            "rows": 292,
+            "effective_games": 146.0,
+            "mean_probability": 0.2555836007931133,
+            "observed_win_rate": 0.24315068493150685
+          },
+          {
+            "low": 0.3,
+            "high": 0.4,
+            "rows": 422,
+            "effective_games": 211.0,
+            "mean_probability": 0.351466584301343,
+            "observed_win_rate": 0.33175355450236965
+          },
+          {
+            "low": 0.4,
+            "high": 0.5,
+            "rows": 486,
+            "effective_games": 243.0,
+            "mean_probability": 0.44883535900729205,
+            "observed_win_rate": 0.4506172839506173
+          },
+          {
+            "low": 0.5,
+            "high": 0.6,
+            "rows": 481,
+            "effective_games": 240.5,
+            "mean_probability": 0.5512463650810919,
+            "observed_win_rate": 0.5509355509355509
+          },
+          {
+            "low": 0.6,
+            "high": 0.7,
+            "rows": 425,
+            "effective_games": 212.5,
+            "mean_probability": 0.648389317083823,
+            "observed_win_rate": 0.6658823529411765
+          },
+          {
+            "low": 0.7,
+            "high": 0.8,
+            "rows": 293,
+            "effective_games": 146.5,
+            "mean_probability": 0.7450314087719293,
+            "observed_win_rate": 0.757679180887372
+          },
+          {
+            "low": 0.8,
+            "high": 0.9,
+            "rows": 112,
+            "effective_games": 56.0,
+            "mean_probability": 0.8368063861325299,
+            "observed_win_rate": 0.8482142857142857
+          },
+          {
+            "low": 0.9,
+            "high": 0.95,
+            "rows": 3,
+            "effective_games": 1.5,
+            "mean_probability": 0.905969230123592,
+            "observed_win_rate": 1.0
+          }
+        ],
+        "baseline": {
+          "brier": 0.24898016354590896,
+          "log_loss": 0.6911435555745503,
+          "expected_calibration_error": 0.0331189254582662,
+          "predictions": 2630,
+          "games": 1315,
+          "reliability": [
+            {
+              "low": 0.4,
+              "high": 0.5,
+              "rows": 1321,
+              "effective_games": 660.5,
+              "mean_probability": 0.42087346997899616,
+              "observed_win_rate": 0.45420136260408783
+            },
+            {
+              "low": 0.5,
+              "high": 0.6,
+              "rows": 1309,
+              "effective_games": 654.5,
+              "mean_probability": 0.5791265300210038,
+              "observed_win_rate": 0.5462184873949579
+            }
+          ]
+        },
+        "train_seasons": [
+          2012,
+          2013,
+          2014,
+          2015,
+          2016,
+          2017,
+          2018,
+          2019,
+          2020,
+          2021,
+          2022
+        ],
+        "calibration_seasons": [
+          2023
+        ],
+        "uncertainty_seasons": [
+          2024
+        ],
+        "test_seasons": [
+          2025
+        ],
+        "first_test_date": "2024-10-22T23:30:00+00:00",
+        "last_test_date": "2025-06-23T00:00:00+00:00",
+        "high_confidence": {
+          "qualified_predictions": 0,
+          "wins": 0,
+          "win_rate": null
+        }
+      },
+      {
+        "brier": 0.21006369870844951,
+        "log_loss": 0.6088009251540594,
+        "expected_calibration_error": 0.006072827566065834,
+        "predictions": 2632,
+        "games": 1316,
+        "reliability": [
+          {
+            "low": 0.05,
+            "high": 0.1,
+            "rows": 21,
+            "effective_games": 10.5,
+            "mean_probability": 0.08456046895973895,
+            "observed_win_rate": 0.14285714285714285
+          },
+          {
+            "low": 0.1,
+            "high": 0.2,
+            "rows": 170,
+            "effective_games": 85.0,
+            "mean_probability": 0.15767938800014658,
+            "observed_win_rate": 0.16470588235294117
+          },
+          {
+            "low": 0.2,
+            "high": 0.3,
+            "rows": 319,
+            "effective_games": 159.5,
+            "mean_probability": 0.2533798075929728,
+            "observed_win_rate": 0.2476489028213166
+          },
+          {
+            "low": 0.3,
+            "high": 0.4,
+            "rows": 397,
+            "effective_games": 198.5,
+            "mean_probability": 0.3513653138166244,
+            "observed_win_rate": 0.345088161209068
+          },
+          {
+            "low": 0.4,
+            "high": 0.5,
+            "rows": 404,
+            "effective_games": 202.0,
+            "mean_probability": 0.45258996461431455,
+            "observed_win_rate": 0.4504950495049505
+          },
+          {
+            "low": 0.5,
+            "high": 0.6,
+            "rows": 418,
+            "effective_games": 209.0,
+            "mean_probability": 0.5468049403504023,
+            "observed_win_rate": 0.5502392344497608
+          },
+          {
+            "low": 0.6,
+            "high": 0.7,
+            "rows": 393,
+            "effective_games": 196.5,
+            "mean_probability": 0.6485684682156555,
+            "observed_win_rate": 0.6539440203562341
+          },
+          {
+            "low": 0.7,
+            "high": 0.8,
+            "rows": 320,
+            "effective_games": 160.0,
+            "mean_probability": 0.7471281106066849,
+            "observed_win_rate": 0.753125
+          },
+          {
+            "low": 0.8,
+            "high": 0.9,
+            "rows": 166,
+            "effective_games": 83.0,
+            "mean_probability": 0.8429464685012161,
+            "observed_win_rate": 0.8373493975903614
+          },
+          {
+            "low": 0.9,
+            "high": 0.95,
+            "rows": 24,
+            "effective_games": 12.0,
+            "mean_probability": 0.9167570311950614,
+            "observed_win_rate": 0.8333333333333334
+          }
+        ],
+        "baseline": {
+          "brier": 0.24773510665101342,
+          "log_loss": 0.6886327535682922,
+          "expected_calibration_error": 0.025413711583924355,
+          "predictions": 2632,
+          "games": 1316,
+          "reliability": [
+            {
+              "low": 0.4,
+              "high": 0.5,
+              "rows": 1322,
+              "effective_games": 661.0,
+              "mean_probability": 0.42063492063492064,
+              "observed_win_rate": 0.4462934947049924
+            },
+            {
+              "low": 0.5,
+              "high": 0.6,
+              "rows": 1310,
+              "effective_games": 655.0,
+              "mean_probability": 0.5793650793650794,
+              "observed_win_rate": 0.5541984732824428
+            }
+          ]
+        },
+        "train_seasons": [
+          2012,
+          2013,
+          2014,
+          2015,
+          2016,
+          2017,
+          2018,
+          2019,
+          2020,
+          2021,
+          2022,
+          2023
+        ],
+        "calibration_seasons": [
+          2024
+        ],
+        "uncertainty_seasons": [
+          2025
+        ],
+        "test_seasons": [
+          2026
+        ],
+        "first_test_date": "2025-10-21T23:30:00+00:00",
+        "last_test_date": "2026-06-14T00:30:00+00:00",
+        "high_confidence": {
+          "qualified_predictions": 0,
+          "wins": 0,
+          "win_rate": null
+        }
+      }
+    ],
+    "validated": true,
+    "validation_policy": "Chronological holdout >=200 NFL/800 NBA games, Brier/log loss better than training-prior baseline, ECE <=0.08. High-confidence probabilities additionally require independent uncertainty-bin evidence.",
+    "training_results_through": "2026-06-13",
+    "known_limits": [
+      "Retrospective score archives; availability imputed conservatively, not archived live snapshots",
+      "Injury, weather, roster, and advanced-stat features are not trained without point-in-time historical coverage",
+      "No exchange prices or sportsbook odds used; future current-data completeness is checked separately"
+    ],
+    "artifact_sha256": "41c5b051d359869a0f03561f9020a25960f58f6fc1a4f2574c0554eccb47158f"
+  }
+}
