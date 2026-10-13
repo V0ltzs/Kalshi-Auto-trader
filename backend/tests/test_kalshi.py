@@ -108,3 +108,74 @@ async def test_repeated_cursor_and_api_denial():
             await denied.scan()
     finally:
         await denied.close()
+
+
+async def test_rate_limit_recovers_with_backoff():
+    calls = 0
+
+    def handler(request):
+        nonlocal calls
+        calls += 1
+        return (
+            httpx.Response(429, headers={"Retry-After": "0"})
+            if calls == 1
+            else httpx.Response(200, json={"series": []})
+        )
+
+    client = KalshiClient(BASE, httpx.MockTransport(handler))
+    try:
+        assert await client.get("series") == {"series": []}
+        assert calls == 2
+    finally:
+        await client.close()
+
+
+async def test_long_rate_limit_fails_closed_and_selected_series_filters():
+    client = KalshiClient(
+        BASE, httpx.MockTransport(lambda _: httpx.Response(429, headers={"Retry-After": "120"}))
+    )
+    try:
+        with pytest.raises(DataUnavailable, match="cooldown"):
+            await client.get("series")
+    finally:
+        await client.close()
+
+    def handler(request):
+        if request.url.path.endswith("/series"):
+            return httpx.Response(200, json={"series": [{"ticker": "KXNFLGAME"}, {"ticker": "KXNBAGAME"}]})
+        assert request.url.params["series_ticker"] == "KXNFLGAME"
+        return httpx.Response(200, json={"markets": [row()]})
+
+    client = KalshiClient(BASE, httpx.MockTransport(handler))
+    try:
+        assert len(await client.scan(["KXNFLGAME"])) == 1
+    finally:
+        await client.close()
+
+
+async def test_failed_scan_cancels_other_series_requests():
+    import asyncio
+
+    waiting = asyncio.Event()
+    canceled = asyncio.Event()
+
+    async def handler(request):
+        if request.url.path.endswith("/series"):
+            return httpx.Response(200, json={"series": [{"ticker": "KXNFLGAME"}, {"ticker": "KXNBAGAME"}]})
+        if request.url.params["series_ticker"] == "KXNFLGAME":
+            await waiting.wait()
+            return httpx.Response(403)
+        waiting.set()
+        try:
+            await asyncio.Event().wait()
+        except asyncio.CancelledError:
+            canceled.set()
+            raise
+
+    client = KalshiClient(BASE, httpx.MockTransport(handler), requests_per_second=5)
+    try:
+        with pytest.raises(DataUnavailable, match="403"):
+            await client.scan()
+        assert canceled.is_set()
+    finally:
+        await client.close()

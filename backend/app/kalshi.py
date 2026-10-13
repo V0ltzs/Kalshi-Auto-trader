@@ -60,7 +60,7 @@ def parse_market(row: dict) -> Market | None:
 
 
 class KalshiClient:
-    def __init__(self, base_url: str, transport=None):
+    def __init__(self, base_url: str, transport=None, requests_per_second: float = 2):
         if base_url != "https://api.elections.kalshi.com/trade-api/v2":
             raise ValueError("Only the official read-only production data endpoint is supported")
         self.client = httpx.AsyncClient(
@@ -70,28 +70,59 @@ class KalshiClient:
             limits=httpx.Limits(max_connections=4),
             follow_redirects=False,
         )
+        if not 0 < requests_per_second <= 5:
+            raise ValueError("Public request rate must be in (0, 5]")
+        self.minimum_interval = 1 / requests_per_second
         self.lock = asyncio.Lock()
         self.last_request = 0.0
+        self.cooldown_until = 0.0
 
     async def close(self):
         await self.client.aclose()
 
     async def get(self, path: str, params: dict | None = None) -> dict:
-        for attempt in range(3):
+        for attempt in range(5):
             async with self.lock:
                 loop = asyncio.get_running_loop()
-                await asyncio.sleep(max(0, 0.12 - (loop.time() - self.last_request)))
+                await asyncio.sleep(
+                    max(
+                        0,
+                        self.minimum_interval - (loop.time() - self.last_request),
+                        self.cooldown_until - loop.time(),
+                    )
+                )
                 self.last_request = loop.time()
             try:
                 response = await self.client.get(path, params=params)
             except httpx.TransportError:
-                if attempt == 2:
+                if attempt == 4:
                     raise DataUnavailable("Kalshi network request failed") from None
                 await asyncio.sleep(2**attempt)
                 continue
             if response.status_code == 429 or response.status_code >= 500:
-                if attempt < 2:
-                    await asyncio.sleep(2**attempt)
+                if attempt < 4:
+                    retry_after = response.headers.get("Retry-After", "")
+                    try:
+                        delay = max(2 ** (attempt + 1), float(retry_after))
+                    except ValueError:
+                        from email.utils import parsedate_to_datetime
+
+                        from .domain import utcnow
+
+                        try:
+                            delay = max(
+                                2 ** (attempt + 1),
+                                (parsedate_to_datetime(retry_after) - utcnow()).total_seconds(),
+                            )
+                        except (ValueError, TypeError, OverflowError):
+                            delay = 2 ** (attempt + 1)
+                    if delay > 60:
+                        raise DataUnavailable("Kalshi requested a long cooldown; retry later")
+                    # All concurrent readers share the cooldown, preventing a retry burst.
+                    async with self.lock:
+                        self.cooldown_until = max(
+                            self.cooldown_until, asyncio.get_running_loop().time() + delay
+                        )
                     continue
             if response.is_error:
                 raise DataUnavailable(f"Kalshi public API returned HTTP {response.status_code}")
@@ -104,14 +135,18 @@ class KalshiClient:
                 raise DataUnavailable("Invalid Kalshi JSON response") from None
         raise DataUnavailable("Kalshi retry limit reached")
 
-    async def scan(self) -> list[Market]:
+    async def scan(self, selected_series: list[str] | None = None) -> list[Market]:
         markets = {}
         # Discover all series explicitly, then paginate each NFL/NBA/basketball series.
         series = await self.get("series", {"category": "Sports"})
         if not isinstance(series.get("series"), list):
             raise DataUnavailable("Missing series list")
         tickers = sorted({s["ticker"] for s in series["series"] if league_for(s.get("ticker", ""))})
-        semaphore = asyncio.Semaphore(8)
+        if selected_series:
+            tickers = [ticker for ticker in tickers if ticker in selected_series]
+            if not tickers:
+                raise DataUnavailable("Configured sports series not found")
+        semaphore = asyncio.Semaphore(4)
 
         async def scan_series(ticker):
             async with semaphore:
@@ -142,7 +177,15 @@ class KalshiClient:
                 raise DataUnavailable("Pagination safety limit reached; incomplete scan rejected")
             return rows
 
-        batches = await asyncio.gather(*(scan_series(ticker) for ticker in tickers))
+        tasks = [asyncio.create_task(scan_series(ticker)) for ticker in tickers]
+        try:
+            batches = await asyncio.gather(*tasks)
+        except BaseException:
+            # A failed/stopped scan must not leave hundreds of queued API requests running.
+            for task in tasks:
+                task.cancel()
+            await asyncio.gather(*tasks, return_exceptions=True)
+            raise
         for rows in batches:
             for market in rows:
                 markets[market.ticker] = market

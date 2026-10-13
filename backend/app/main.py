@@ -24,8 +24,16 @@ def create_app(settings: Settings | None = None, client=None):
     settings = settings or Settings()
     engine, sessions = make_database(settings.database_url)
     paper = PaperEngine(engine, sessions, settings.paper_initial_cash)
-    kalshi = client or KalshiClient(settings.kalshi_base_url)
-    scanner = Scanner(kalshi, sessions, paper, settings.scan_interval_seconds)
+    kalshi = client or KalshiClient(
+        settings.kalshi_base_url, requests_per_second=settings.kalshi_requests_per_second
+    )
+    scanner = Scanner(
+        kalshi,
+        sessions,
+        paper,
+        settings.scan_interval_seconds,
+        settings.scan_series if client is None else None,
+    )
 
     @asynccontextmanager
     async def lifespan(app):

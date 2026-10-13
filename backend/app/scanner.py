@@ -7,8 +7,9 @@ from .strategy import AutoPaperTrader
 
 
 class Scanner:
-    def __init__(self, client, sessions, paper, interval):
+    def __init__(self, client, sessions, paper, interval, selected_series=None):
         self.client, self.sessions, self.paper, self.interval = client, sessions, paper, interval
+        self.selected_series = selected_series
         self.markets = {}
         self.forecasts = {}
         self.automatic_paper_trades = 0
@@ -21,7 +22,11 @@ class Scanner:
     async def refresh(self):
         async with self.lock:
             try:
-                markets = await self.client.scan()
+                markets = (
+                    await self.client.scan(self.selected_series)
+                    if self.selected_series is not None
+                    else await self.client.scan()
+                )
                 forecasts = {m.ticker: provisional_consensus(m.yes_bid, m.yes_ask) for m in markets}
                 with self.sessions.begin() as session:
                     for market in markets:

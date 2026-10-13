@@ -11,3 +11,14 @@ class Settings(BaseSettings):
     control_token: str = ""
     kalshi_base_url: str = "https://api.elections.kalshi.com/trade-api/v2"
     scan_interval_seconds: int = Field(default=60, ge=30)
+    kalshi_requests_per_second: float = Field(default=2, gt=0, le=5)
+    scan_series: list[str] = Field(
+        default_factory=lambda: [
+            "KXNFLGAME",
+            "KXNFLSPREAD",
+            "KXNFLTOTAL",
+            "KXNBAGAME",
+            "KXNBASPREAD",
+            "KXNBATOTAL",
+        ]
+    )

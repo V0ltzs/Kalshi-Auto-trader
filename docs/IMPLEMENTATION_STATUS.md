@@ -3,8 +3,8 @@
 ## Phase 1 implemented
 
 - FastAPI research/paper API, health endpoint, OpenAPI documentation, and bearer-token control authorization.
-- Async official Kalshi REST discovery: sports series identification, pagination, bounded concurrency, rate limiting, safe read retries, cached snapshots, status/error reporting, and configurable scan interval.
-- NFL, NBA, WNBA, and NCAA basketball series classification. UI exposes rules, identifiers, close time, volume, bid/ask quotes, and depth on inspection. Ticker-prefix classification is not a trained sport classifier or structured team/entity resolver.
+- Async official Kalshi REST discovery: sports series identification, pagination, bounded concurrency, configurable public request rate, shared Retry-After cooldowns, safe read retries, cached snapshots, status/error reporting, and configurable scan interval.
+- NFL, NBA, WNBA, and NCAA basketball series classification. Default recurring scans prioritize six NFL/NBA game/spread/total series; use `SCAN_SERIES=[]` for the full universe. UI exposes rules, identifiers, close time, volume, bid/ask quotes, and depth on inspection. Ticker-prefix classification is not a trained sport classifier or structured team/entity resolver.
 - Fixed-point dollar pricing and YES/NO bid-to-ask order book normalization. Whole-contract depth is rounded down. Effective event/series quadratic fee metadata is checked for paper orders.
 - Explainable Elo, odds conversion/devig, beta-posterior Monte Carlo utility, Brier score, and log loss utilities. These are mathematical building blocks, not trained sports forecasts.
 - Provisional market-midpoint forecasts with timestamps, model version, uncertainty haircut, quality score, explanation, and explicit calibration/validation flags.
