@@ -1,0 +1,657 @@
+import { useEffect, useState } from "react";
+import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip } from "recharts";
+
+type Portfolio = {
+  cash: string;
+  equity: string;
+  allocation: string;
+  reserve: string;
+  exposure: string;
+  remaining: string;
+  realized_pnl: string;
+  daily_pnl: string;
+  halted: boolean;
+  allocation_fraction: string;
+  risk_policy: Record<string, string>;
+};
+type Market = {
+  ticker: string;
+  event_ticker: string;
+  league: string;
+  title: string;
+  rules: string;
+  yes_bid: string | null;
+  yes_ask: string | null;
+  no_ask: string | null;
+  volume: string;
+  yes_asks: { price: string; quantity: number }[];
+  close_time: string;
+};
+type Opportunity = {
+  market: Market;
+  forecast: {
+    raw_probability: string;
+    uncertainty: string;
+    model_version: string;
+    factors: string[];
+  };
+  conservative_probability: string;
+  ev: { expected_roi: string; fees: string; maximum_loss: string } | null;
+  reasons: string[];
+  recommended_quantity: number;
+  eligible: boolean;
+};
+type Trade = {
+  request_id: string;
+  ticker: string;
+  side: string;
+  quantity: number;
+  cost: string;
+  fees: string;
+  status: string;
+  payout: string;
+};
+type Scanner = {
+  running: boolean;
+  count: number;
+  error: string | null;
+  last_success: string | null;
+  auto_trading_reason: string;
+};
+const money = (v: string | number) =>
+  new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" }).format(
+    Number(v),
+  );
+const pct = (v: string) => `${(Number(v) * 100).toFixed(2)}%`;
+
+export default function App() {
+  const [token, setToken] = useState("");
+  const [risk, setRisk] = useState<Record<string, string> | null>(null);
+  const [authorizeIncrease, setAuthorizeIncrease] = useState(false);
+  const [portfolio, setPortfolio] = useState<Portfolio | null>(null);
+  const [markets, setMarkets] = useState<Opportunity[]>([]);
+  const [page, setPage] = useState(0);
+  const [total, setTotal] = useState(0);
+  const [trades, setTrades] = useState<Trade[]>([]);
+  const [scanner, setScanner] = useState<Scanner | null>(null);
+  const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
+  const [search, setSearch] = useState("");
+  const [group, setGroup] = useState("ALL");
+  const [sort, setSort] = useState("roi");
+  const [detail, setDetail] = useState<Opportunity | null>(null);
+  const [side, setSide] = useState("yes");
+  const [quantity, setQuantity] = useState(1);
+  const [limit, setLimit] = useState("0.50");
+  const [ack, setAck] = useState(false);
+  const [busy, setBusy] = useState(false);
+  async function request(path: string, body?: unknown) {
+    const r = await fetch("/api" + path, {
+      method: body === undefined ? "GET" : "POST",
+      headers: {
+        "Content-Type": "application/json",
+        ...(token ? { Authorization: "Bearer " + token } : {}),
+      },
+      ...(body === undefined ? {} : { body: JSON.stringify(body) }),
+    });
+    const json = await r.json();
+    if (!r.ok) throw new Error(json.detail || `HTTP ${r.status}`);
+    return json;
+  }
+  async function refresh() {
+    try {
+      const [p, m, t, s] = await Promise.all([
+        request("/portfolio"),
+        request(
+          "/markets?" +
+            new URLSearchParams({
+              search,
+              category: group,
+              sort,
+              offset: String(page * 100),
+              limit: "100",
+            }),
+        ),
+        request("/trades"),
+        request("/scanner"),
+      ]);
+      setPortfolio(p);
+      setMarkets(m.items);
+      setTotal(m.total);
+      setTrades(t);
+      setScanner(s);
+    } catch (e) {
+      setError(String(e));
+    }
+  }
+  useEffect(() => {
+    if (portfolio && !risk)
+      setRisk(
+        Object.fromEntries(
+          Object.entries({
+            ...portfolio.risk_policy,
+            allocation_fraction: portfolio.allocation_fraction,
+          }).map(([k, v]) => [k, String(Number(v) * 100)]),
+        ),
+      );
+  }, [portfolio, risk]);
+  useEffect(() => {
+    void refresh();
+    const id = setInterval(() => void refresh(), 5000);
+    return () => clearInterval(id);
+  }, [search, group, sort, page]);
+  async function action(path: string, body: unknown = {}) {
+    setBusy(true);
+    setError("");
+    setNotice("");
+    try {
+      const result = await request(path, body);
+      setNotice(
+        result.quantity
+          ? `Paper fill: ${result.quantity} contracts, cost ${money(result.cost)}`
+          : "Control completed",
+      );
+      await refresh();
+    } catch (e) {
+      setError(String(e));
+    } finally {
+      setBusy(false);
+    }
+  }
+  async function inspect(ticker: string) {
+    setBusy(true);
+    setError("");
+    try {
+      const d = await request("/markets/" + encodeURIComponent(ticker));
+      setDetail(d);
+      setLimit(d.market.yes_ask || "0.50");
+      setAck(false);
+    } catch (e) {
+      setError(String(e));
+    } finally {
+      setBusy(false);
+    }
+  }
+  const visible = markets
+    .filter((o) =>
+      `${o.market.title} ${o.market.league} ${o.market.ticker}`
+        .toLowerCase()
+        .includes(search.toLowerCase()),
+    )
+    .filter(
+      (o) =>
+        group === "ALL" ||
+        (group === "HIGH CONFIDENCE" &&
+          Number(o.conservative_probability) >= 0.95) ||
+        (group === "BEST VALUE" && Number(o.ev?.expected_roi || 0) > 0) ||
+        (group === "AUTO-TRADE ELIGIBLE" && o.eligible) ||
+        (group === "NEARLY QUALIFIED" && o.reasons.length <= 2) ||
+        (group === "REJECTED" && !o.eligible),
+    )
+    .sort((a, b) =>
+      sort === "probability"
+        ? Number(b.conservative_probability) -
+          Number(a.conservative_probability)
+        : sort === "liquidity"
+          ? Number(b.market.volume) - Number(a.market.volume)
+          : Number(b.ev?.expected_roi || -999) -
+            Number(a.ev?.expected_roi || -999),
+    );
+  return (
+    <main className="mx-auto max-w-screen-2xl p-4 md:p-8">
+      <header className="mb-6 flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <p className="text-xs tracking-widest text-emerald-400">
+            SPORTS MARKET RESEARCH
+          </p>
+          <h1 className="text-3xl font-semibold">Kalshi Quant AI</h1>
+        </div>
+        <span className="rounded-full bg-amber-950 px-4 py-2 text-amber-300">
+          PAPER ONLY · Live disabled
+        </span>
+      </header>
+      <div className="card mb-6 border-amber-900 text-amber-200">
+        Phase 1 · All forecasts are provisional market-midpoint estimates. No
+        trained AI or calibrated confidence claims. Automatic trading is
+        blocked. Paper balances are virtual.
+      </div>
+      {error && (
+        <p role="alert" className="mb-4 rounded bg-red-950 p-4 text-red-200">
+          {error}
+        </p>
+      )}
+      {notice && (
+        <p role="status" className="mb-4 rounded bg-emerald-950 p-4">
+          {notice}
+        </p>
+      )}
+      {portfolio && (
+        <section
+          aria-label="Portfolio"
+          className="grid grid-cols-2 gap-3 md:grid-cols-4"
+        >
+          {[
+            ["Cost-basis equity", portfolio.equity],
+            ["Available virtual cash", portfolio.cash],
+            ["Fixed bot allocation", portfolio.allocation],
+            ["Protected reserve", portfolio.reserve],
+            ["Open exposure", portfolio.exposure],
+            ["Remaining permitted capital", portfolio.remaining],
+            ["Daily realized P/L", portfolio.daily_pnl],
+            ["Total realized P/L", portfolio.realized_pnl],
+          ].map(([label, value]) => (
+            <div className="card" key={label}>
+              <p className="text-sm text-slate-400">{label}</p>
+              <p className="mt-2 text-2xl font-semibold">{money(value)}</p>
+            </div>
+          ))}
+        </section>
+      )}
+      <section className="my-6 grid gap-4 md:grid-cols-[1fr_260px]">
+        <div className="card">
+          <h2 className="mb-3 text-lg">Trading controls</h2>
+          <label className="block text-sm text-slate-400">
+            Control token (kept in memory)
+            <input
+              aria-label="Control token"
+              type="password"
+              className="mt-2 w-full"
+              value={token}
+              onChange={(e) => setToken(e.target.value)}
+            />
+          </label>
+          <div className="mt-4 flex flex-wrap gap-2">
+            <button
+              disabled={busy || !token}
+              onClick={() => action("/scanner/start")}
+            >
+              Start scanner
+            </button>
+            <button
+              disabled={busy || !token}
+              onClick={() => action("/scanner/stop")}
+            >
+              Stop scanner
+            </button>
+            <button
+              disabled={busy || !token}
+              onClick={() => action("/scanner/refresh")}
+            >
+              Scan now
+            </button>
+            <button
+              disabled={busy || !token}
+              onClick={() => action("/paper/resume")}
+            >
+              Resume paper trading
+            </button>
+            <button
+              disabled={busy || !token}
+              onClick={() => action("/paper/reconcile")}
+            >
+              Reconcile settlements
+            </button>
+            <button
+              className="bg-red-900"
+              disabled={busy || !token}
+              onClick={() => action("/emergency-stop")}
+            >
+              Emergency stop
+            </button>
+          </div>
+          <p className="mt-3 text-sm text-slate-400">
+            Scanner {scanner?.running ? "running" : "stopped"} ·{" "}
+            {scanner?.count || 0} markets · Paper trading{" "}
+            {portfolio?.halted ? "halted" : "enabled"} · Last scan{" "}
+            {scanner?.last_success || "never"}
+          </p>
+          {scanner?.error && (
+            <p role="alert" className="mt-2 text-red-300">
+              {scanner.error}
+            </p>
+          )}
+          <p className="mt-2 text-xs text-slate-400">
+            Limits: 1% per trade · 3% per event · 5% daily loss · 70% allocation
+            ceiling. Configuration and live authorization will follow validated
+            research phases.
+          </p>
+        </div>
+        <div className="card">
+          <h2>Capital protection</h2>
+          {portfolio && (
+            <ResponsiveContainer width="100%" height={180}>
+              <PieChart>
+                <Pie
+                  data={[
+                    {
+                      name: "Protected reserve",
+                      value: Number(portfolio.reserve),
+                    },
+                    {
+                      name: "Open exposure",
+                      value: Number(portfolio.exposure),
+                    },
+                    {
+                      name: "Remaining allocation",
+                      value: Number(portfolio.remaining),
+                    },
+                  ]}
+                  dataKey="value"
+                  innerRadius={45}
+                  outerRadius={70}
+                >
+                  {["#10b981", "#f59e0b", "#6366f1"].map((c) => (
+                    <Cell fill={c} key={c} />
+                  ))}
+                </Pie>
+                <Tooltip formatter={(v) => money(Number(v))} />
+              </PieChart>
+            </ResponsiveContainer>
+          )}
+        </div>
+      </section>
+      <section className="card mb-6">
+        <h2 className="mb-3 text-lg">Conservative risk configuration</h2>
+        <p className="mb-3 text-sm text-slate-400">
+          Limits can be tightened below the specification ceilings. Increasing
+          allocation requires explicit authorization and never changes the
+          original cash baseline.
+        </p>
+        {risk && (
+          <div className="grid gap-3 md:grid-cols-3">
+            {Object.entries({
+              trade_fraction: "Per-trade risk % (max 1)",
+              event_fraction: "Per-event exposure % (max 3)",
+              drawdown_fraction: "Daily realized loss % (max 5)",
+              probability_threshold: "Conservative probability % (min 95)",
+              minimum_roi: "Minimum net ROI % (min 2)",
+              allocation_fraction: "Capital allocation % (max 70)",
+            }).map(([key, label]) => (
+              <label key={key} className="text-sm">
+                {label}
+                <input
+                  className="mt-1 block w-full"
+                  aria-label={label}
+                  type="number"
+                  step="0.1"
+                  value={risk[key]}
+                  onChange={(e) => setRisk({ ...risk, [key]: e.target.value })}
+                />
+              </label>
+            ))}
+          </div>
+        )}
+        <label className="my-3 block text-sm">
+          <input
+            type="checkbox"
+            checked={authorizeIncrease}
+            onChange={(e) => setAuthorizeIncrease(e.target.checked)}
+          />{" "}
+          I explicitly authorize an increase within the original 70% ceiling.
+        </label>
+        <button
+          disabled={!token || !risk || busy}
+          onClick={() =>
+            risk &&
+            action("/risk", {
+              ...Object.fromEntries(
+                Object.entries(risk).map(([k, v]) => [
+                  k,
+                  (Number(v) / 100).toFixed(6),
+                ]),
+              ),
+              authorize_allocation_increase: authorizeIncrease,
+            })
+          }
+        >
+          Save risk limits
+        </button>
+      </section>
+      <section className="card">
+        <h2 className="mb-4 text-xl">Market scanner</h2>
+        <div className="mb-4 flex flex-wrap gap-3">
+          <input
+            aria-label="Search markets"
+            placeholder="Search league, market, ticker"
+            value={search}
+            onChange={(e) => {
+              setSearch(e.target.value);
+              setPage(0);
+            }}
+          />
+          <select
+            aria-label="Opportunity category"
+            value={group}
+            onChange={(e) => {
+              setGroup(e.target.value);
+              setPage(0);
+            }}
+          >
+            {[
+              "ALL",
+              "HIGH CONFIDENCE",
+              "BEST VALUE",
+              "AUTO-TRADE ELIGIBLE",
+              "NEARLY QUALIFIED",
+              "REJECTED",
+            ].map((g) => (
+              <option key={g}>{g}</option>
+            ))}
+          </select>
+          <select
+            aria-label="Sort markets"
+            value={sort}
+            onChange={(e) => {
+              setSort(e.target.value);
+              setPage(0);
+            }}
+          >
+            <option value="roi">Net ROI</option>
+            <option value="probability">Conservative probability</option>
+            <option value="liquidity">Volume</option>
+          </select>
+        </div>
+        <div className="overflow-x-auto">
+          <table className="w-full">
+            <thead>
+              <tr>
+                {[
+                  "League / Event",
+                  "Market",
+                  "YES / NO ask",
+                  "Estimate / Conservative",
+                  "Net ROI*",
+                  "Volume",
+                  "Suggested",
+                  "Decision",
+                ].map((h) => (
+                  <th key={h}>{h}</th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {visible.map((o) => (
+                <tr key={o.market.ticker}>
+                  <td>
+                    {o.market.league}
+                    <br />
+                    <span className="text-xs text-slate-500">
+                      {o.market.event_ticker}
+                    </span>
+                  </td>
+                  <td>
+                    <button
+                      className="bg-transparent p-0 text-left text-emerald-400"
+                      disabled={busy}
+                      onClick={() => inspect(o.market.ticker)}
+                    >
+                      {o.market.title}
+                    </button>
+                  </td>
+                  <td>
+                    {o.market.yes_ask || "—"} / {o.market.no_ask || "—"}
+                  </td>
+                  <td>
+                    {pct(o.forecast.raw_probability)} /{" "}
+                    {pct(o.conservative_probability)}
+                  </td>
+                  <td>{o.ev ? pct(o.ev.expected_roi) : "—"}</td>
+                  <td>{o.market.volume}</td>
+                  <td>{o.recommended_quantity}</td>
+                  <td title={o.reasons.join("; ")}>
+                    {o.eligible ? "Eligible" : "Rejected"}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <div className="mt-4 flex items-center gap-3">
+          <button disabled={page === 0} onClick={() => setPage(page - 1)}>
+            Previous page
+          </button>
+          <span>
+            {total} matching markets · Page {page + 1}
+          </span>
+          <button
+            disabled={(page + 1) * 100 >= total}
+            onClick={() => setPage(page + 1)}
+          >
+            Next page
+          </button>
+        </div>
+        {!visible.length && (
+          <p className="py-8 text-center text-slate-400">
+            No market data to display. Start a scan; API errors appear above. No
+            sample markets are generated.
+          </p>
+        )}
+        <p className="mt-3 text-xs text-slate-500">
+          *ROI uses provisional probabilities and an unverified standard fee
+          estimate. Volume is historical volume, not executable liquidity.
+          Inspect a market to retrieve current depth.
+        </p>
+      </section>
+      {detail && (
+        <section className="card mt-6">
+          <div className="flex justify-between">
+            <h2 className="text-xl">{detail.market.title}</h2>
+            <button onClick={() => setDetail(null)}>Close details</button>
+          </div>
+          <p className="mt-3 whitespace-pre-wrap text-sm">
+            {detail.market.rules}
+          </p>
+          <p className="mt-3 text-sm">
+            Close: {detail.market.close_time} · Model:{" "}
+            {detail.forecast.model_version} · Uncertainty haircut:{" "}
+            {pct(detail.forecast.uncertainty)}
+          </p>
+          <ul className="my-3 list-inside list-disc text-sm text-amber-200">
+            {[...detail.forecast.factors, ...detail.reasons].map((r) => (
+              <li key={r}>{r}</li>
+            ))}
+          </ul>
+          <p>
+            YES ask depth:{" "}
+            {detail.market.yes_asks
+              .map((l) => `${l.quantity} @ ${l.price}`)
+              .join(", ") || "none"}
+          </p>
+          <h3 className="mt-5">Manual paper experiment</h3>
+          <div className="mt-3 flex flex-wrap gap-3">
+            <select
+              aria-label="Contract side"
+              value={side}
+              onChange={(e) => setSide(e.target.value)}
+            >
+              <option value="yes">YES</option>
+              <option value="no">NO</option>
+            </select>
+            <input
+              aria-label="Quantity"
+              type="number"
+              min="1"
+              value={quantity}
+              onChange={(e) => setQuantity(Number(e.target.value))}
+            />
+            <input
+              aria-label="Limit price"
+              type="number"
+              step="0.01"
+              min="0.01"
+              max="0.99"
+              value={limit}
+              onChange={(e) => setLimit(e.target.value)}
+            />
+          </div>
+          <label className="my-3 block text-sm">
+            <input
+              type="checkbox"
+              checked={ack}
+              onChange={(e) => setAck(e.target.checked)}
+            />{" "}
+            I acknowledge this is a provisional paper experiment, not a
+            qualified AI trade.
+          </label>
+          <button
+            disabled={!token || !ack || busy || portfolio?.halted}
+            onClick={() =>
+              action("/paper/orders", {
+                request_id: crypto.randomUUID(),
+                ticker: detail.market.ticker,
+                side,
+                quantity,
+                limit_price: limit,
+                acknowledge_provisional: ack,
+              })
+            }
+          >
+            Submit paper order
+          </button>
+          <p className="mt-2 text-xs text-slate-400">
+            Uses freshly fetched executable depth. Fees, slippage, and all
+            capital limits apply; partial fills are possible.
+          </p>
+        </section>
+      )}
+      <section className="card mt-6">
+        <h2 className="mb-3 text-xl">Open positions & trade history</h2>
+        <div className="overflow-x-auto">
+          <table className="w-full">
+            <thead>
+              <tr>
+                {[
+                  "Market",
+                  "Side",
+                  "Quantity",
+                  "Cost incl. fees",
+                  "Fees",
+                  "Status",
+                  "Payout",
+                ].map((h) => (
+                  <th key={h}>{h}</th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {trades.map((t) => (
+                <tr key={t.request_id}>
+                  <td>{t.ticker}</td>
+                  <td>{t.side.toUpperCase()}</td>
+                  <td>{t.quantity}</td>
+                  <td>{money(t.cost)}</td>
+                  <td>{money(t.fees)}</td>
+                  <td>{t.status}</td>
+                  <td>{money(t.payout)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        {!trades.length && (
+          <p className="py-5 text-slate-400">No paper trades yet.</p>
+        )}
+      </section>
+    </main>
+  );
+}

@@ -1,0 +1,2 @@
+# Install project and development dependencies from the authoritative pyproject.toml.
+-e .[dev]
