@@ -85,3 +85,13 @@ def test_weekly_requires_covered_boundary_and_no_outages(ledger):
     with ledger.transaction() as s:
         s.add(EquityPoint(timestamp=now - timedelta(days=2, seconds=30), equity=0, complete=False))
     assert performance_report(ledger)["weekly_pnl"] is None
+
+
+def test_chart_breaks_at_collection_outage(ledger):
+    now = utcnow()
+    ledger.now = lambda: now
+    with ledger.transaction() as session:
+        session.add(EquityPoint(timestamp=now - timedelta(hours=2), equity=1000, complete=True))
+    result = performance_report(ledger)
+    assert len(result["chart"]) == 3
+    assert result["chart"][1]["equity"] is None

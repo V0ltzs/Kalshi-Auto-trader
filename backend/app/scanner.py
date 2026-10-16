@@ -1,7 +1,7 @@
 import asyncio
 import logging
 
-from .database import Audit, Prediction
+from .database import Audit, MarketSnapshot, Prediction
 from .domain import utcnow
 from .ml.service import unavailable_forecast
 from .strategy import AutoPaperTrader
@@ -18,12 +18,14 @@ class Scanner:
         forecaster=None,
         sports=None,
         control=None,
+        book_samples_per_league=0,
     ):
         self.client, self.sessions, self.paper, self.interval = client, sessions, paper, interval
         self.selected_series = selected_series
         self.forecaster = forecaster
         self.sports = sports
         self.control = control
+        self.book_samples_per_league = book_samples_per_league
         self.heartbeat_task = None
         self.failures = 0
         self.scans = 0
@@ -49,6 +51,20 @@ class Scanner:
                     if self.selected_series is not None
                     else await self.client.scan()
                 )
+                # Bounded rotation collects executable evidence even when no model qualifies.
+                for league in ("NFL", "NBA"):
+                    candidates = [m for m in markets if m.league == league]
+                    for index in range(min(self.book_samples_per_league, len(candidates))):
+                        slot = (self.scans * self.book_samples_per_league + index) % len(candidates)
+                        current = await self.client.executable_market(candidates[slot].ticker)
+                        markets[markets.index(candidates[slot])] = current
+                        if self.forecaster:
+                            self.forecaster.evidence.save(
+                                "books",
+                                current.model_dump(mode="json"),
+                                "Kalshi public executable sample",
+                                current.observed_at,
+                            )
                 forecasts = {
                     m.ticker: self.forecaster.forecast(m)
                     if self.forecaster
@@ -63,6 +79,13 @@ class Scanner:
                                 ticker=market.ticker,
                                 observed_at=forecast.timestamp,
                                 payload=forecast.model_dump_json(),
+                            )
+                        )
+                        session.add(
+                            MarketSnapshot(
+                                ticker=market.ticker,
+                                observed_at=market.observed_at,
+                                payload=market.model_dump_json(),
                             )
                         )
                 self.markets = {m.ticker: m for m in markets}
@@ -104,6 +127,18 @@ class Scanner:
         try:
             for ticker in tickers:
                 market = await self.client.executable_market(ticker)
+                if market.status in {"settled", "finalized"}:
+                    from .kalshi import settlement_value
+                    from .research.history import market_detail
+
+                    evidence = await market_detail(self.client, ticker)
+                    value = settlement_value(evidence, ticker)
+                    if self.forecaster:
+                        self.forecaster.evidence.save("settlements", evidence, "Kalshi finalized market")
+                    for trade in self.paper.history():
+                        if trade["ticker"] == ticker and trade["status"] == "open":
+                            self.paper.settle_value(trade["request_id"], value)
+                    continue
                 if self.forecaster:
                     self.forecaster.enrich(market)
                 markets[ticker] = market
@@ -132,7 +167,7 @@ class Scanner:
             self.heartbeat_task = asyncio.create_task(self.heartbeat_loop())
 
     async def shutdown(self):
-        if self.control:
+        if self.control and self.control.status()["worker_healthy"]:
             self.control.change(False)
         await self.stop()
         if self.heartbeat_task:

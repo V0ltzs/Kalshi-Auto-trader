@@ -60,6 +60,33 @@ def performance_report(paper, period="24h"):
     sampled = chart[::stride]
     if chart and (not sampled or sampled[-1].id != chart[-1].id):
         sampled.append(chart[-1])
+    chart_rows = []
+    previous = None
+    for point in sampled:
+        if previous:
+            between = [
+                p for p in chart if aware(previous.timestamp) < aware(p.timestamp) < aware(point.timestamp)
+            ]
+            path = [previous, *between, point]
+            if any(not p.complete for p in path) or any(
+                (aware(b.timestamp) - aware(a.timestamp)).total_seconds() > 120
+                for a, b in zip(path, path[1:], strict=False)
+            ):
+                chart_rows.append(
+                    {
+                        "timestamp": aware(previous.timestamp) + timedelta(microseconds=1),
+                        "equity": None,
+                        "complete": False,
+                    }
+                )
+        chart_rows.append(
+            {
+                "timestamp": point.timestamp,
+                "equity": point.equity if point.complete else None,
+                "complete": point.complete,
+            }
+        )
+        previous = point
     complete = [p.equity for p in points if p.complete]
     return {
         "performance_type": "simulated_paper",
@@ -83,10 +110,11 @@ def performance_report(paper, period="24h"):
         "maximum_drawdown": maximum_drawdown(complete) if complete else None,
         "drawdown_basis": "Observed complete liquidation equity since recording began; gaps excluded",
         "history_since": points[0].timestamp if points else None,
-        "history_complete": all(p.complete for p in points),
+        "history_complete": all(p.complete for p in points)
+        and all(
+            (aware(b.timestamp) - aware(a.timestamp)).total_seconds() <= 120
+            for a, b in zip(points, points[1:], strict=False)
+        ),
         "period": period,
-        "chart": [
-            {"timestamp": p.timestamp, "equity": p.equity if p.complete else None, "complete": p.complete}
-            for p in sampled
-        ],
+        "chart": chart_rows,
     }

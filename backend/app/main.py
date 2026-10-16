@@ -42,6 +42,7 @@ def create_app(settings: Settings | None = None, client=None):
         forecaster=forecasts,
         sports=sports,
         control=control,
+        book_samples_per_league=settings.book_samples_per_league,
     )
 
     @asynccontextmanager

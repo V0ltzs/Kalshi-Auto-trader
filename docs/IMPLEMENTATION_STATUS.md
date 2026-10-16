@@ -16,3 +16,7 @@ Remaining phases from the authoritative specification:
 7. Advanced features: separately validated in-game models, streaming, expanded WNBA/NCAA models, notifications, and model monitoring/retraining governance.
 
 Production migrations, multi-user authentication, PostgreSQL integration testing, and deployment hardening also remain outstanding. [VALIDATION.md](VALIDATION.md) records current checks. [PROJECT_SPECIFICATIONS.md](PROJECT_SPECIFICATIONS.md) is unchanged and authoritative.
+
+## Phase 4 rebuild
+
+The requested autonomous paper operation rebuild adds durable authenticated authorization, transaction-time STOP/restart fencing, independent background scanning/marking/heartbeats, bounded book sampling, append-only snapshots, observed equity performance, and dashboard controls. See [PHASE_4.md](PHASE_4.md). All original models, research/replay APIs, risk protections, and explicit manual paper experiments are preserved. No live execution was added. Production single-process deployment instructions are provided; PostgreSQL/multi-replica operation and a long-duration production soak remain unvalidated.

@@ -10,6 +10,7 @@ class Settings(BaseSettings):
     paper_initial_cash: Decimal = Field(default=Decimal(1000), gt=0, decimal_places=2, max_digits=12)
     control_token: str = ""
     worker_autostart: bool = False
+    book_samples_per_league: int = Field(default=1, ge=0, le=5)
     kalshi_base_url: str = "https://api.elections.kalshi.com/trade-api/v2"
     scan_interval_seconds: int = Field(default=60, ge=30)
     kalshi_requests_per_second: float = Field(default=2, gt=0, le=5)

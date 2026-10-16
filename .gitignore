@@ -18,3 +18,5 @@ test-results/
 coverage/
 *.tsbuildinfo
 /research/
+
+/work/

@@ -1,0 +1,34 @@
+{
+  "started_at": "2026-10-16T04:57:57.559981+00:00",
+  "source": "real Kalshi read-only production API",
+  "fault_injection": "One synthetic transport failure between real scans",
+  "browser_open": false,
+  "live_enabled": false,
+  "development_before": [
+    1,
+    1000,
+    300
+  ],
+  "model_limitation": "Fresh isolated research store has no validated independent models",
+  "first_scan": {
+    "count": 110,
+    "at": "2026-10-16T04:58:06.219891+00:00"
+  },
+  "failure_recovered": true,
+  "scan_count": 2,
+  "last_success": "2026-10-16T04:59:44.122844+00:00",
+  "stop_prevents_new_orders": true,
+  "trades": 0,
+  "book_records": 6,
+  "books_digest": "1a3c620f6c4e60a4cba38d8ac80fbdb965282544e2587a0ce8e8b7c35a4e88d3",
+  "restart_off": true,
+  "isolated_halt_preserved": true,
+  "development_after": [
+    1,
+    1000,
+    300
+  ],
+  "development_unchanged": true,
+  "finished_at": "2026-10-16T04:59:50.698276+00:00",
+  "passed": true
+}

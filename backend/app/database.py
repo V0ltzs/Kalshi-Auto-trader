@@ -129,3 +129,11 @@ class EquityPoint(Base):
     timestamp: Mapped[datetime] = mapped_column(DateTime(timezone=True), index=True)
     equity: Mapped[Decimal] = mapped_column(Numeric(20, 4))
     complete: Mapped[bool] = mapped_column(Boolean)
+
+
+class MarketSnapshot(Base):
+    __tablename__ = "market_snapshots"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    ticker: Mapped[str] = mapped_column(String(200), index=True)
+    observed_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), index=True)
+    payload: Mapped[str] = mapped_column(Text)

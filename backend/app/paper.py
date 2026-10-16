@@ -104,6 +104,11 @@ class PaperEngine:
         policy = session.get(RiskPolicy, 1)
         if not mark_complete or fraction >= policy.drawdown_fraction:
             account.halted = True
+        if account.halted:
+            control = session.get(TradingControl, 1)
+            if control and control.enabled:
+                control.enabled = False
+                control.generation += 1
         remaining = max(
             D(0),
             min(
@@ -300,6 +305,8 @@ class PaperEngine:
                 return self.trade_dict(duplicate)
             account = session.get(Account, 1)
             self.roll_day(account, session)
+            if automatic and ticket is None and session.get(TradingControl, 1):
+                raise RiskRejected("Automatic order requires a current worker authorization ticket")
             if ticket is not None:
                 control = session.get(TradingControl, 1)
                 if (

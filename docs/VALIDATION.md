@@ -33,3 +33,34 @@ No performance/profitability claim is supported: NFL has zero calibrated predict
 Reports committed for review: [model/tail evaluation](reports/high_probability_models.json), [current provider and contract checks](reports/data_integrations.json), [actual historical quote coverage](reports/historical_quote_coverage.json), and [strict recorded-book replay](reports/recorded_book_replay.json). Raw payloads, source archives, trained binaries, and private credentials remain ignored. All risk limits and paper-only execution remain in effect.
 
 The development account's earlier emergency stop at 16:49 UTC remains set. Its cash is $1,000, allocation $700, and protected reserve $300. Existing halts were preserved while scans, model evaluation, and isolated replay remained available. Updated cloud startup instructions were saved as a reviewable draft; publication and fresh-task restoration were not asserted.
+
+
+## Phase 4 rebuild validation (2026-10-16)
+
+Remote main was checked through GitHub and Git transport at
+`54c5b7c8cffa1dd45c788730e3834eaa263525b1`. The supplied checkout was clean.
+A separate clone uses `phase4-rebuild`; no inaccessible workspace was reset or
+removed. Frozen dependencies were restored in the new clone (the restored initial
+venv lacked XGBoost/PyArrow/NCCL). The unchanged 120-test suite then passed.
+
+The new continuous real-data smoke passed without an open browser: 110 actual
+NFL/NBA contracts in its first scan, six executable book records, one clearly
+injected temporary failure followed by a real successful retry, zero paper
+trades, STOP without new orders, and restart OFF with the isolated halt retained.
+The existing development account was opened read-only before/after: halt true,
+$1,000 cash, $300 reserve unchanged. See
+[actual smoke report](reports/phase4_continuous_smoke.json). No licensed sports
+provider/model readiness or qualifying fill was claimed by this smoke.
+
+The added safety tests cover authenticated START/STOP, STOP/restart/emergency
+during preparation, replaced owners, stale heartbeats, duplicate requests,
+concurrent ticker exposure, final stale/price/fee/probability checks, partial
+quantity fees, retries without a browser, halt revocation, precise Decimal
+maximum drawdown, missing marks/history, outage gaps, actual filled-cost ROI,
+append-only snapshots, and both contract sides. All original 120 tests remain.
+Existing fee document/effective-window and settlement-conflict tests are retained.
+
+See [Phase 4 operations](PHASE_4.md) for single-process deployment, explicit
+manual experiment semantics, history requirements, and remaining limitations.
+No live orders, credentials, deposits, transfers, or live execution code were
+introduced. A short smoke cannot prove long-duration uptime or profitability.

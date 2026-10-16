@@ -20,6 +20,8 @@ class AutoPaperTrader:
         # No trained model is supplied in Phase 1: provisional forecasts always yield zero trades.
         traded = {trade["ticker"] for trade in self.paper.history()}
         for market in markets:
+            if self.control and (not self.control.status()["enabled"] or self.control.ticket() != ticket):
+                return fills
             if market.league not in {"NFL", "NBA"}:
                 continue
             forecast = forecasts[market.ticker]
@@ -77,8 +79,17 @@ class AutoPaperTrader:
 
                 try:
                     fills.append(self.paper.fill(order, current, forecast, ticket=ticket, automatic=True))
-                except RiskRejected:
+                except RiskRejected as exc:
                     # A STOP/risk transition while awaiting data must never become a fill.
+                    from .database import Audit
+                    from .domain import utcnow
+
+                    with self.paper.transaction() as session:
+                        session.add(
+                            Audit(
+                                timestamp=utcnow(), action="auto_rejected", detail=f"{market.ticker}: {exc}"
+                            )
+                        )
                     continue
                 traded.add(current.ticker)
                 break

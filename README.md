@@ -106,3 +106,7 @@ The first checks real books and temporary virtual fills without changing the dev
 SQLite `paper.db` is ignored. SQLAlchemy adds research, mark, correlation, and daily-equity tables without changing the Phase 1 financial rows. Initial-schema bootstrap is supported; versioned production migrations remain future work. PostgreSQL uses the installed psycopg driver and financial advisory lock path, but an actual PostgreSQL service has not been validated.
 
 Runtime processes must restart after cloud restoration. `.env.example` describes configuration. Python dependencies are frozen in `requirements-lock.txt`; npm uses `frontend/package-lock.json`. Current sources need GitHub/raw GitHub/release assets; licensed feeds and documentation need the SportsDataIO and The Odds API domains listed in the phase report. Each cloud task is isolated: reuse the existing checkout instead of creating another Git worktree.
+
+## Autonomous paper operation (Phase 4)
+
+See [Phase 4 setup and deployment](docs/PHASE_4.md) for START/STOP controls, browser-independent workers, restart safety, equity performance, and the isolated real-data smoke test. Automatic trading defaults OFF after every backend restart; live execution remains disabled.

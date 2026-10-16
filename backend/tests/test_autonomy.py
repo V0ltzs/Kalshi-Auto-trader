@@ -183,3 +183,44 @@ async def test_worker_without_browser_retries_and_shutdown(ledger, market):
     finally:
         await scanner.shutdown()
     assert not scanner.running and scanner.task is None and scanner.mark_task is None
+
+
+def test_automatic_cannot_omit_existing_authorization(ledger, market):
+    TradingController(ledger)
+    with pytest.raises(RiskRejected):
+        ledger.fill(order(market), market, validated(), automatic=True)
+
+
+async def test_repriced_execution_is_rejected_when_edge_disappears(ledger, market):
+    class PriceMoved:
+        async def executable_market(self, ticker):
+            book = market.model_copy(deep=True)
+            book.yes_ask = D(".97")
+            book.yes_bid = D(".96")
+            book.yes_asks[0].price = D(".97")
+            return book
+
+    assert await AutoPaperTrader(PriceMoved(), ledger).cycle([market], {market.ticker: validated()}) == []
+    assert ledger.history() == []
+
+
+def test_partial_fill_includes_fees_at_actual_quantity(ledger, market):
+    market.yes_asks[0].quantity = 1
+    req = order(market)
+    req.quantity = 20
+    result = ledger.fill(req, market, validated(), automatic=True)
+    assert result["quantity"] == 1 and result["requested_quantity"] == 20
+    assert result["cost"] == D(".5") + result["fees"]
+    assert result["fees"] > 0
+
+
+def test_valuation_halt_revokes_authorization_even_after_explicit_resume(ledger, market):
+    control = TradingController(ledger)
+    control.change(True)
+    market.game_id = "verified-fixture-game"
+    ledger.fill(order(market), market, validated(), ticket=control.ticket(), automatic=True)
+    ledger.mark_positions({})
+    assert not control.status()["authorized"]
+    ledger.mark_positions({market.ticker: market})
+    ledger.resume()
+    assert not control.status()["enabled"]
