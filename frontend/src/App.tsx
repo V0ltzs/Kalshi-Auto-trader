@@ -302,7 +302,7 @@ export default function App() {
             Number(a.ev?.expected_roi || -999),
     );
   return (
-    <main className="mx-auto max-w-screen-2xl p-4 md:p-8">
+    <main className="mx-auto max-w-[1536px] p-4 md:p-8">
       <header className="mb-6 flex flex-wrap items-center justify-between gap-4">
         <div>
           <p className="text-xs tracking-widest text-emerald-400">

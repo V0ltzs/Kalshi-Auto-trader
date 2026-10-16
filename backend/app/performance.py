@@ -61,24 +61,22 @@ def performance_report(paper, period="24h"):
     if chart and (not sampled or sampled[-1].id != chart[-1].id):
         sampled.append(chart[-1])
     chart_rows = []
+    sampled_ids = {point.id for point in sampled}
     previous = None
-    for point in sampled:
-        if previous:
-            between = [
-                p for p in chart if aware(previous.timestamp) < aware(p.timestamp) < aware(point.timestamp)
-            ]
-            path = [previous, *between, point]
-            if any(not p.complete for p in path) or any(
-                (aware(b.timestamp) - aware(a.timestamp)).total_seconds() > 120
-                for a, b in zip(path, path[1:], strict=False)
-            ):
-                chart_rows.append(
-                    {
-                        "timestamp": aware(previous.timestamp) + timedelta(microseconds=1),
-                        "equity": None,
-                        "complete": False,
-                    }
-                )
+    gap_at = None
+    for point in chart:
+        if previous and (
+            not point.complete
+            or not previous.complete
+            or (aware(point.timestamp) - aware(previous.timestamp)).total_seconds() > 120
+        ):
+            gap_at = gap_at or aware(previous.timestamp) + timedelta(microseconds=1)
+        previous = point
+        if point.id not in sampled_ids:
+            continue
+        if gap_at and chart_rows:
+            chart_rows.append({"timestamp": gap_at, "equity": None, "complete": False})
+        gap_at = None
         chart_rows.append(
             {
                 "timestamp": point.timestamp,
@@ -86,7 +84,6 @@ def performance_report(paper, period="24h"):
                 "complete": point.complete,
             }
         )
-        previous = point
     complete = [p.equity for p in points if p.complete]
     return {
         "performance_type": "simulated_paper",

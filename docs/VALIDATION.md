@@ -64,3 +64,25 @@ See [Phase 4 operations](PHASE_4.md) for single-process deployment, explicit
 manual experiment semantics, history requirements, and remaining limitations.
 No live orders, credentials, deposits, transfers, or live execution code were
 introduced. A short smoke cannot prove long-duration uptime or profitability.
+
+Final local checks for the rebuilt branch:
+
+| Check | Result |
+| --- | --- |
+| Complete backend suite | 149 passed (all original 120 retained); one upstream Starlette/httpx deprecation warning |
+| Chromium browser suite | 3 passed against isolated `work/browser.db` |
+| Frontend TypeScript + production build | Passed |
+| Backend Ruff and whitespace checks | Passed |
+| Python `pip check` | Passed; no broken requirements |
+| Frontend `npm ls --depth=0` | Passed |
+| Frontend `npm audit --audit-level=high` | Passed; 0 vulnerabilities across the installed dependency graph |
+| Real Kalshi continuous-operation smoke | Passed; details and limits above |
+
+The initial frontend dependency audit identified inherited Tailwind 3 development
+transitive advisories (braces and postcss-selector-parser). Tailwind and its
+PostCSS integration were migrated to 4.3.3, removing that dependency path; both
+production build and all browser checks passed again. Runtime-only audit also
+reported zero vulnerabilities. Equity chart gap preservation was reduced to a
+single traversal so week-long histories do not multiply chart processing work.
+Hosted GitHub Actions validates pushed commits independently; its status must
+be checked for the PR head before any merge. No merge is performed here.
