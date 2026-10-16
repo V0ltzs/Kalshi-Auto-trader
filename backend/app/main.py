@@ -280,7 +280,6 @@ def create_app(settings: Settings | None = None, client=None):
 
     @app.post("/api/emergency-stop", dependencies=[Depends(authorize)])
     async def emergency_stop():
-        control.change(False)
         result = paper.halt()
         await scanner.stop()
         return respond(result)

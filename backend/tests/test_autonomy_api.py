@@ -65,3 +65,20 @@ def test_snapshot_history_and_both_sides(tmp_path, market):
             assert s.scalar(select(func.count()).select_from(MarketSnapshot)) == 1
             assert s.scalar(select(func.count()).select_from(Prediction)) == 1
         assert not api.get("/api/trading").json()["enabled"]
+
+
+def test_emergency_from_replaced_backend_remains_global(tmp_path, market):
+    settings = Settings(
+        database_url="sqlite:///" + str(tmp_path / "global-halt.db"),
+        control_token=TOKEN,
+        research_directory=str(tmp_path / "research"),
+        book_samples_per_league=0,
+    )
+    first = create_app(settings, Client(market))
+    second = create_app(settings, Client(market))
+    second.state.control.change(True)
+    with TestClient(first) as api:
+        assert api.post("/api/emergency-stop", headers=AUTH).status_code == 200
+        assert second.state.paper.portfolio()["halted"]
+        assert not second.state.control.status()["enabled"]
+    second.state.paper.engine.dispose()

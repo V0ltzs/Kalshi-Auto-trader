@@ -33,7 +33,7 @@ class TradingController:
     def change(self, enabled):
         with self.paper.transaction() as session:
             state = session.get(TradingControl, 1)
-            if state.owner != self.owner:
+            if enabled and state.owner != self.owner:
                 raise RiskRejected("Worker replaced by a new backend; restart this process")
             if enabled:
                 account = session.get(Account, 1)

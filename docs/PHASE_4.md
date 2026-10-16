@@ -58,6 +58,8 @@ The worker lives in the FastAPI process. Run exactly **one Uvicorn process with
 one worker per account/database**, without development reload in production.
 Starting another backend replaces the durable owner and forces authorization OFF;
 old workers fail their next heartbeat and their old order tickets cannot fill.
+STOP and emergency requests reaching a replaced process still revoke the active
+authorization globally; a replaced process cannot START.
 This is restart fencing, not a distributed multi-process scheduler. Do not deploy
 multiple replicas against the same account.
 

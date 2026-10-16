@@ -69,7 +69,7 @@ Final local checks for the rebuilt branch:
 
 | Check | Result |
 | --- | --- |
-| Complete backend suite | 149 passed (all original 120 retained); one upstream Starlette/httpx deprecation warning |
+| Complete backend suite | 151 passed (all original 120 retained); one upstream Starlette/httpx deprecation warning |
 | Chromium browser suite | 3 passed against isolated `work/browser.db` |
 | Frontend TypeScript + production build | Passed |
 | Backend Ruff and whitespace checks | Passed |
@@ -86,3 +86,5 @@ reported zero vulnerabilities. Equity chart gap preservation was reduced to a
 single traversal so week-long histories do not multiply chart processing work.
 Hosted GitHub Actions validates pushed commits independently; its status must
 be checked for the PR head before any merge. No merge is performed here.
+
+Final review also verifies that STOP and emergency requests reaching a replaced backend still revoke the currently active owner. A replaced backend cannot START. Two additional regression tests cover these global stop semantics.

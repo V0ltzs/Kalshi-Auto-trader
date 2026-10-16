@@ -224,3 +224,13 @@ def test_valuation_halt_revokes_authorization_even_after_explicit_resume(ledger,
     ledger.mark_positions({market.ticker: market})
     ledger.resume()
     assert not control.status()["enabled"]
+
+
+def test_stop_from_replaced_backend_still_revokes_active_owner(ledger):
+    first = TradingController(ledger)
+    second = TradingController(ledger)
+    second.change(True)
+    first.change(False)
+    assert not second.status()["enabled"]
+    with pytest.raises(RiskRejected):
+        first.change(True)
