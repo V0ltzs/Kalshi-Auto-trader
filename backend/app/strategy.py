@@ -7,26 +7,34 @@ from .finance import conservative_for, eligible, position_size
 
 
 class AutoPaperTrader:
-    def __init__(self, client, paper, marker=None, forecaster=None):
+    def __init__(self, client, paper, marker=None, forecaster=None, control=None):
         self.client, self.paper = client, paper
         self.marker, self.forecaster = marker, forecaster
+        self.control = control
 
     async def cycle(self, markets, forecasts):
         fills = []
+        ticket = self.control.ticket() if self.control else None
+        if self.control and not self.control.status()["enabled"]:
+            return fills
         # No trained model is supplied in Phase 1: provisional forecasts always yield zero trades.
         traded = {trade["ticker"] for trade in self.paper.history()}
         for market in markets:
+            if market.league not in {"NFL", "NBA"}:
+                continue
             forecast = forecasts[market.ticker]
             if forecast.provisional or not forecast.validated or market.ticker in traded:
                 continue
             for side in ("yes", "no"):
                 if self.paper.portfolio()["halted"]:
                     return fills
+                if self.marker:
+                    await self.marker()
                 current = await self.client.executable_market(market.ticker)
                 if self.forecaster:
                     forecast = self.forecaster.forecast(current)
-                if self.marker:
-                    await self.marker()
+                    if not current.rules_verified or not current.game_id:
+                        continue
                 if eligible(current, forecast, side):
                     continue
                 snap = self.paper.portfolio()
@@ -65,7 +73,13 @@ class AutoPaperTrader:
                     < policy["minimum_roi"]
                 ):
                     continue
-                fills.append(self.paper.fill(order, current, forecast))
+                from .paper import RiskRejected
+
+                try:
+                    fills.append(self.paper.fill(order, current, forecast, ticket=ticket, automatic=True))
+                except RiskRejected:
+                    # A STOP/risk transition while awaiting data must never become a fill.
+                    continue
                 traded.add(current.ticker)
                 break
         return fills

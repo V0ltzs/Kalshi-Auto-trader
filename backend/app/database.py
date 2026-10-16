@@ -111,3 +111,21 @@ def make_database(url: str):
     engine = create_engine(url, **kwargs)
     Base.metadata.create_all(engine)
     return engine, sessionmaker(engine, expire_on_commit=False)
+
+
+class TradingControl(Base):
+    __tablename__ = "trading_control"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    owner: Mapped[str] = mapped_column(String(64))
+    generation: Mapped[int] = mapped_column(Integer, default=0)
+    enabled: Mapped[bool] = mapped_column(Boolean, default=False)
+    heartbeat: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    changed_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+
+
+class EquityPoint(Base):
+    __tablename__ = "equity_history"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    timestamp: Mapped[datetime] = mapped_column(DateTime(timezone=True), index=True)
+    equity: Mapped[Decimal] = mapped_column(Numeric(20, 4))
+    complete: Mapped[bool] = mapped_column(Boolean)

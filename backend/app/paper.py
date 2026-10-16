@@ -7,7 +7,17 @@ from decimal import Decimal
 
 from sqlalchemy import select, text
 
-from .database import Account, Audit, EquityDay, PositionGroup, PositionMark, RiskPolicy, Trade
+from .database import (
+    Account,
+    Audit,
+    EquityDay,
+    EquityPoint,
+    PositionGroup,
+    PositionMark,
+    RiskPolicy,
+    Trade,
+    TradingControl,
+)
 from .domain import Forecast, Market, PaperOrderRequest, utcnow
 from .finance import taker_fee
 from .valuation import aware, liquidation
@@ -101,6 +111,14 @@ class PaperEngine:
                 account.cash - account.reserve,
             ),
         )
+        last_point = session.scalar(select(EquityPoint).order_by(EquityPoint.id.desc()).limit(1))
+        if (
+            last_point is None
+            or last_point.equity != equity
+            or last_point.complete != mark_complete
+            or (now - aware(last_point.timestamp)).total_seconds() >= 60
+        ):
+            session.add(EquityPoint(timestamp=now, equity=equity, complete=mark_complete))
         return {
             "mode": "paper",
             "live_enabled": False,
@@ -251,6 +269,7 @@ class PaperEngine:
             "status": trade.status,
             "payout": trade.payout,
             "created_at": trade.created_at,
+            "settled_at": trade.settled_at,
             "fills": json.loads(trade.fills),
             "forecast": json.loads(trade.forecast),
         }
@@ -261,7 +280,9 @@ class PaperEngine:
                 self.trade_dict(t) for t in session.scalars(select(Trade).order_by(Trade.created_at.desc()))
             ]
 
-    def fill(self, order: PaperOrderRequest, market: Market, forecast: Forecast):
+    def fill(
+        self, order: PaperOrderRequest, market: Market, forecast: Forecast, ticket=None, automatic=False
+    ):
         fingerprint = hashlib.sha256(order.model_dump_json().encode()).hexdigest()
         with self.sessions() as read_session:
             prior = read_session.get(Trade, order.request_id)
@@ -279,6 +300,26 @@ class PaperEngine:
                 return self.trade_dict(duplicate)
             account = session.get(Account, 1)
             self.roll_day(account, session)
+            if ticket is not None:
+                control = session.get(TradingControl, 1)
+                if (
+                    not control
+                    or (control.owner, control.generation) != ticket
+                    or automatic
+                    and (
+                        not control.enabled
+                        or not 0 <= (self.now() - aware(control.heartbeat)).total_seconds() <= 30
+                    )
+                ):
+                    raise RiskRejected("Trading stopped, authorization replaced, or worker heartbeat stale")
+            if automatic:
+                from .finance import eligible
+
+                if session.scalar(select(Trade.request_id).where(Trade.ticker == market.ticker).limit(1)):
+                    raise RiskRejected("Automatic duplicate market exposure is prohibited")
+                reasons = eligible(market, forecast, order.side, self.now())
+                if reasons:
+                    raise RiskRejected("; ".join(reasons))
             if account.halted:
                 raise RiskRejected("Emergency stop or daily loss halt is active")
             if not market.fee_verified:
@@ -317,6 +358,16 @@ class PaperEngine:
                     break
             if not quantity:
                 raise RiskRejected("No fill allowed by executable liquidity, limit price, and risk limits")
+            if automatic:
+                from .finance import conservative_for
+
+                probability = conservative_for(forecast, order.side)
+                if (
+                    probability < policy.probability_threshold
+                    or (probability * quantity - cost) / cost < policy.minimum_roi
+                    or not snap["correlation_complete"]
+                ):
+                    raise RiskRejected("Final fill fails probability, net ROI, or portfolio correlation gate")
             account.cash -= cost
             if account.cash < account.reserve:
                 raise RiskRejected("Protected reserve would be breached")
@@ -430,6 +481,10 @@ class PaperEngine:
     def halt(self):
         with self.transaction() as session:
             session.get(Account, 1).halted = True
+            control = session.get(TradingControl, 1)
+            if control:
+                control.enabled = False
+                control.generation += 1
             session.add(
                 Audit(
                     timestamp=self.now(),
