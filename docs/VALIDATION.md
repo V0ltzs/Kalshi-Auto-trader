@@ -33,3 +33,58 @@ No performance/profitability claim is supported: NFL has zero calibrated predict
 Reports committed for review: [model/tail evaluation](reports/high_probability_models.json), [current provider and contract checks](reports/data_integrations.json), [actual historical quote coverage](reports/historical_quote_coverage.json), and [strict recorded-book replay](reports/recorded_book_replay.json). Raw payloads, source archives, trained binaries, and private credentials remain ignored. All risk limits and paper-only execution remain in effect.
 
 The development account's earlier emergency stop at 16:49 UTC remains set. Its cash is $1,000, allocation $700, and protected reserve $300. Existing halts were preserved while scans, model evaluation, and isolated replay remained available. Updated cloud startup instructions were saved as a reviewable draft; publication and fresh-task restoration were not asserted.
+
+
+## Phase 4 rebuild validation (2026-10-16)
+
+Remote main was checked through GitHub and Git transport at
+`54c5b7c8cffa1dd45c788730e3834eaa263525b1`. The supplied checkout was clean.
+A separate clone uses `phase4-rebuild`; no inaccessible workspace was reset or
+removed. Frozen dependencies were restored in the new clone (the restored initial
+venv lacked XGBoost/PyArrow/NCCL). The unchanged 120-test suite then passed.
+
+The new continuous real-data smoke passed without an open browser: 110 actual
+NFL/NBA contracts in its first scan, six executable book records, one clearly
+injected temporary failure followed by a real successful retry, zero paper
+trades, STOP without new orders, and restart OFF with the isolated halt retained.
+The existing development account was opened read-only before/after: halt true,
+$1,000 cash, $300 reserve unchanged. See
+[actual smoke report](reports/phase4_continuous_smoke.json). No licensed sports
+provider/model readiness or qualifying fill was claimed by this smoke.
+
+The added safety tests cover authenticated START/STOP, STOP/restart/emergency
+during preparation, replaced owners, stale heartbeats, duplicate requests,
+concurrent ticker exposure, final stale/price/fee/probability checks, partial
+quantity fees, retries without a browser, halt revocation, precise Decimal
+maximum drawdown, missing marks/history, outage gaps, actual filled-cost ROI,
+append-only snapshots, and both contract sides. All original 120 tests remain.
+Existing fee document/effective-window and settlement-conflict tests are retained.
+
+See [Phase 4 operations](PHASE_4.md) for single-process deployment, explicit
+manual experiment semantics, history requirements, and remaining limitations.
+No live orders, credentials, deposits, transfers, or live execution code were
+introduced. A short smoke cannot prove long-duration uptime or profitability.
+
+Final local checks for the rebuilt branch:
+
+| Check | Result |
+| --- | --- |
+| Complete backend suite | 151 passed (all original 120 retained); one upstream Starlette/httpx deprecation warning |
+| Chromium browser suite | 3 passed against isolated `work/browser.db` |
+| Frontend TypeScript + production build | Passed |
+| Backend Ruff and whitespace checks | Passed |
+| Python `pip check` | Passed; no broken requirements |
+| Frontend `npm ls --depth=0` | Passed |
+| Frontend `npm audit --audit-level=high` | Passed; 0 vulnerabilities across the installed dependency graph |
+| Real Kalshi continuous-operation smoke | Passed; details and limits above |
+
+The initial frontend dependency audit identified inherited Tailwind 3 development
+transitive advisories (braces and postcss-selector-parser). Tailwind and its
+PostCSS integration were migrated to 4.3.3, removing that dependency path; both
+production build and all browser checks passed again. Runtime-only audit also
+reported zero vulnerabilities. Equity chart gap preservation was reduced to a
+single traversal so week-long histories do not multiply chart processing work.
+Hosted GitHub Actions validates pushed commits independently; its status must
+be checked for the PR head before any merge. No merge is performed here.
+
+Final review also verifies that STOP and emergency requests reaching a replaced backend still revoke the currently active owner. A replaced backend cannot START. Two additional regression tests cover these global stop semantics.

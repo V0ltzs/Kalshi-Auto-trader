@@ -13,15 +13,21 @@ export default defineConfig({
   },
   webServer: [
     {
-      command: "../scripts/start_backend.sh",
+      command: "mkdir -p ../work && ../scripts/start_backend.sh",
+      env: {
+        DATABASE_URL: "sqlite:///./work/browser.db",
+        CONTROL_TOKEN: "browser-phase4-control-token-at-least-32",
+        WORKER_AUTOSTART: "false",
+        RESEARCH_DIRECTORY: "./work/browser-research",
+      },
       url: "http://127.0.0.1:8000/api/health",
-      reuseExistingServer: true,
+      reuseExistingServer: false,
       timeout: 120000,
     },
     {
       command: "npm run dev",
       url: "http://127.0.0.1:5173",
-      reuseExistingServer: true,
+      reuseExistingServer: false,
       timeout: 120000,
     },
   ],

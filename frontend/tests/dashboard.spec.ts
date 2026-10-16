@@ -104,3 +104,59 @@ test("model validation cards use actual backend reports", async ({
     page.getByRole("button", { name: "Train NFL model" }),
   ).toBeDisabled();
 });
+
+test("autonomous controls and missing performance history reflect the backend", async ({
+  page,
+  request,
+}) => {
+  await page.goto("/");
+  await expect(
+    page.getByRole("button", { name: "START AUTO-TRADING", exact: true }),
+  ).toBeDisabled();
+  await expect(
+    page.getByRole("button", { name: "STOP AUTO-TRADING", exact: true }),
+  ).toBeDisabled();
+  const report = await (await request.get("/api/performance")).json();
+  const panel = page.getByRole("region", { name: "Paper performance" });
+  await expect(
+    panel.getByRole("heading", { name: "Paper performance" }),
+  ).toBeVisible();
+  for (const [label, key] of [
+    ["Weekly profit/loss", "weekly_pnl"],
+    ["Monthly profit/loss", "monthly_pnl"],
+    ["Win rate", "win_rate"],
+  ]) {
+    if (report[key] === null)
+      await expect(
+        panel.getByText(label, { exact: true }).locator(".."),
+      ).toContainText("Unavailable");
+  }
+  for (const label of ["24 hours", "7 days", "30 days", "All time"]) {
+    await page.getByRole("button", { name: label, exact: true }).click();
+    await expect(
+      page.getByRole("button", { name: label, exact: true }),
+    ).toHaveAttribute("aria-pressed", "true");
+  }
+  await expect(
+    page.getByText("Auto-trading: OFF", { exact: true }),
+  ).toBeVisible();
+  await page
+    .getByLabel("Control token", { exact: true })
+    .fill("browser-phase4-control-token-at-least-32");
+  await expect(
+    page.getByRole("button", { name: "STOP AUTO-TRADING", exact: true }),
+  ).toBeEnabled();
+  await page
+    .getByRole("button", { name: "STOP AUTO-TRADING", exact: true })
+    .click();
+  await expect(
+    page.getByText("Auto-trading: OFF", { exact: true }),
+  ).toBeVisible();
+  await expect(page.getByRole("alert")).toHaveCount(0);
+  const state = await (await request.get("/api/trading")).json();
+  expect(state.enabled).toBe(false);
+  expect(state.live_enabled).toBe(false);
+  expect(
+    state.events.some((e: { action: string }) => e.action === "auto_stop"),
+  ).toBe(true);
+});

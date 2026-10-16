@@ -1,4 +1,4 @@
-name: Phase 1 checks
+name: Paper trading checks
 on: [push, pull_request]
 jobs:
   tests:
@@ -15,7 +15,12 @@ jobs:
           cache-dependency-path: frontend/package-lock.json
       - run: ./scripts/install.sh
       - run: .venv/bin/ruff check backend scripts
+      - run: .venv/bin/python -m pip check
       - run: .venv/bin/python -m pytest -q
+      - run: npm ls --depth=0
+        working-directory: frontend
+      - run: npm audit --audit-level=high
+        working-directory: frontend
       - run: npm run build
         working-directory: frontend
       - run: npx playwright install --with-deps chromium

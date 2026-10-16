@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { TradingPanel, PerformancePanel } from "./Autonomy";
 import {
   PieChart,
   Pie,
@@ -44,6 +45,8 @@ type Market = {
   close_time: string;
 };
 type Opportunity = {
+  side: "yes" | "no";
+  liquidity: number;
   market: Market;
   forecast: {
     raw_probability: string;
@@ -100,6 +103,8 @@ type Trade = {
 };
 type Scanner = {
   running: boolean;
+  worker_active: boolean;
+  stale: boolean;
   count: number;
   error: string | null;
   last_success: string | null;
@@ -202,6 +207,7 @@ export default function App() {
             new URLSearchParams({
               search,
               category: group,
+              both_sides: "true",
               sort,
               offset: String(page * 100),
               limit: "100",
@@ -283,19 +289,20 @@ export default function App() {
         (group === "BEST VALUE" && Number(o.ev?.expected_roi || 0) > 0) ||
         (group === "AUTO-TRADE ELIGIBLE" && o.eligible) ||
         (group === "NEARLY QUALIFIED" && o.reasons.length <= 2) ||
-        (group === "REJECTED" && !o.eligible),
+        (group === "REJECTED" && !o.eligible) ||
+        ((group === "NFL" || group === "NBA") && o.market.league === group),
     )
     .sort((a, b) =>
       sort === "probability"
         ? Number(b.conservative_probability) -
           Number(a.conservative_probability)
         : sort === "liquidity"
-          ? Number(b.market.volume) - Number(a.market.volume)
+          ? b.liquidity - a.liquidity
           : Number(b.ev?.expected_roi || -999) -
             Number(a.ev?.expected_roi || -999),
     );
   return (
-    <main className="mx-auto max-w-screen-2xl p-4 md:p-8">
+    <main className="mx-auto max-w-[1536px] p-4 md:p-8">
       <header className="mb-6 flex flex-wrap items-center justify-between gap-4">
         <div>
           <p className="text-xs tracking-widest text-emerald-400">
@@ -360,6 +367,7 @@ export default function App() {
               onChange={(e) => setToken(e.target.value)}
             />
           </label>
+          <TradingPanel token={token} refresh={refresh} />
           <div className="mt-4 flex flex-wrap gap-2">
             <button
               disabled={busy || !token}
@@ -393,7 +401,7 @@ export default function App() {
             </button>
             <button
               className="bg-red-900"
-              disabled={busy || !token}
+              disabled={!token}
               onClick={() => action("/emergency-stop")}
             >
               Emergency stop
@@ -401,9 +409,11 @@ export default function App() {
           </div>
           <p className="mt-3 text-sm text-slate-400">
             Scanner {scanner?.running ? "running" : "stopped"} ·{" "}
-            {scanner?.count || 0} markets · Paper trading{" "}
+            {scanner?.count || 0} markets · Active scan worker{" "}
+            {scanner?.worker_active ? "running" : "idle"} · Paper trading{" "}
             {portfolio?.halted ? "halted" : "enabled"} · Last scan{" "}
-            {scanner?.last_success || "never"}
+            {scanner?.last_success || "never"}{" "}
+            {scanner?.stale ? "(stale / not yet scanned)" : ""}
           </p>
           {scanner?.error && (
             <p role="alert" className="mt-2 text-red-300">
@@ -451,6 +461,7 @@ export default function App() {
           )}
         </div>
       </section>
+      <PerformancePanel />
       <section className="card mb-6">
         <h2 className="mb-3 text-xl">Sports data & model validation</h2>
         <p className="mb-3 text-sm text-slate-400">
@@ -690,11 +701,22 @@ export default function App() {
               "ALL",
               "HIGH CONFIDENCE",
               "BEST VALUE",
+              "NFL",
+              "NBA",
               "AUTO-TRADE ELIGIBLE",
               "NEARLY QUALIFIED",
               "REJECTED",
             ].map((g) => (
-              <option key={g}>{g}</option>
+              <option key={g} value={g}>
+                {{
+                  "HIGH CONFIDENCE": "95%+ Conservative Probability",
+                  "BEST VALUE": "Highest Expected Value",
+                  NFL: "NFL Opportunities",
+                  NBA: "NBA Opportunities",
+                  "AUTO-TRADE ELIGIBLE": "Eligible Trades",
+                  REJECTED: "Rejected Trades",
+                }[g] || g}
+              </option>
             ))}
           </select>
           <select
@@ -707,7 +729,7 @@ export default function App() {
           >
             <option value="roi">Net ROI</option>
             <option value="probability">Conservative probability</option>
-            <option value="liquidity">Volume</option>
+            <option value="liquidity">Executable liquidity</option>
           </select>
         </div>
         <div className="overflow-x-auto">
@@ -720,7 +742,7 @@ export default function App() {
                   "YES / NO ask",
                   "Calibrated / Conservative",
                   "Net ROI*",
-                  "Volume",
+                  "Executable depth",
                   "Suggested",
                   "Decision",
                 ].map((h) => (
@@ -730,7 +752,7 @@ export default function App() {
             </thead>
             <tbody>
               {visible.map((o) => (
-                <tr key={o.market.ticker}>
+                <tr key={`${o.market.ticker}:${o.side}`}>
                   <td>
                     {o.market.league}
                     <br />
@@ -744,7 +766,7 @@ export default function App() {
                       disabled={busy}
                       onClick={() => inspect(o.market.ticker)}
                     >
-                      {o.market.title}
+                      {o.market.title} · {o.side.toUpperCase()}
                     </button>
                   </td>
                   <td>
@@ -760,10 +782,13 @@ export default function App() {
                     </span>
                   </td>
                   <td>{o.ev ? pct(o.ev.expected_roi) : "—"}</td>
-                  <td>{o.market.volume}</td>
+                  <td>{o.liquidity} contracts</td>
                   <td>{o.recommended_quantity}</td>
                   <td title={o.reasons.join("; ")}>
                     {o.eligible ? "Eligible" : "Rejected"}
+                    <p className="mt-1 max-w-xs text-xs text-slate-500">
+                      {o.reasons.join("; ")}
+                    </p>
                   </td>
                 </tr>
               ))}
