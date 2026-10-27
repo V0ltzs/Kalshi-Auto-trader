@@ -5,17 +5,23 @@ from decimal import Decimal
 from fastapi import Depends, FastAPI, Header, HTTPException, Query
 from fastapi.encoders import jsonable_encoder
 from fastapi.responses import JSONResponse
+from sqlalchemy import select
 
 from .config import Settings
-from .database import make_database
-from .domain import PaperOrderRequest, RiskPolicyRequest
+from .database import PaperAttempt, make_database
+from .domain import BotControlRequest, PaperOrderRequest, RiskPolicyRequest, utcnow
+from .execution import PaperExecution
+from .fee_verification import FeeVerifier
 from .finance import conservative_for, eligible, expected_value, position_size
-from .kalshi import DataUnavailable, KalshiClient, settlement_value
+from .kalshi import DataUnavailable, KalshiClient
 from .ml.service import ForecastService
+from .operations import BotController
 from .paper import PaperEngine, RiskRejected
-from .research.history import market_detail
+from .performance import PerformanceService
 from .scanner import Scanner
+from .settlement import SettlementService
 from .sports.service import SportsService
+from .workers import WorkerSuite
 
 
 def respond(value):
@@ -27,7 +33,9 @@ def create_app(settings: Settings | None = None, client=None):
     engine, sessions = make_database(settings.database_url)
     paper = PaperEngine(engine, sessions, settings.paper_initial_cash)
     kalshi = client or KalshiClient(
-        settings.kalshi_base_url, requests_per_second=settings.kalshi_requests_per_second
+        settings.kalshi_base_url,
+        requests_per_second=settings.kalshi_requests_per_second,
+        fee_verifier=FeeVerifier(),
     )
     sports = SportsService(settings, sessions)
     forecasts = ForecastService(settings, sports.store)
@@ -38,19 +46,36 @@ def create_app(settings: Settings | None = None, client=None):
         settings.scan_interval_seconds,
         settings.scan_series if client is None else None,
         forecaster=forecasts,
-        sports=sports,
+        sports=sports if client is None else None,
+    )
+    controller = BotController(paper, settings)
+    execution = PaperExecution(kalshi, paper, settings, forecasts, scanner.refresh_marks)
+    scanner.managed, scanner.controller, scanner.execution, scanner.max_slippage = (
+        True,
+        controller,
+        execution,
+        settings.paper_max_slippage,
+    )
+    performance = PerformanceService(paper)
+    settlement = SettlementService(kalshi, paper, forecasts, sports.store)
+    workers = WorkerSuite(
+        controller, scanner, settlement, sports, forecasts, settings, provider_refresh=client is None
     )
 
     @asynccontextmanager
     async def lifespan(app):
-        yield
-        await scanner.stop()
-        await kalshi.close()
-        engine.dispose()
+        try:
+            workers.start()
+            yield
+        finally:
+            await workers.stop()
+            await kalshi.close()
+            engine.dispose()
 
     app = FastAPI(title="Kalshi Quant AI — Paper Research", version="0.1.0", lifespan=lifespan)
     app.state.paper, app.state.scanner = paper, scanner
     app.state.sports, app.state.forecasts = sports, forecasts
+    app.state.controller, app.state.execution, app.state.workers = controller, execution, workers
 
     def authorize(authorization: str | None = Header(default=None)):
         if len(settings.control_token) < 24:
@@ -73,12 +98,51 @@ def create_app(settings: Settings | None = None, client=None):
 
     @app.get("/api/health")
     def health():
+        state, jobs = controller.status(), workers.status()
         return {
-            "status": "ok",
+            "status": "degraded" if jobs["degraded"] or not state["worker_alive"] else "ok",
             "mode": "paper",
             "live_enabled": False,
             "model": "independent-sports" if forecasts.models else "unavailable",
+            "worker_alive": state["worker_alive"],
+            "automatic_paper_enabled": state["enabled"],
+            "jobs": jobs,
         }
+
+    @app.get("/api/bot")
+    def bot_status():
+        return respond({**controller.status(), "jobs": workers.status()})
+
+    @app.post("/api/bot", dependencies=[Depends(authorize)])
+    async def bot_control(body: BotControlRequest):
+        result = controller.set_enabled(body.enabled, body.scan_interval_seconds)
+        scanner.interval = result["scan_interval_seconds"]
+        if body.enabled:
+            scanner.start()
+            workers.wake("analysis")
+        return respond({**result, "jobs": workers.status()})
+
+    @app.get("/api/performance")
+    def performance_report(window: str = Query(default="24h", pattern="^(24h|7d|30d|all)$")):
+        return respond(performance.report(window))
+
+    @app.get("/api/paper/attempts")
+    def attempts():
+        with sessions() as session:
+            return respond(
+                [
+                    {
+                        "request_id": a.request_id,
+                        "created_at": a.created_at,
+                        "completed_at": a.completed_at,
+                        "status": a.status,
+                        "reason": a.reason,
+                    }
+                    for a in session.scalars(
+                        select(PaperAttempt).order_by(PaperAttempt.created_at.desc()).limit(100)
+                    )
+                ]
+            )
 
     @app.get("/api/portfolio")
     def portfolio():
@@ -93,7 +157,11 @@ def create_app(settings: Settings | None = None, client=None):
         return scanner.status()
 
     def opportunity(market, side="yes", snap=None, details=False):
-        forecast = scanner.forecasts.get(market.ticker) or forecasts.forecast(market)
+        forecast = (
+            forecasts.forecast(market)
+            if details
+            else scanner.forecasts.get(market.ticker) or forecasts.forecast(market)
+        )
         p = conservative_for(forecast, side)
         ask = market.yes_ask if side == "yes" else market.no_ask
         levels = market.yes_asks if side == "yes" else market.no_asks
@@ -122,7 +190,7 @@ def create_app(settings: Settings | None = None, client=None):
                 ask,
                 p,
                 [paper.permitted_budget(snap, market)],
-                sum(level.quantity for level in levels),
+                levels[0].quantity if levels else 0,
                 market.fee_multiplier,
             )
             if ev
@@ -140,6 +208,9 @@ def create_app(settings: Settings | None = None, client=None):
             "eligible": not reasons,
             "reasons": reasons,
             "category": "REJECTED" if reasons else "AUTO-TRADE ELIGIBLE",
+            "sportsbook_consensus": scanner.consensuses.get(market.ticker)
+            if scanner.consensuses.get(market.ticker, {}).get("valid_until", utcnow()) > utcnow()
+            else None,
             "sports": forecasts.game_details(forecasts.match(market))
             if details and market.game_id and forecasts.match(market)
             else None,
@@ -191,6 +262,46 @@ def create_app(settings: Settings | None = None, client=None):
             {"items": rows[offset : offset + limit], "total": len(rows), "offset": offset, "limit": limit}
         )
 
+    @app.get("/api/opportunities")
+    def opportunity_groups(category: str = "eligible", limit: int = Query(default=100, ge=1, le=200)):
+        snap = paper.portfolio()
+        rows = [
+            opportunity(market, side, snap) for market in scanner.markets.values() for side in ("yes", "no")
+        ]
+
+        def belongs(row, group):
+            if group in {"NFL", "NBA"}:
+                return row["market"].league == group
+            if group == "high":
+                return row["conservative_probability"] >= Decimal(".95")
+            if group == "positive":
+                return bool(row["ev"] and row["ev"]["expected_roi"] > 0)
+            return row["eligible"] if group == "eligible" else not row["eligible"]
+
+        if category not in {"high", "positive", "NFL", "NBA", "eligible", "rejected"}:
+            raise HTTPException(422, "Unknown opportunity group")
+        counts = {
+            g: sum(belongs(row, g) for row in rows)
+            for g in ["high", "positive", "NFL", "NBA", "eligible", "rejected"]
+        }
+        selected = [r for r in rows if belongs(r, category)]
+        selected.sort(
+            key=lambda r: (
+                r["eligible"],
+                r["conservative_probability"],
+                r["ev"]["expected_roi"] if r["ev"] else Decimal(-999),
+            ),
+            reverse=True,
+        )
+        return respond(
+            {
+                "counts": counts,
+                "items": selected[:limit],
+                "total": len(selected),
+                "coverage": scanner.book_coverage,
+            }
+        )
+
     @app.get("/api/markets/{ticker}")
     async def detail(ticker: str):
         return respond(opportunity(await kalshi.executable_market(ticker), details=True))
@@ -198,10 +309,12 @@ def create_app(settings: Settings | None = None, client=None):
     @app.post("/api/scanner/start", dependencies=[Depends(authorize)])
     async def start():
         scanner.start()
+        workers.wake("analysis")
         return scanner.status()
 
     @app.post("/api/scanner/stop", dependencies=[Depends(authorize)])
     async def stop():
+        controller.disable("Scanner stopped: automatic paper trading OFF")
         await scanner.stop()
         return scanner.status()
 
@@ -222,25 +335,17 @@ def create_app(settings: Settings | None = None, client=None):
             raise HTTPException(502, "Market data verification failed; paper trading halted") from None
         await scanner.refresh_marks()
         forecast = forecasts.forecast(market)
-        return respond(paper.fill(body, market, forecast))
+        return respond(await execution.submit(body, market, forecast))
 
     @app.post("/api/paper/reconcile", dependencies=[Depends(authorize)])
     async def reconcile():
-        results = []
-        for trade in paper.history():
-            if trade["status"] != "open":
-                continue
-            market = await market_detail(kalshi, trade["ticker"])
-            if market.get("status") in {"settled", "finalized"}:
-                value = settlement_value(market, trade["ticker"])
-                forecasts.evidence.save("settlements", market, "Kalshi finalized market settlement")
-                results.append(paper.settle_value(trade["request_id"], value))
-        return respond({"settled": results})
+        return respond({"settled": await settlement.reconcile()})
 
     @app.post("/api/emergency-stop", dependencies=[Depends(authorize)])
     async def emergency_stop():
+        result = paper.halt()
         await scanner.stop()
-        return respond(paper.halt())
+        return respond(result)
 
     @app.post("/api/paper/resume", dependencies=[Depends(authorize)])
     async def resume():

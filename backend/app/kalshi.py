@@ -68,7 +68,8 @@ def parse_market(row: dict) -> Market | None:
 
 
 class KalshiClient:
-    def __init__(self, base_url: str, transport=None, requests_per_second: float = 2):
+    def __init__(self, base_url: str, transport=None, requests_per_second: float = 2, fee_verifier=None):
+        self.fee_verifier = fee_verifier
         if base_url != "https://api.elections.kalshi.com/trade-api/v2":
             raise ValueError("Only the official read-only production data endpoint is supported")
         self.client = httpx.AsyncClient(
@@ -87,6 +88,8 @@ class KalshiClient:
 
     async def close(self):
         await self.client.aclose()
+        if self.fee_verifier:
+            await self.fee_verifier.close()
 
     async def get(self, path: str, params: dict | None = None) -> dict:
         for attempt in range(5):
@@ -236,6 +239,9 @@ class KalshiClient:
             raise DataUnavailable("Invalid fee multiplier")
         market.fee_verified = True
         market.fee_type = fee_type
+        if self.fee_verifier:
+            market.fee_document_verified_at = await self.fee_verifier.verify()
+            market.fee_document_sha256 = self.fee_verifier.expected_sha256
         market.quote_source = "kalshi-public-rest"
         book = await self.get(path + "/orderbook", {"depth": 100})
         # Kalshi returns YES/NO bids; the opposite bid creates an executable ask.

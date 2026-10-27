@@ -106,6 +106,79 @@ class RiskPolicy(Base):
     minimum_roi: Mapped[Decimal] = mapped_column(Numeric(12, 6), default=Decimal(".02"))
 
 
+class BotState(Base):
+    __tablename__ = "paper_bot_state"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    enabled: Mapped[bool] = mapped_column(Boolean, default=False)
+    generation: Mapped[int] = mapped_column(Integer, default=0)
+    owner: Mapped[str | None] = mapped_column(String(40), nullable=True)
+    lease_until: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    heartbeat: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    reason: Mapped[str] = mapped_column(Text, default="Automatic paper trading OFF")
+    interval: Mapped[int] = mapped_column(Integer, default=60)
+
+
+class WorkerHealth(Base):
+    __tablename__ = "paper_worker_health"
+    name: Mapped[str] = mapped_column(String(40), primary_key=True)
+    owner: Mapped[str] = mapped_column(String(40))
+    heartbeat: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    last_success: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    failures: Mapped[int] = mapped_column(Integer, default=0)
+    phase: Mapped[str] = mapped_column(String(20))
+    error: Mapped[str | None] = mapped_column(Text, nullable=True)
+
+
+class PaperAttempt(Base):
+    __tablename__ = "paper_order_attempts"
+    request_id: Mapped[str] = mapped_column(String(100), primary_key=True)
+    payload: Mapped[str] = mapped_column(Text)
+    owner: Mapped[str | None] = mapped_column(String(40), nullable=True)
+    generation: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    completed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    status: Mapped[str] = mapped_column(String(20))
+    reason: Mapped[str | None] = mapped_column(Text, nullable=True)
+
+
+class TradeContext(Base):
+    __tablename__ = "paper_trade_context"
+    request_id: Mapped[str] = mapped_column(String(100), primary_key=True)
+    payload: Mapped[str] = mapped_column(Text)
+
+
+class BookConsumption(Base):
+    __tablename__ = "paper_book_consumption"
+    key: Mapped[str] = mapped_column(String(64), primary_key=True)
+    quantity: Mapped[int] = mapped_column(Integer)
+
+
+class PerformancePoint(Base):
+    __tablename__ = "paper_performance"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    timestamp: Mapped[datetime] = mapped_column(DateTime(timezone=True), index=True)
+    equity: Mapped[Decimal] = mapped_column(Numeric(20, 4))
+    cash: Mapped[Decimal] = mapped_column(Numeric(20, 4))
+    realized: Mapped[Decimal] = mapped_column(Numeric(20, 4))
+    unrealized: Mapped[Decimal] = mapped_column(Numeric(20, 4))
+    marks_complete: Mapped[bool] = mapped_column(Boolean)
+    source: Mapped[str] = mapped_column(String(40))
+
+
+class ForecastOutcome(Base):
+    __tablename__ = "paper_forecast_outcomes"
+    request_id: Mapped[str] = mapped_column(String(100), primary_key=True)
+    payload: Mapped[str] = mapped_column(Text)
+
+
+class MarketObservation(Base):
+    __tablename__ = "paper_market_observations"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    ticker: Mapped[str] = mapped_column(String(200), index=True)
+    observed_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), index=True)
+    payload: Mapped[str] = mapped_column(Text)
+
+
 def make_database(url: str):
     kwargs = {"connect_args": {"check_same_thread": False, "timeout": 30}} if url.startswith("sqlite") else {}
     engine = create_engine(url, **kwargs)

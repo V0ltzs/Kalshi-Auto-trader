@@ -316,6 +316,7 @@ class ForecastService:
             calibrated_probability=Decimal(str(p)),
             conservative_probability=Decimal(str(low)),
             no_conservative_probability=min(Decimal(str(no_low)), 1 - Decimal(str(p))),
+            no_calibrated_probability=min(Decimal(str(other_p)), 1 - Decimal(str(p))),
             uncertainty=Decimal(str(min(1, max(p - low, high - p)))),
             disagreement=Decimal(str(disagreement)),
             data_quality=min(100, quality),

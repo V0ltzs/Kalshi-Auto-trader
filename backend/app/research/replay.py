@@ -145,9 +145,14 @@ def replay(dataset: ReplayDataset, initial_cash=D(1000), latency_ms=1000, requir
             return ["Content-addressed actual evidence is missing"]
         try:
             record = archive.read(archive.directory / kind / (digest + ".json"))
+            archived_payload = (
+                Market.model_validate(record["payload"]).model_dump(mode="json")
+                if kind == "books"
+                else record["payload"]
+            )
             if (
                 record["kind"] != kind
-                or record["payload"] != payload
+                or archived_payload != payload
                 or datetime.fromisoformat(record["observed_at"]) > knowledge_at
             ):
                 return ["Archived evidence and replay payload or knowledge time disagree"]
@@ -179,7 +184,8 @@ def replay(dataset: ReplayDataset, initial_cash=D(1000), latency_ms=1000, requir
             payload = record["payload"]
             if (
                 payload["ticker"] != d.ticker
-                or payload["forecast"] != d.forecast.model_dump(mode="json")
+                or Forecast.model_validate(payload["forecast"]).model_dump(mode="json")
+                != d.forecast.model_dump(mode="json")
                 or payload.get("model_trained_at") != d.model_trained_at.isoformat()
                 or payload.get("features_available_at") != d.features_available_at.isoformat()
                 or payload.get("training_results_through") != d.training_results_through.isoformat()

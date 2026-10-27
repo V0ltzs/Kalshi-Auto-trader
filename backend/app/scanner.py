@@ -1,6 +1,6 @@
 import asyncio
 
-from .database import Audit, Prediction
+from .database import Audit, MarketObservation, Prediction
 from .domain import utcnow
 from .ml.service import unavailable_forecast
 from .strategy import AutoPaperTrader
@@ -21,6 +21,13 @@ class Scanner:
         self.running = False
         self.task = None
         self.lock = asyncio.Lock()
+        self.managed = False
+        self.controller = self.execution = None
+        self.max_slippage = 0
+        self.book_budget, self.cursor, self.completed_cycles = 12, 0, 0
+        self.book_coverage = {}
+        self.analysis_progress = None
+        self.consensuses = {}
 
     async def refresh(self):
         async with self.lock:
@@ -51,13 +58,74 @@ class Scanner:
                 self.markets = {m.ticker: m for m in markets}
                 self.forecasts = forecasts
                 await self.refresh_marks()
-                fills = await AutoPaperTrader(
-                    self.client, self.paper, marker=self.refresh_marks, forecaster=self.forecaster
-                ).cycle(markets, forecasts)
-                self.automatic_paper_trades += len(fills)
+                if self.managed:
+                    candidates = [m for m in markets if m.ticker.split("-")[0] in {"KXNFLGAME", "KXNBAGAME"}]
+                    start = self.cursor % max(1, len(candidates))
+                    selected = (candidates[start:] + candidates[:start])[: self.book_budget]
+                    self.cursor += len(selected)
+                    self.book_coverage = {
+                        "winner_candidates": len(candidates),
+                        "observed_this_cycle": 0,
+                        "budget": self.book_budget,
+                        "note": "Rotating real winner books; summaries without current depth cannot qualify. Spreads/totals need separate models.",
+                    }
+                    for summary in selected:
+                        current = await self.client.executable_market(summary.ticker)
+                        forecast = (
+                            self.forecaster.forecast(current)
+                            if self.forecaster
+                            else forecasts[current.ticker]
+                        )
+                        self.markets[current.ticker], self.forecasts[current.ticker] = current, forecast
+                        with self.sessions.begin() as session:
+                            session.add(
+                                MarketObservation(
+                                    ticker=current.ticker,
+                                    observed_at=current.observed_at,
+                                    payload=current.model_dump_json(),
+                                )
+                            )
+                            session.add(
+                                Prediction(
+                                    ticker=current.ticker,
+                                    observed_at=forecast.timestamp,
+                                    payload=forecast.model_dump_json(),
+                                )
+                            )
+                        if self.forecaster:
+                            self.forecaster.evidence.save(
+                                "books",
+                                current.model_dump(mode="json"),
+                                "Read-only Kalshi rotating current book",
+                                current.observed_at,
+                            )
+                            game = self.forecaster.match(current)
+                            if game:
+                                self.consensuses[current.ticker] = self.forecaster.game_details(game)[
+                                    "sportsbook_consensus"
+                                ]
+                        self.book_coverage["observed_this_cycle"] += 1
+                        self.analysis_progress = utcnow()
+                        if self.controller and self.controller.authority():
+                            fills = await AutoPaperTrader(
+                                self.client,
+                                self.paper,
+                                self.refresh_marks,
+                                self.forecaster,
+                                self.controller,
+                                self.execution,
+                                self.max_slippage,
+                            ).cycle([current], {current.ticker: forecast})
+                            self.automatic_paper_trades += len(fills)
+                else:
+                    fills = await AutoPaperTrader(
+                        self.client, self.paper, marker=self.refresh_marks, forecaster=self.forecaster
+                    ).cycle(markets, forecasts)
+                    self.automatic_paper_trades += len(fills)
                 self.last_success, self.error = utcnow(), None
+                self.completed_cycles += 1
             except Exception as exc:
-                self.error = f"{type(exc).__name__}: {str(exc)[:200]}"
+                self.error = f"{type(exc).__name__}: market verification failed; paper trading halted"
                 self.markets = {}
                 self.forecasts = {}
                 self.paper.halt()
@@ -98,8 +166,9 @@ class Scanner:
     def start(self):
         if not self.running:
             self.running = True
-            self.task = asyncio.create_task(self.loop())
-            self.mark_task = asyncio.create_task(self.mark_loop())
+            if not self.managed:
+                self.task = asyncio.create_task(self.loop())
+                self.mark_task = asyncio.create_task(self.mark_loop())
 
     async def stop(self):
         self.running = False
@@ -126,5 +195,8 @@ class Scanner:
             "count": len(self.markets),
             "source": "Kalshi public API",
             "automatic_paper_trades": self.automatic_paper_trades,
+            "completed_cycles": self.completed_cycles,
+            "analysis_progress": self.analysis_progress,
+            "book_coverage": self.book_coverage,
             "auto_trading_reason": "Independent models require valid calibration, fresh critical sports data, complete portfolio marks, 95% conservative probability and 2% net ROI",
         }

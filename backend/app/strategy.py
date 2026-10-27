@@ -1,21 +1,28 @@
 """HIGH-CONFIDENCE VALUE automated PAPER execution; never submits live orders."""
 
 import hashlib
+from decimal import Decimal
 
 from .domain import PaperOrderRequest
 from .finance import conservative_for, eligible, position_size
 
 
 class AutoPaperTrader:
-    def __init__(self, client, paper, marker=None, forecaster=None):
+    def __init__(
+        self, client, paper, marker=None, forecaster=None, controller=None, execution=None, max_slippage=0
+    ):
         self.client, self.paper = client, paper
         self.marker, self.forecaster = marker, forecaster
+        self.controller, self.execution, self.max_slippage = controller, execution, max_slippage
 
     async def cycle(self, markets, forecasts):
         fills = []
         # No trained model is supplied in Phase 1: provisional forecasts always yield zero trades.
         traded = {trade["ticker"] for trade in self.paper.history()}
         for market in markets:
+            authority = self.controller.authority() if self.controller else None
+            if self.controller and not authority:
+                return fills
             forecast = forecasts[market.ticker]
             if forecast.provisional or not forecast.validated or market.ticker in traded:
                 continue
@@ -57,7 +64,11 @@ class AutoPaperTrader:
                     f"{current.ticker}:{side}:{forecast.model_version}:{forecast.timestamp.isoformat()}".encode()
                 ).hexdigest()
                 order = PaperOrderRequest(
-                    request_id=key, ticker=current.ticker, side=side, quantity=qty, limit_price=ask
+                    request_id=key,
+                    ticker=current.ticker,
+                    side=side,
+                    quantity=qty,
+                    limit_price=min(ask + self.max_slippage, Decimal(".99")),
                 )
                 # Recheck quantity-dependent fees: per-order rounding affects ROI.
                 if (
@@ -65,7 +76,16 @@ class AutoPaperTrader:
                     < policy["minimum_roi"]
                 ):
                     continue
-                fills.append(self.paper.fill(order, current, forecast))
+                if self.execution:
+                    from .paper import RiskRejected
+
+                    try:
+                        fill = await self.execution.submit(order, current, forecast, authority)
+                    except RiskRejected:
+                        continue
+                else:
+                    fill = self.paper.fill(order, current, forecast)
+                fills.append(fill)
                 traded.add(current.ticker)
                 break
         return fills

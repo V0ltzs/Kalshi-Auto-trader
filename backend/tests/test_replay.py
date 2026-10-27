@@ -190,6 +190,36 @@ def test_actual_label_without_archived_data_cannot_fabricate_execution_results(d
     assert any("evidence" in reason for rejected in result["rejections"] for reason in rejected["reasons"])
 
 
+def test_pre_phase4_archives_remain_readable_with_new_nullable_fields(dataset, tmp_path):
+    # Synthetic archive compatibility fixture, never actual-market evidence.
+    archive = EvidenceArchive(tmp_path)
+    b, d, s = dataset.books[0], dataset.decisions[0], dataset.settlements[0]
+    market = b.market.model_dump(mode="json")
+    market.pop("fee_document_verified_at")
+    market.pop("fee_document_sha256")
+    b.origin = s.origin = "actual"
+    b.evidence_sha256 = archive.save("books", market, "SYNTHETIC-COMPATIBILITY-TEST", TIME)["sha256"]
+    old_forecast = d.forecast.model_dump(mode="json")
+    old_forecast.pop("no_calibrated_probability")
+    d.provenance = "recorded-pregame"
+    d.evidence_sha256 = archive.save(
+        "decisions",
+        {
+            "ticker": d.ticker,
+            "forecast": old_forecast,
+            "model_trained_at": d.model_trained_at.isoformat(),
+            "features_available_at": d.features_available_at.isoformat(),
+            "training_results_through": d.training_results_through.isoformat(),
+        },
+        "SYNTHETIC-COMPATIBILITY-TEST",
+        TIME,
+    )["sha256"]
+    s.evidence_sha256 = archive.save("settlements", s.row, "SYNTHETIC-COMPATIBILITY-TEST", s.observed_at)[
+        "sha256"
+    ]
+    assert replay(dataset, archive=archive)["fills"] == 1
+
+
 def test_replay_daily_drawdown_includes_unrealized_liquidation_losses(dataset):
     base_book, base_decision = dataset.books[0], dataset.decisions[0]
     dataset.books, dataset.decisions, dataset.settlements = [], [], []

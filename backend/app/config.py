@@ -26,3 +26,11 @@ class Settings(BaseSettings):
     odds_api_key: str = ""
     sportsdataio_production_access: bool = False
     research_directory: str = "./research"
+    background_workers_enabled: bool = True
+    worker_heartbeat_seconds: int = Field(default=5, ge=1, le=10)
+    worker_lease_seconds: int = Field(default=30, ge=20, le=120)
+    maintenance_interval_seconds: int = Field(default=15, ge=5, le=60)
+    public_data_refresh_seconds: int = Field(default=21600, ge=3600)
+    book_snapshots_per_cycle: int = Field(default=12, ge=1, le=200)
+    paper_execution_latency_ms: int = Field(default=250, ge=0, le=5000)
+    paper_max_slippage: Decimal = Field(default=Decimal(".01"), ge=0, le=Decimal(".03"))

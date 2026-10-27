@@ -7,9 +7,22 @@ from decimal import Decimal
 
 from sqlalchemy import select, text
 
-from .database import Account, Audit, EquityDay, PositionGroup, PositionMark, RiskPolicy, Trade
+from .database import (
+    Account,
+    Audit,
+    BookConsumption,
+    BotState,
+    EquityDay,
+    PaperAttempt,
+    PositionGroup,
+    PositionMark,
+    RiskPolicy,
+    Trade,
+    TradeContext,
+)
 from .domain import Forecast, Market, PaperOrderRequest, utcnow
-from .finance import taker_fee
+from .finance import conservative_for, eligible, taker_fee
+from .records import record_equity, record_outcome
 from .valuation import aware, liquidation
 
 D = Decimal
@@ -94,6 +107,12 @@ class PaperEngine:
         policy = session.get(RiskPolicy, 1)
         if not mark_complete or fraction >= policy.drawdown_fraction:
             account.halted = True
+        if account.halted:
+            from .operations import revoke
+
+            state = session.get(BotState, 1)
+            if state and state.enabled:
+                revoke(session, now, "Emergency/risk halt active; explicit reset required")
         remaining = max(
             D(0),
             min(
@@ -195,6 +214,7 @@ class PaperEngine:
                         session.add(PositionGroup(request_id=trade.request_id, groups=json.dumps(meta)))
             session.flush()
             snap = self.snapshot(session, account)
+            record_equity(session, snap, self.now(), "mark")
             session.add(
                 Audit(
                     timestamp=self.now(),
@@ -250,18 +270,31 @@ class PaperEngine:
             "fees": trade.fees,
             "status": trade.status,
             "payout": trade.payout,
-            "created_at": trade.created_at,
+            "created_at": aware(trade.created_at),
+            "settled_at": aware(trade.settled_at) if trade.settled_at else None,
+            "realized_pnl": trade.payout - trade.cost if trade.status == "settled" else None,
+            "realized_roi": (trade.payout - trade.cost) / trade.cost if trade.status == "settled" else None,
             "fills": json.loads(trade.fills),
             "forecast": json.loads(trade.forecast),
         }
 
     def history(self):
         with self.sessions() as session:
+            contexts = {c.request_id: json.loads(c.payload) for c in session.scalars(select(TradeContext))}
             return [
-                self.trade_dict(t) for t in session.scalars(select(Trade).order_by(Trade.created_at.desc()))
+                {**self.trade_dict(t), "selection": contexts.get(t.request_id)}
+                for t in session.scalars(select(Trade).order_by(Trade.created_at.desc()))
             ]
 
-    def fill(self, order: PaperOrderRequest, market: Market, forecast: Forecast):
+    def fill(
+        self,
+        order: PaperOrderRequest,
+        market: Market,
+        forecast: Forecast,
+        *,
+        bot_authority=None,
+        context=None,
+    ):
         fingerprint = hashlib.sha256(order.model_dump_json().encode()).hexdigest()
         with self.sessions() as read_session:
             prior = read_session.get(Trade, order.request_id)
@@ -281,6 +314,37 @@ class PaperEngine:
             self.roll_day(account, session)
             if account.halted:
                 raise RiskRejected("Emergency stop or daily loss halt is active")
+            attempt = session.get(PaperAttempt, order.request_id)
+            if attempt and attempt.status != "pending":
+                raise RiskRejected("Paper request was cancelled or already completed")
+            if bot_authority:
+                state = session.get(BotState, 1)
+                if (
+                    not state
+                    or not state.enabled
+                    or (state.owner, state.generation) != bot_authority
+                    or aware(state.lease_until) <= self.now()
+                    or not attempt
+                    or (attempt.owner, attempt.generation) != bot_authority
+                ):
+                    raise RiskRejected("Automatic paper authority revoked; no fill")
+                if session.scalar(select(Trade.request_id).where(Trade.ticker == market.ticker).limit(1)):
+                    raise RiskRejected("Automatic doubling down or repeat market entry is prohibited")
+                if (
+                    forecast.basis != "independent-sports"
+                    or not market.rules_verified
+                    or not market.game_id
+                    or not market.outcome_team
+                    or not market.correlation_groups
+                    or market.market_type != "binary"
+                    or market.notional_value != 1
+                ):
+                    raise RiskRejected(
+                        "Independent game forecast, verified winner rules and correlation required"
+                    )
+                reasons = eligible(market, forecast, order.side, self.now())
+                if reasons:
+                    raise RiskRejected("; ".join(reasons))
             if not market.fee_verified:
                 raise RiskRejected("Verified market fee schedule required")
             if order.ticker != market.ticker or not market.fresh(self.now()):
@@ -291,14 +355,22 @@ class PaperEngine:
             policy = session.get(RiskPolicy, 1)
             if snap["daily_drawdown_fraction"] >= policy.drawdown_fraction or not snap["marks_complete"]:
                 raise RiskRejected("Daily drawdown limit or stale portfolio valuation")
+            if bot_authority and not snap["correlation_complete"]:
+                raise RiskRejected("Portfolio correlation metadata incomplete")
             budget = self.permitted_budget(snap, market)
             levels = market.yes_asks if order.side == "yes" else market.no_asks
-            quantity, cost, fees, fills = 0, D(0), D(0), []
+            quantity, cost, fees, fills, consumption = 0, D(0), D(0), [], []
             # Walk actual executable order book levels; partial fill at the risk/liquidity limit.
             for level in sorted(levels, key=lambda x: x.price):
                 if level.price > order.limit_price or quantity >= order.quantity:
                     break
-                maximum = min(level.quantity, order.quantity - quantity)
+                key = hashlib.sha256(
+                    f"{market.ticker}:{order.side}:{market.observed_at.isoformat()}:{level.price}".encode()
+                ).hexdigest()
+                consumed = session.get(BookConsumption, key) if context else None
+                maximum = min(
+                    max(0, level.quantity - (consumed.quantity if consumed else 0)), order.quantity - quantity
+                )
                 low, high = 0, maximum
                 while low < high:
                     mid = (low + high + 1) // 2
@@ -313,10 +385,21 @@ class PaperEngine:
                     fees += fee
                     quantity += low
                     fills.append({"price": str(level.price), "quantity": low, "fee": str(fee)})
+                    if context:
+                        consumption.append((key, consumed, low))
                 if low < maximum:
                     break
             if not quantity:
                 raise RiskRejected("No fill allowed by executable liquidity, limit price, and risk limits")
+            p = conservative_for(forecast, order.side)
+            expected_roi = (p * quantity - cost) / cost
+            if bot_authority and (p < policy.probability_threshold or expected_roi < policy.minimum_roi):
+                raise RiskRejected("Actual aggregate fill fails conservative probability or net ROI gate")
+            for key, consumed, amount in consumption:
+                if consumed:
+                    consumed.quantity += amount
+                else:
+                    session.add(BookConsumption(key=key, quantity=amount))
             account.cash -= cost
             if account.cash < account.reserve:
                 raise RiskRejected("Protected reserve would be breached")
@@ -337,6 +420,30 @@ class PaperEngine:
                 fills=json.dumps(fills),
             )
             session.add(trade)
+            if context:
+                central = (
+                    forecast.calibrated_probability
+                    if order.side == "yes"
+                    else forecast.no_calibrated_probability
+                )
+                context = {
+                    **context,
+                    "game_id": market.game_id,
+                    "outcome_team": market.outcome_team,
+                    "league": market.league,
+                    "rules_sha256": hashlib.sha256(market.rules.encode()).hexdigest(),
+                    "execution_quote": market.model_dump(mode="json"),
+                    "expected_roi": str(expected_roi),
+                    "conservative_probability": str(p),
+                    "central_probability": str(central) if central is not None else None,
+                    "average_fill_price": str((cost - fees) / quantity),
+                    "slippage": str((cost - fees) / quantity - D(context["decision_price"])),
+                    "rationale": forecast.factors,
+                }
+                session.add(TradeContext(request_id=order.request_id, payload=json.dumps(context)))
+            if attempt:
+                attempt.status = "filled" if quantity == order.quantity else "partial"
+                attempt.completed_at, attempt.reason = self.now(), "Unfilled remainder cancelled (paper IOC)"
             session.add(Audit(timestamp=self.now(), action="paper_fill", detail=order.request_id))
             session.flush()
             session.add(
@@ -366,7 +473,7 @@ class PaperEngine:
                     held, market, consumed
                 )
             session.flush()
-            self.snapshot(session, account)
+            record_equity(session, self.snapshot(session, account), self.now(), "fill", force=True)
             return self.trade_dict(trade)
 
     def settle(self, request_id: str, winning_side: str):
@@ -374,7 +481,7 @@ class PaperEngine:
             raise RiskRejected("Binary verified outcome required")
         return self.settle_value(request_id, D(1) if winning_side == "yes" else D(0))
 
-    def settle_value(self, request_id: str, yes_value: Decimal):
+    def settle_value(self, request_id: str, yes_value: Decimal, *, settlement_evidence=None):
         if not yes_value.is_finite() or not 0 <= yes_value <= 1:
             raise RiskRejected("Verified settlement value between zero and one required")
         with self.transaction() as session:
@@ -394,7 +501,8 @@ class PaperEngine:
             account.day_pnl += pnl
             trade.status, trade.payout, trade.settled_at = "settled", payout, self.now()
             session.flush()
-            self.snapshot(session, account)
+            record_outcome(session, trade, yes_value, settlement_evidence)
+            record_equity(session, self.snapshot(session, account), self.now(), "settlement", force=True)
             session.add(Audit(timestamp=self.now(), action="paper_settlement", detail=request_id))
             return self.trade_dict(trade)
 
@@ -430,11 +538,14 @@ class PaperEngine:
     def halt(self):
         with self.transaction() as session:
             session.get(Account, 1).halted = True
+            from .operations import revoke
+
+            revoke(session, self.now(), "Emergency/risk halt active; explicit reset required")
             session.add(
                 Audit(
                     timestamp=self.now(),
                     action="emergency_stop",
-                    detail="No pending orders; positions retained",
+                    detail="Pending paper requests cancelled; positions retained",
                 )
             )
         return self.portfolio()

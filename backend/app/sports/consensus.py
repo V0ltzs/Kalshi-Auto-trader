@@ -1,5 +1,6 @@
 """Informational licensed-book consensus; never a model input or trading override."""
 
+from datetime import timedelta
 from statistics import median
 
 from ..domain import utcnow
@@ -76,4 +77,8 @@ def sportsbook_consensus(game, quotes, now=None, minimum_books=3):
         "groups": groups,
         "rejected": rejected,
         "used_in_model_or_eligibility": False,
+        "valid_until": min(
+            (min(q.updated_at, q.observed_at) + timedelta(seconds=300) for q in accepted.values()),
+            default=now,
+        ),
     }

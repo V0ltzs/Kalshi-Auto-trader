@@ -41,6 +41,8 @@ class Market(BaseModel):
     rules_verified: bool = False
     quote_source: str | None = None
     fee_type: str | None = None
+    fee_document_verified_at: datetime | None = None
+    fee_document_sha256: str | None = None
 
     @model_validator(mode="after")
     def aware(self):
@@ -60,6 +62,7 @@ class Forecast(BaseModel):
     conservative_probability: Decimal = Field(ge=0, le=1)
     uncertainty: Decimal = Field(ge=0, le=1)
     no_conservative_probability: Decimal | None = Field(default=None, ge=0, le=1)
+    no_calibrated_probability: Decimal | None = Field(default=None, ge=0, le=1)
     basis: str = "provisional"
     disagreement: Decimal = Field(default=Decimal(0), ge=0, le=1)
     data_quality: int = Field(ge=0, le=100)
@@ -78,6 +81,11 @@ class Forecast(BaseModel):
             raise ValueError("Conservative probability exceeds the central estimate")
         if self.no_conservative_probability is not None and self.no_conservative_probability > 1 - ceiling:
             raise ValueError("Conservative NO probability exceeds the complementary central estimate")
+        if self.no_calibrated_probability is not None and (
+            self.no_calibrated_probability > 1 - ceiling
+            or (self.no_conservative_probability or 0) > self.no_calibrated_probability
+        ):
+            raise ValueError("Inconsistent independent NO probabilities")
         if self.timestamp.tzinfo is None:
             raise ValueError("Forecast timestamp must include timezone")
         return self
@@ -100,3 +108,8 @@ class RiskPolicyRequest(BaseModel):
     minimum_roi: Decimal = Field(default=Decimal(".02"), ge=Decimal(".02"), le=1, decimal_places=6)
     allocation_fraction: Decimal = Field(default=Decimal(".70"), gt=0, le=Decimal(".70"), decimal_places=4)
     authorize_allocation_increase: bool = False
+
+
+class BotControlRequest(BaseModel):
+    enabled: bool
+    scan_interval_seconds: int | None = Field(default=None, ge=30, le=3600)
