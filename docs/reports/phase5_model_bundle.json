@@ -1,0 +1,9 @@
+{
+  "file": "research/phase5-models.tar.gz",
+  "sha256": "0507f39982d70b35d1f146258f48f256ecedbac98124f8590651151bbbc8c004",
+  "models": {
+    "NFL": "nfl-sports-results-v3-20261027T181502-bb2d7e8b27-3eb62c07",
+    "NBA": "nba-sports-results-v3-20261027T181506-4b018d30e8-805fa526"
+  },
+  "files": 11
+}

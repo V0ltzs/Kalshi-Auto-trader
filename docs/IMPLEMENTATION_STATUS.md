@@ -14,7 +14,8 @@ maintenance, heartbeat/lease ownership, restart-OFF fencing, duplicate protectio
 second-book IOC execution, quote/equity recording, verified settlement outcomes,
 observed performance, charts, watchlists and browser controls. Existing manual
 research, explicit model-training and paper-experiment APIs remain available.
-The final suite contains 167 backend and five browser tests.
+Phase 4 contained 167 backend and five browser tests. Phase 5 preserves them and
+passes **219 backend and seven browser tests**; see [PHASE_5.md](PHASE_5.md).
 
 The retained development account's emergency halt remains set, with $1,000 cash,
 $700 allocation, $300 protected reserve and zero trades. The isolated real-data
@@ -24,13 +25,32 @@ ceilings remain: conservative probability >=95%, net expected ROI >=2%, allocati
 halted at a 5% daily high-water drawdown (or a tighter configured threshold).
 Limits can be tightened but not relaxed past these bounds.
 
-Current access differs from earlier historical verification: The Odds API returned
-HTTP 401 on October 27 despite configured bindings. SportsDataIO production
-entitlement remains unconfirmed; injuries and current consensus are unavailable.
-Public NFL/NBA data ingestion works. Model binaries were absent in the restored
-snapshot; existing ingestion/training commands remain available, but this phase
-performed no automatic retraining and uses no market-price forecast fallback.
-Earlier held-out reports do not establish current runtime model readiness.
+Phase 5 reproduced versioned independent ensembles from genuine normalized
+results and added trusted export/restore, frozen-input reproduction, nested
+chronological candidate comparison and a promotion guard. Both candidates failed
+to establish improvement, so established ensembles remain active. All held-out
+prediction bytes reproduced in fresh processes; the unavailable original binaries
+were not recovered. Background workers never retrain or use market-price fallback.
+
+The Odds API index returns 200 but NFL/NBA odds return `401 OUT_OF_USAGE_CREDITS`.
+SportsDataIO Teams/Players return 200, but production/historical point-in-time
+entitlement is unconfirmed; diagnostic rows are not ingested as injuries.
+Public ingestion works. Current consensus and production injury completeness
+remain unavailable. Binding presence and general calibration are insufficient
+for trade readiness.
+
+Observation-only central-probability filters (85/90/95%) and 7/14/30-day research
+reports retain predictions, versions, quotes, costs/rejections, worker incidents
+and verified forward outcomes independently of browser state. They cannot lower
+the conservative execution gate. Model comparisons, calibration/sample charts,
+provider readiness and unavailable historical ROI appear in the dashboard.
+
+The retained real-data run lasted 66.7 seconds with two cycles, eight quote
+snapshots and 16 independent side forecasts using clean-restored models in an
+isolated halted account. It placed zero trades and left all original financial
+rows unchanged. Twelve actual-recorded latency/depth replay scenarios filled
+zero trades. Both leagues have zero conservative-95% held-out qualifiers;
+historical executable ROI remains unmeasurable. No 7/14/30-day period has elapsed.
 
 Remaining research includes verified cross-venue settlement equivalence, deeper
 correlation/diversification models, separately validated advanced-stat/injury/

@@ -38,3 +38,25 @@ does not START the bot. No setup command should clear a halt.
 The unit's syntax is checked using local path/user substitutions in development.
 Installation, reboot behavior, reverse proxy/TLS, disk-full behavior, long-term
 uptime, and PostgreSQL require validation on the intended deployment host.
+
+Phase 5 adds persistent research observation windows of 7/14/30 days and
+`GET /api/research/observation?days=7` coverage/incident diagnostics. These are
+collection windows, not completed uptime tests. Keep the bot OFF and any account
+halt intact while recording. Verify model versions, provider freshness, recorded
+snapshot gaps and settlement conflicts before interpreting results.
+
+Restore trusted model bundles into the service research directory using the
+[Phase 5 guide](../docs/PHASE_5.md) before starting. Preserve their independently
+verified hashes and frozen inputs in external private storage. Never automatically
+train a replacement at service startup. Missing models fail closed. Current odds
+quota and unconfirmed production injury entitlement remain blockers to trade
+readiness. A running heartbeat alone does not establish data/model readiness.
+
+Back up the complete research directory and database together, including research
+decisions, worker incident audit, quote snapshots, immutable predictions, modeled
+fills/fees/slippage, verified settlements and equity observations. No automatic
+retention exists: monitor storage capacity and keep backups off the host. SQLite
+backup operations must be consistent, not copies of an actively changing file.
+Database-outage incidents that cannot be persisted still require supervisor log
+retention. Observe complete 7/14/30-day windows and enough resolved forecasts;
+elapsed wall time or a 66.7-second smoke is not sufficient validation.

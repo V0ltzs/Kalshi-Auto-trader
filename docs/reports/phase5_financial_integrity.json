@@ -1,0 +1,11 @@
+{
+  "same_as_original_phase5_backup": true,
+  "raw_financial_sha256": "489734dd3c026511d85673d4333c1c704ae3e6d354706ff9638ec7c0ee2f87a5",
+  "initial_raw_sha256": "489734dd3c026511d85673d4333c1c704ae3e6d354706ff9638ec7c0ee2f87a5",
+  "tables_checked": [
+    "paper_account",
+    "paper_trades",
+    "risk_policy"
+  ],
+  "master_specification_sha256": "f6f363117d83e07cb2cf730e63072fea219e34b5f2c44e85c6be743214ed311f"
+}

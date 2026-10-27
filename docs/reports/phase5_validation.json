@@ -1,0 +1,62 @@
+{
+  "validated_at": "2026-10-27T18:28:57.052480+00:00",
+  "branch": "phase5-model-validation",
+  "base_main": "0cd06fe1e07165bb8b4982100a0d4f6902a2f423",
+  "implementation_commits": [
+    "00188d0",
+    "325b8d5",
+    "80bec84"
+  ],
+  "backend_tests": 219,
+  "backend_failed": 0,
+  "backend_skipped": 0,
+  "browser_tests": 7,
+  "browser_failed": 0,
+  "browser_skipped": 0,
+  "ruff_check": "passed",
+  "ruff_format_check": "passed",
+  "frontend_build": "passed",
+  "frontend_modules": 618,
+  "frontend_prettier": "passed",
+  "dependency_check": "passed",
+  "git_diff_check": "passed",
+  "model_restore_and_frozen_input_reproduction": "passed; fresh directories and Python processes; not a new cloud machine",
+  "actual_retained_smoke_seconds": 66.7,
+  "actual_scan_cycles": 2,
+  "actual_quote_snapshots": 8,
+  "actual_side_decisions": 16,
+  "simulated_trades": 0,
+  "conservative_95_qualifiers": 0,
+  "net_roi_2_percent_qualifiers_in_smoke": 0,
+  "all_gates_qualifiers": 0,
+  "actual_replay_scenarios": 12,
+  "actual_replay_fills": 0,
+  "financial_records_unchanged_from_original_backup": true,
+  "emergency_halt_retained": true,
+  "main_merged": false,
+  "live_enabled": false,
+  "profitability_supported": false,
+  "historical_executable_profitability": "unmeasurable",
+  "hosted_github_actions": "not observed; GitHub API blocked by active outbound policy",
+  "remaining_limits": [
+    "Odds NFL/NBA quota exhausted (401 OUT_OF_USAGE_CREDITS)",
+    "SportsDataIO production/historical point-in-time entitlement unconfirmed",
+    "Historical executable depth/feature/fee coverage insufficient",
+    "No statistically established candidate improvement over established ensembles",
+    "7/14/30-day observation not completed",
+    "Dedicated-host/24-hour uptime/PostgreSQL/disk-full behavior untested",
+    "Trusted model bundle needs external durable backup",
+    "PR API blocked pending application/publication of saved api.github.com network addition"
+  ],
+  "warnings": [
+    "Upstream Starlette/httpx TestClient deprecation",
+    "Nonfatal npm color/update and unwritable pip cache notices"
+  ],
+  "resolved_failures": [
+    "Initial new test fixtures lacked required game IDs/payout fields and used a nonexistent policy helper; corrected without dropping assertions",
+    "Settlement used wall clock instead of paper clock; now checks against injected ledger time",
+    "Replay price-change fixture initially violated spread/depth consistency; corrected complementary quotes and retained ROI/slippage assertions",
+    "Existing browser version locator matched both new and old panels; scoped to original model card without removing its assertion",
+    "Import ordering/formatting corrected"
+  ]
+}
