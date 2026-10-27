@@ -1,4 +1,4 @@
-name: Phase 1 checks
+name: Paper trading checks
 on: [push, pull_request]
 jobs:
   tests:
@@ -17,6 +17,8 @@ jobs:
       - run: .venv/bin/ruff check backend scripts
       - run: .venv/bin/python -m pytest -q
       - run: npm run build
+        working-directory: frontend
+      - run: npx prettier --check src tests
         working-directory: frontend
       - run: npx playwright install --with-deps chromium
         working-directory: frontend

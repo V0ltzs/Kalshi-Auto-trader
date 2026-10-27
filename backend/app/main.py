@@ -49,7 +49,7 @@ def create_app(settings: Settings | None = None, client=None):
         sports=sports if client is None else None,
     )
     controller = BotController(paper, settings)
-    execution = PaperExecution(kalshi, paper, settings, forecasts, scanner.refresh_marks)
+    execution = PaperExecution(kalshi, paper, settings, forecasts, scanner.refresh_marks, controller)
     scanner.managed, scanner.controller, scanner.execution, scanner.max_slippage = (
         True,
         controller,
@@ -343,6 +343,7 @@ def create_app(settings: Settings | None = None, client=None):
 
     @app.post("/api/emergency-stop", dependencies=[Depends(authorize)])
     async def emergency_stop():
+        controller.latch_halt()
         result = paper.halt()
         await scanner.stop()
         return respond(result)
@@ -356,7 +357,9 @@ def create_app(settings: Settings | None = None, client=None):
         if (utcnow() - scanner.last_success).total_seconds() > 60:
             raise HTTPException(409, "Scan is stale")
         await scanner.refresh_marks()
-        return respond(paper.resume())
+        result = paper.resume()
+        controller.emergency_latched = False
+        return respond(result)
 
     @app.post("/api/risk", dependencies=[Depends(authorize)])
     def configure_risk(body: RiskPolicyRequest):

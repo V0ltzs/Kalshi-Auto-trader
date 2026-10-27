@@ -3,14 +3,14 @@
 import asyncio
 import hashlib
 import json
-from datetime import timedelta
+from datetime import UTC, datetime, timedelta
 from decimal import Decimal as D
 from types import SimpleNamespace
 
 import httpx
 import pytest
 from app.config import Settings
-from app.database import ForecastOutcome, PaperAttempt, PerformancePoint, Trade
+from app.database import BotState, ForecastOutcome, PaperAttempt, PerformancePoint, Trade
 from app.domain import Forecast, Level, PaperOrderRequest, utcnow
 from app.execution import PaperExecution
 from app.fee_verification import FeeVerifier
@@ -20,11 +20,13 @@ from app.operations import BotController
 from app.paper import RiskRejected
 from app.performance import PerformanceService
 from app.research.archive import EvidenceArchive
+from app.scanner import Scanner
 from app.settlement import SettlementService
 from app.sports.store import SportsStore
 from app.sports.types import Game
 from app.workers import WorkerSuite
 from fastapi.testclient import TestClient
+from sqlalchemy import select
 
 TOKEN = "phase4-synthetic-control-token-long-enough"
 
@@ -168,6 +170,74 @@ async def test_stop_during_inflight_network_cannot_commit(ledger, controller, bo
     with pytest.raises(RiskRejected, match="cancelled|revoked"):
         await task
     assert not ledger.history() and ledger.portfolio()["cash"] == 1000
+
+
+async def test_database_failure_to_persist_stop_still_blocks_inflight_fill(
+    ledger, controller, book, prediction, monkeypatch
+):
+    entered, release = asyncio.Event(), asyncio.Event()
+
+    class Waiting(Books):
+        async def executable_market(self, ticker):
+            entered.set()
+            await release.wait()
+            return self.book
+
+    def unavailable():
+        raise RuntimeError("SIMULATED-DB-OUTAGE")
+
+    controller.set_enabled(True)
+    execution = PaperExecution(Waiting(book), ledger, settings(), controller=controller)
+    task = asyncio.create_task(execution.submit(order(book), book, prediction, controller.authority()))
+    await entered.wait()
+    with monkeypatch.context() as m:
+        m.setattr(ledger, "transaction", unavailable)
+        with pytest.raises(RuntimeError, match="SIMULATED-DB"):
+            controller.disable("Database unavailable")
+    assert controller.authority() is None
+    release.set()
+    with pytest.raises(RiskRejected, match="revoked"):
+        await task
+    assert not ledger.history()
+    controller.heartbeat()  # Recovery persists OFF, never restores prior authority.
+    with ledger.sessions() as session:
+        assert not session.get(BotState, 1).enabled
+
+
+@pytest.mark.parametrize("automatic", [False, True])
+async def test_emergency_database_outage_blocks_manual_and_bot_until_explicit_reset(
+    ledger, controller, book, prediction, monkeypatch, automatic
+):
+    entered, release = asyncio.Event(), asyncio.Event()
+
+    class Waiting(Books):
+        async def executable_market(self, ticker):
+            entered.set()
+            await release.wait()
+            return self.book
+
+    def unavailable():
+        raise RuntimeError("SIMULATED-DB-OUTAGE")
+
+    controller.set_enabled(True)
+    execution = PaperExecution(Waiting(book), ledger, settings(), controller=controller)
+    task = asyncio.create_task(
+        execution.submit(order(book), book, prediction, controller.authority() if automatic else None)
+    )
+    await entered.wait()
+    controller.latch_halt()
+    with monkeypatch.context() as m:
+        m.setattr(ledger, "transaction", unavailable)
+        with pytest.raises(RuntimeError):
+            ledger.halt()
+    release.set()
+    with pytest.raises(RiskRejected, match="Emergency"):
+        await task
+    assert not ledger.history()
+    controller.heartbeat()
+    assert ledger.portfolio()["halted"]
+    with pytest.raises(RiskRejected, match="reset"):
+        controller.set_enabled(True)
 
 
 @pytest.mark.parametrize("automatic", [False, True])
@@ -327,6 +397,7 @@ def test_drawdown_exact_ratio_and_initial_baseline(ledger, values, expected):
 
 
 def test_week_month_require_observed_boundary_not_just_old_data(ledger):
+    ledger.now = lambda: datetime(2026, 10, 27, 12, tzinfo=UTC)
     today = ledger.now().replace(hour=0, minute=0, second=0, microsecond=0)
     week, month = today - timedelta(days=today.weekday()), today.replace(day=1)
     with ledger.transaction() as session:
@@ -399,6 +470,64 @@ async def test_worker_collection_recovers_but_never_clears_risk_halt(ledger, con
     await asyncio.wait_for(task, 1)
     assert calls == 2 and ledger.portfolio()["halted"]
     assert "PRIVATE-EXCEPTION-CONTENT" not in caplog.text
+
+
+async def test_background_worker_fills_only_qualified_fixture_then_stop_keeps_holdings(
+    ledger, controller, book, prediction, tmp_path
+):
+    forecasts = SimpleNamespace(
+        forecast=lambda m: prediction,
+        enrich=lambda m: None,
+        match=lambda m: None,
+        evidence=EvidenceArchive(tmp_path),
+    )
+    client = Books(book)
+    scanner = Scanner(client, ledger.sessions, ledger, 60, forecaster=forecasts)
+    scanner.managed, scanner.controller = True, controller
+    scanner.execution = PaperExecution(client, ledger, settings(), forecasts, scanner.refresh_marks)
+    suite = WorkerSuite(controller, scanner, None, None, forecasts, settings(), provider_refresh=False)
+    suite.start()
+    try:
+        controller.set_enabled(True)
+        for _ in range(100):
+            if ledger.history():
+                break
+            await asyncio.sleep(0.01)
+        assert len(ledger.history()) == 1
+        assert ledger.history()[0]["selection"]["kind"] == "automatic"
+        controller.set_enabled(False)
+        await scanner.refresh()
+        assert len(ledger.history()) == 1 and ledger.history()[0]["status"] == "open"
+    finally:
+        await suite.stop()
+    assert not controller.status()["enabled"]
+
+
+async def test_small_recording_budget_visits_both_leagues(ledger, book):
+    books = {}
+    for i in range(10):
+        m = book.model_copy(update={"ticker": f"KXNFLGAME-FAIR-{i}"})
+        books[m.ticker] = m
+    nba = book.model_copy(update={"ticker": "KXNBAGAME-FAIR-NBA", "league": "NBA"})
+    books[nba.ticker] = nba
+
+    class Multiple(Books):
+        async def scan(self):
+            return list(books.values())
+
+        async def executable_market(self, ticker):
+            return books[ticker]
+
+    scanner = Scanner(Multiple(book), ledger.sessions, ledger, 60)
+    scanner.managed, scanner.book_budget = True, 2
+    await scanner.refresh()
+    with ledger.sessions() as session:
+        from app.database import MarketObservation
+
+        assert {json.loads(r.payload)["league"] for r in session.scalars(select(MarketObservation))} == {
+            "NFL",
+            "NBA",
+        }
 
 
 def test_api_auth_controls_refresh_restart_and_live_block(tmp_path, book):

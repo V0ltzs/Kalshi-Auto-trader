@@ -1,0 +1,27 @@
+[Unit]
+Description=Kalshi research and autonomous PAPER trading
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=kalshi
+Group=kalshi
+WorkingDirectory=/opt/kalshi-quant
+EnvironmentFile=/etc/kalshi-paper.env
+Environment=DATABASE_URL=sqlite:////var/lib/kalshi-paper/paper.db
+Environment=RESEARCH_DIRECTORY=/var/lib/kalshi-paper/research
+ExecStart=/opt/kalshi-quant/.venv/bin/python -m uvicorn app.main:create_app --factory --host 127.0.0.1 --port 8000 --workers 1
+Restart=on-failure
+RestartSec=5
+TimeoutStopSec=30
+StateDirectory=kalshi-paper
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/kalshi-paper
+
+[Install]
+WantedBy=multi-user.target

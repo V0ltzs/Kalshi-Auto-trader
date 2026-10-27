@@ -161,7 +161,10 @@ def test_missing_model_has_no_market_price_probability_fallback():
     assert f.calibrated_probability is None and f.provisional and not f.validated
 
 
-def test_no_probability_uses_opponent_win_bound_instead_of_counting_ties_as_wins(ledger, tmp_path):
+@pytest.mark.parametrize("offset,expected_no", [(-0.01, 0.17), (0.01, 0.18)])
+def test_no_probability_uses_opponent_win_bound_instead_of_counting_ties_as_wins(
+    ledger, tmp_path, offset, expected_no
+):
     from types import SimpleNamespace
 
     class Model:
@@ -176,7 +179,7 @@ def test_no_probability_uses_opponent_win_bound_instead_of_counting_ties_as_wins
             return np.full((1, 4), x[0])
 
         def interval(self, p):
-            return p - 0.01, p + 0.01, 100
+            return p + offset, p + 0.02, 100
 
     now = utcnow()
     g = game(now.year, 0).model_copy(update={"starts_at": now + timedelta(days=1), "status": "scheduled"})
@@ -195,8 +198,9 @@ def test_no_probability_uses_opponent_win_bound_instead_of_counting_ties_as_wins
     }
     service.states["NFL"] = SimpleNamespace(vector=vector, last_available={"PHI": now, "DAL": now})
     f = service.for_game(g, g.home_team)
-    assert float(f.conservative_probability) == pytest.approx(0.79)
-    assert float(f.no_conservative_probability) == pytest.approx(0.17)
+    assert float(f.conservative_probability) == pytest.approx(min(0.8, 0.8 + offset))
+    assert float(f.no_conservative_probability) == pytest.approx(expected_no)
+    assert float(f.no_calibrated_probability) == pytest.approx(0.18)
     assert float(f.no_conservative_probability) < 0.19
     from app.sports.types import InjuryReport, TeamStatistics
 

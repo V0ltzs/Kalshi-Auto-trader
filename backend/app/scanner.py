@@ -1,4 +1,5 @@
 import asyncio
+from itertools import zip_longest
 
 from .database import Audit, MarketObservation, Prediction
 from .domain import utcnow
@@ -60,6 +61,10 @@ class Scanner:
                 await self.refresh_marks()
                 if self.managed:
                     candidates = [m for m in markets if m.ticker.split("-")[0] in {"KXNFLGAME", "KXNBAGAME"}]
+                    nfl = [m for m in candidates if m.league == "NFL"]
+                    nba = [m for m in candidates if m.league == "NBA"]
+                    # Small recording budgets must not starve either league.
+                    candidates = [m for pair in zip_longest(nfl, nba) for m in pair if m is not None]
                     start = self.cursor % max(1, len(candidates))
                     selected = (candidates[start:] + candidates[:start])[: self.book_budget]
                     self.cursor += len(selected)

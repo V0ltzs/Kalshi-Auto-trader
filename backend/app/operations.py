@@ -36,8 +36,14 @@ class BotController:
     def __init__(self, paper, settings):
         self.paper, self.settings = paper, settings
         self.owner = str(uuid.uuid4())
+        self.blocked = True
+        self.emergency_latched = False
+
+    def latch_halt(self):
+        self.blocked, self.emergency_latched = True, True
 
     def claim(self):
+        self.blocked = True
         now = self.paper.now()
         with self.paper.transaction() as session:
             row = session.get(BotState, 1)
@@ -67,10 +73,19 @@ class BotController:
                 raise RiskRejected("Paper worker ownership lost")
             if aware(row.lease_until) <= now:
                 revoke(session, now, "Worker lease expired; explicit START required")
+            if self.blocked and row.enabled:
+                revoke(session, now, "Worker authority revoked; explicit START required")
+            if self.emergency_latched and not session.get(Account, 1).halted:
+                session.get(Account, 1).halted = True
+                revoke(session, now, "Emergency/risk halt restored after database recovery")
             row.heartbeat = now
             row.lease_until = now + timedelta(seconds=self.settings.worker_lease_seconds)
 
     def set_enabled(self, enabled, interval=None):
+        if enabled and self.emergency_latched:
+            raise RiskRejected("Emergency/risk halt active; explicit paper reset required")
+        if not enabled:
+            self.blocked = True
         # Persist valuation halts before rejecting a START.
         self.paper.portfolio()
         now = self.paper.now()
@@ -93,15 +108,19 @@ class BotController:
             if interval is not None:
                 row.interval = interval
             session.add(Audit(timestamp=now, action="paper_bot_control", detail=row.reason))
+        self.blocked = not enabled
         return self.status()
 
     def disable(self, reason="Automatic paper trading OFF"):
+        self.blocked = True
         with self.paper.transaction() as session:
             row = session.get(BotState, 1)
             if row and row.owner == self.owner:
                 revoke(session, self.paper.now(), reason)
 
     def authority(self):
+        if self.blocked:
+            return None
         with self.paper.sessions() as session:
             row = session.get(BotState, 1)
             if row and row.enabled and row.owner == self.owner and aware(row.lease_until) > self.paper.now():
@@ -121,7 +140,7 @@ class BotController:
             return {
                 "mode": "paper",
                 "live_enabled": False,
-                "enabled": bool(alive and row.enabled and not halted),
+                "enabled": bool(not self.blocked and alive and row.enabled and not halted),
                 "authorized": bool(row and row.enabled),
                 "account_halted": halted,
                 "worker_alive": alive and self.settings.background_workers_enabled,
@@ -134,6 +153,7 @@ class BotController:
             }
 
     def release(self):
+        self.blocked = True
         with self.paper.transaction() as session:
             row = session.get(BotState, 1)
             if row and row.owner == self.owner:

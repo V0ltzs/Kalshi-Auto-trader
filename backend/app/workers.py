@@ -69,6 +69,9 @@ class WorkerSuite:
                 except asyncio.CancelledError:
                     raise
                 except Exception as exc:
+                    if name in {"analysis", "maintenance", "heartbeat"}:
+                        # Revoke in memory before attempting any failing DB write.
+                        self.controller.latch_halt()
                     structured_log("worker_failure", worker=name, error_type=type(exc).__name__)
                     try:
                         failures = self.update(name, "retrying", exc)

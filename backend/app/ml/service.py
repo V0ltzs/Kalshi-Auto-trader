@@ -255,7 +255,7 @@ class ForecastService:
         other_disagreement = float(np.std(model.components(other_x)[0]))
         # NFL ties pay half, not a full NO win. Opponent strict wins bound full
         # NO payout conservatively; tie and cancellation payouts add no assumed EV.
-        no_low = max(0, min(1 - p, other_low - other_disagreement))
+        no_low = max(0, min(1 - p, other_p, other_low - other_disagreement))
         warnings = []
         quality = 40 if meta["validated"] else 20
         last = [state.last_available.get(code) for code in (game.home_team, game.away_team)]
