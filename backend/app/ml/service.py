@@ -14,8 +14,8 @@ from ..research.archive import EvidenceArchive
 from ..sports.consensus import sportsbook_consensus
 from ..sports.providers import NBA_NAMES, NFL_NAMES
 from ..sports.types import NBA_ALIASES, NFL_ALIASES, team_code
-from .features import FEATURES, state_at
-from .models import load_model, train_models
+from .features import ADVANCED_FEATURES, ADVANCED_VERSION, FEATURES, state_at
+from .models import load_model
 
 
 def unavailable_forecast(reason):
@@ -125,8 +125,10 @@ class ForecastService:
                 pass
 
     def train(self, league):
+        from .validation import train_validated
+
         games = self.store.records("game", league)
-        meta = train_models(games, league, Path(self.settings.research_directory) / "models")
+        meta = train_validated(games, league, Path(self.settings.research_directory) / "models")
         self.reload()
         return meta
 
@@ -240,7 +242,8 @@ class ForecastService:
         model = self.models[league]
         meta = self.metadata[league]
         state = self.states[league]
-        x = state.vector(game, team)
+        vector = state.advanced_vector if meta.get("feature_version") == ADVANCED_VERSION else state.vector
+        x = vector(game, team)
         components = model.components(x)[0]
         raw = float(model.raw(x)[0])
         p = float(model.predict(x)[0])
@@ -249,7 +252,7 @@ class ForecastService:
         low = max(0, min(p, low) - disagreement)
         high = min(1, max(p, high) + disagreement)
         opponent = game.away_team if team == game.home_team else game.home_team
-        other_x = state.vector(game, opponent)
+        other_x = vector(game, opponent)
         other_p = float(model.predict(other_x)[0])
         other_low, _, other_n = model.interval(other_p)
         other_disagreement = float(np.std(model.components(other_x)[0]))
@@ -293,7 +296,8 @@ class ForecastService:
             warnings.append(
                 "Unresolved injuries cannot be quantified by the current historical-results model"
             )
-        if n < 30 or other_n < 30:
+        minimum_evidence = 100 if meta.get("feature_version") == ADVANCED_VERSION else 30
+        if n < minimum_evidence or other_n < minimum_evidence:
             warnings.append("Insufficient independent uncertainty-bin observations")
         last_test = datetime.fromisoformat(meta["walk_forward"][-1]["last_test_date"])
         if (now - last_test).total_seconds() > 365 * 86400:
@@ -302,12 +306,22 @@ class ForecastService:
             warnings.append("Held-out calibration/skill validation failed")
         contributions = model.logistic.coef_[0] * x
         ranked = sorted(
-            zip(FEATURES, contributions, strict=True), key=lambda pair: abs(pair[1]), reverse=True
+            zip(meta.get("features", FEATURES), contributions, strict=True),
+            key=lambda pair: abs(pair[1]),
+            reverse=True,
         )[:3]
         factors = [
-            f"Independent Elo/logistic/boosted/Bayesian ensemble; outcome {team} wins",
-            *[f"{name}: logistic log-odds contribution {value:+.3f}" for name, value in ranked],
-            f"Uncertainty from separate historical bin: {n:g} effective games; 90% interval [{low:.3f}, {high:.3f}]",
+            f"Independent {meta.get('selected_family', 'Elo/logistic/boosted/Bayesian ensemble')} model; outcome {team} wins",
+            *[
+                f"{name}: reference logistic component contribution {value:+.3f} (not selected-model attribution)"
+                for name, value in ranked
+            ],
+            f"Separate uncertainty data: {n:g} unique games; interval [{low:.3f}, {high:.3f}]; "
+            + (
+                "13-bin simultaneous exact bounds and week bootstrap, with dependence limitations"
+                if minimum_evidence == 100
+                else "90% legacy interval"
+            ),
             "YES and NO use separate team-win lower bounds; partial tie/fair-price payouts are excluded from expected profit",
             *warnings,
         ]
@@ -364,4 +378,9 @@ class ForecastService:
 
     @synchronized
     def status(self):
-        return {"models": self.metadata, "features": FEATURES, "price_inputs_used": False}
+        return {
+            "models": self.metadata,
+            "features": FEATURES,
+            "feature_schemas": {"v2": FEATURES, "v3": ADVANCED_FEATURES},
+            "price_inputs_used": False,
+        }
