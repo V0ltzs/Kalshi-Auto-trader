@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import AutonomousPanel from "./AutonomousPanel";
 import {
   PieChart,
   Pie,
@@ -97,6 +98,14 @@ type Trade = {
   fees: string;
   status: string;
   payout: string;
+  realized_pnl?: string | null;
+  realized_roi?: string | null;
+  selection?: {
+    kind: string;
+    rationale: string[];
+    slippage: string;
+    expected_roi: string;
+  } | null;
 };
 type Scanner = {
   running: boolean;
@@ -323,6 +332,12 @@ export default function App() {
           {notice}
         </p>
       )}
+      <AutonomousPanel
+        token={token}
+        setToken={setToken}
+        request={request}
+        changed={refresh}
+      />
       {portfolio && (
         <section
           aria-label="Portfolio"
@@ -350,16 +365,6 @@ export default function App() {
       <section className="my-6 grid gap-4 md:grid-cols-[1fr_260px]">
         <div className="card">
           <h2 className="mb-3 text-lg">Trading controls</h2>
-          <label className="block text-sm text-slate-400">
-            Control token (kept in memory)
-            <input
-              aria-label="Control token"
-              type="password"
-              className="mt-2 w-full"
-              value={token}
-              onChange={(e) => setToken(e.target.value)}
-            />
-          </label>
           <div className="mt-4 flex flex-wrap gap-2">
             <button
               disabled={busy || !token}
@@ -390,13 +395,6 @@ export default function App() {
               onClick={() => action("/paper/reconcile")}
             >
               Reconcile settlements
-            </button>
-            <button
-              className="bg-red-900"
-              disabled={busy || !token}
-              onClick={() => action("/emergency-stop")}
-            >
-              Emergency stop
             </button>
           </div>
           <p className="mt-3 text-sm text-slate-400">
@@ -970,6 +968,8 @@ export default function App() {
                   "Fees",
                   "Status",
                   "Payout",
+                  "Realized P/L / ROI",
+                  "Selection / slippage",
                 ].map((h) => (
                   <th key={h}>{h}</th>
                 ))}
@@ -985,6 +985,36 @@ export default function App() {
                   <td>{money(t.fees)}</td>
                   <td>{t.status}</td>
                   <td>{money(t.payout)}</td>
+                  <td>
+                    {t.realized_pnl == null
+                      ? "Unavailable"
+                      : money(t.realized_pnl)}{" "}
+                    /{" "}
+                    {t.realized_roi == null
+                      ? "Unavailable"
+                      : pct(t.realized_roi)}
+                  </td>
+                  <td>
+                    {t.selection ? (
+                      <details>
+                        <summary>
+                          {t.selection.kind === "automatic"
+                            ? "Qualified paper bot"
+                            : "Manual paper experiment"}{" "}
+                          · slippage {t.selection.slippage}
+                        </summary>
+                        <p className="max-w-sm text-xs">
+                          {t.selection.rationale.join("; ")}
+                        </p>
+                        <p className="text-xs">
+                          Recorded conservative expected ROI{" "}
+                          {pct(t.selection.expected_roi)}
+                        </p>
+                      </details>
+                    ) : (
+                      "Legacy paper experiment; selection context unavailable"
+                    )}
+                  </td>
                 </tr>
               ))}
             </tbody>
