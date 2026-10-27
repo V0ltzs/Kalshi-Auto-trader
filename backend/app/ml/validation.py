@@ -151,6 +151,51 @@ def uncertainty_bounds(model, samples, seasons):
     return evaluation
 
 
+def prediction_diagnostics(model, x, y, rows):
+    p = model.predict(x)
+    lower = np.maximum(0, np.array([model.interval(v)[0] for v in p]) - np.std(model.components(x), axis=1))
+    return (
+        {
+            **evaluate(y, p, rows),
+            "probability_ranges": research_evaluation(y, p, rows),
+            "high_probability": {
+                "raw": tail_evaluation(y, model.raw(x), rows),
+                "calibrated": tail_evaluation(y, p, rows),
+                "conservative": tail_evaluation(y, lower, rows),
+            },
+            "high_confidence": {
+                "qualified_predictions": int((lower >= 0.95).sum()),
+                "wins": int(y[lower >= 0.95].sum()),
+                "win_rate": float(y[lower >= 0.95].mean()) if (lower >= 0.95).any() else None,
+            },
+        },
+        p,
+        lower,
+    )
+
+
+def promotion_test(outcomes, candidate, baseline, rows):
+    groups = {}
+    for y, a, b, row in zip(outcomes, candidate, baseline, rows, strict=True):
+        groups.setdefault(row["starts_at"].isocalendar()[:2], []).append(float((a - y) ** 2 - (b - y) ** 2))
+    blocks = list(groups.values())
+    interval = None
+    if len(blocks) >= 10:
+        sums, sizes = np.array([sum(b) for b in blocks]), np.array([len(b) for b in blocks])
+        picks = np.random.default_rng(42).integers(0, len(blocks), (4000, len(blocks)))
+        interval = np.quantile(sums[picks].sum(axis=1) / sizes[picks].sum(axis=1), [0.025, 0.975]).tolist()
+    a, b = evaluate(outcomes, candidate, rows), evaluate(outcomes, baseline, rows)
+    accepted = bool(interval and interval[1] < 0 and a["log_loss"] < b["log_loss"])
+    return {
+        "candidate_promoted": accepted,
+        "paired_week_bootstrap_brier_difference_95": interval,
+        "candidate_metrics": a,
+        "legacy_metrics": b,
+        "policy": "Retain the established legacy ensemble unless the nested candidate improves log loss and the upper paired-week Brier difference bound is below zero",
+        "interpretation": "Comparison holdouts are used for promotion; they are not a new untouched test of the promoted choice. Future forward observation remains necessary.",
+    }
+
+
 def train_validated(games, league, directory: Path, folds=3, as_of=None, provenance=None):
     """Explicit offline command only; never called by a background worker."""
     as_of = as_of or utcnow()
@@ -188,6 +233,7 @@ def train_validated(games, league, directory: Path, folds=3, as_of=None, provena
         "minimum_season_games": minimum,
         "as_of": as_of.isoformat(),
         "selection": "Inner chronological calibration + validation; one-standard-error Brier rule, fixed complexity order",
+        "promotion": "Require paired-week Brier improvement at 95% and lower log loss versus the established legacy ensemble; otherwise retain legacy",
         "uncertainty": "Separate later season; one target/game/bin, >=100 games and >=10 week clusters; 13-bin Bonferroni exact bounds widened by week bootstrap",
         "hyperparameters": {
             "logistic_C": 0.5,
@@ -201,7 +247,7 @@ def train_validated(games, league, directory: Path, folds=3, as_of=None, provena
         },
     }
     config_sha = hashlib.sha256(json.dumps(config, sort_keys=True).encode()).hexdigest()
-    reports, predictions = [], []
+    reports, predictions, legacy_reports, legacy_predictions = [], [], [], []
     with LOCK, threadpool_limits(limits=2):
         for i in range(max(5, len(years) - folds), len(years)):
             inner_train, inner_cal, inner_select = years[: i - 4], [years[i - 4]], [years[i - 3]]
@@ -250,6 +296,32 @@ def train_validated(games, league, directory: Path, folds=3, as_of=None, provena
                 },
             }
             reports.append(report)
+            legacy_model = candidates["legacy_ensemble"]
+            legacy_uncertainty = uncertainty_bounds(legacy_model, samples, unc)
+            legacy_diagnostics, lp, ll = prediction_diagnostics(legacy_model, xe, ye, re)
+            legacy_reports.append(
+                {
+                    **report,
+                    **legacy_diagnostics,
+                    "selected_family": "legacy_ensemble",
+                    "selection_note": "Established baseline retained if candidate promotion fails; inner-selection results describe the shadow candidate",
+                }
+            )
+            for row, y, raw, prob, bound in zip(re, ye, legacy_model.raw(xe), lp, ll, strict=True):
+                legacy_predictions.append(
+                    {
+                        "game_id": row["game_id"],
+                        "team": row["team"],
+                        "season": row["season"],
+                        "starts_at": row["starts_at"].isoformat(),
+                        "outcome": int(y),
+                        "raw_probability": float(raw),
+                        "calibrated_probability": float(prob),
+                        "conservative_probability": float(bound),
+                        "selected_family": "legacy_ensemble",
+                        "test_season": test[0],
+                    }
+                )
             for row, y, raw, prob, bound in zip(re, ye, model.raw(xe), p, lower, strict=True):
                 predictions.append(
                     {
@@ -265,6 +337,21 @@ def train_validated(games, league, directory: Path, folds=3, as_of=None, provena
                         "test_season": test[0],
                     }
                 )
+        comparison_rows = [{**r, "starts_at": datetime.fromisoformat(r["starts_at"])} for r in predictions]
+        promotion = promotion_test(
+            np.array([r["outcome"] for r in predictions]),
+            np.array([r["calibrated_probability"] for r in predictions]),
+            np.array([r["calibrated_probability"] for r in legacy_predictions]),
+            comparison_rows,
+        )
+        shadow_reports = reports
+        if not promotion["candidate_promoted"]:
+            reports, predictions, model, uncertainty = (
+                legacy_reports,
+                legacy_predictions,
+                legacy_model,
+                legacy_uncertainty,
+            )
         last = reports[-1]
         used_seasons = set(last["train_seasons"] + last["calibration_seasons"] + last["uncertainty_seasons"])
         last_label = max(g.result_available_at for g in usable if g.season in used_seasons)
@@ -301,6 +388,11 @@ def train_validated(games, league, directory: Path, folds=3, as_of=None, provena
             },
             "dataset_provenance": provenance or {},
             "walk_forward": reports,
+            "shadow_walk_forward": shadow_reports,
+            "promotion": promotion,
+            "active_features": ADVANCED_FEATURES[:9]
+            if last["selected_family"] == "legacy_ensemble"
+            else ADVANCED_FEATURES,
             "pooled_metrics": summary,
             "probability_ranges": research_evaluation(outcomes, probabilities, pooled_rows),
             "pooled_high_probability": {

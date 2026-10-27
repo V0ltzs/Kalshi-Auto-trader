@@ -1,6 +1,6 @@
 """Resolve fee changes at quote time, without applying today's fees to older trades."""
 
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from decimal import Decimal
 
 from ..kalshi import DataUnavailable
@@ -17,6 +17,30 @@ FEE_DOCUMENT = {
     "settlement_fee": "0",
     "rounding": "PDF prose says centicent; examples use cent ceilings. Paper costs use conservative cent ceilings; actual paid fees unavailable.",
 }
+
+
+def recorded_fee(market):
+    """Contemporaneous proof for this recorded book, never retroactive PDF coverage."""
+    checked = market.fee_document_verified_at
+    if (
+        market.quote_source != "kalshi-public-rest"
+        or not market.fee_verified
+        or market.fee_type not in FEE_TYPES
+        or market.fee_document_sha256 != FEE_DOCUMENT["sha256"]
+        or checked is None
+        or checked.tzinfo is None
+        or not 0 <= (market.observed_at - checked).total_seconds() < 3600
+    ):
+        raise DataUnavailable("Contemporaneous reviewed fee document and current fee metadata required")
+    return FeeEvidence(
+        fee_type=market.fee_type,
+        multiplier=market.fee_multiplier,
+        effective_from=market.observed_at,
+        effective_to=checked + timedelta(hours=1),
+        source=FEE_DOCUMENT["source"] + "#sha256=" + FEE_DOCUMENT["sha256"] + ";recorded-current-book",
+        schedule_verified=True,
+        event_override_history_complete=True,
+    )
 
 
 def fee_at(time, series_ticker, event_ticker, series_changes, event_changes, event_history_complete):

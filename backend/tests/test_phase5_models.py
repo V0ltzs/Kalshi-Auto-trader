@@ -14,7 +14,7 @@ from app.ml.artifacts import export_bundle, restore_bundle
 from app.ml.evaluation import research_evaluation
 from app.ml.features import ADVANCED_FEATURES, build_samples
 from app.ml.models import load_model
-from app.ml.validation import FAMILIES, ResearchModel, select_family, train_validated
+from app.ml.validation import FAMILIES, ResearchModel, promotion_test, select_family, train_validated
 from app.sports.providers import SportsDataIO, TheOddsAPI
 from app.sports.types import Game
 
@@ -230,3 +230,22 @@ async def test_missing_production_entitlement_never_requests_injuries():
         assert not calls
     finally:
         await p.close()
+
+
+@pytest.mark.parametrize("candidate", [0.6, 0.5, 0.1])
+def test_promotion_rejects_identical_or_worse_candidate(candidate):
+    rows = [
+        {"game_id": str(i), "starts_at": datetime(2024, 1, 1, tzinfo=UTC) + timedelta(weeks=i)}
+        for i in range(30)
+    ]
+    report = promotion_test(np.ones(30), np.full(30, candidate), np.full(30, 0.6), rows)
+    assert not report["candidate_promoted"]
+
+
+def test_promotion_requires_both_cluster_evidence_and_lower_log_loss():
+    rows = [
+        {"game_id": str(i), "starts_at": datetime(2024, 1, 1, tzinfo=UTC) + timedelta(weeks=i)}
+        for i in range(30)
+    ]
+    assert promotion_test(np.ones(30), np.full(30, 0.8), np.full(30, 0.6), rows)["candidate_promoted"]
+    assert not promotion_test(np.ones(5), np.full(5, 0.8), np.full(5, 0.6), rows[:5])["candidate_promoted"]

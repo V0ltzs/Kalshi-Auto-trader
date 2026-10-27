@@ -194,6 +194,8 @@ class ProviderClient:
                 code = payload.get("error_code") if isinstance(payload, dict) else None
             except ValueError:
                 code = None
+            if not isinstance(code, str):
+                code = None
             reason = codes.get(
                 code,
                 "rate_limited"

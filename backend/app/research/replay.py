@@ -121,9 +121,18 @@ def book_errors(book, now, actual):
     return list(dict.fromkeys(reasons))
 
 
-def replay(dataset: ReplayDataset, initial_cash=D(1000), latency_ms=1000, require_actual=True, archive=None):
-    if latency_ms < 0:
-        raise ValueError("Nonnegative execution latency required")
+def replay(
+    dataset: ReplayDataset,
+    initial_cash=D(1000),
+    latency_ms=1000,
+    require_actual=True,
+    archive=None,
+    depth_fraction=D(1),
+    max_slippage=D(".01"),
+):
+    depth_fraction, max_slippage = D(str(depth_fraction)), D(str(max_slippage))
+    if latency_ms < 0 or not 0 < depth_fraction <= 1 or not 0 <= max_slippage <= D(".03"):
+        raise ValueError("Nonnegative latency/slippage and depth fraction in (0,1] required")
     events = []
     for b in dataset.books:
         events.append((b.market.observed_at, 0, b.market.ticker, "book", b))
@@ -135,7 +144,7 @@ def replay(dataset: ReplayDataset, initial_cash=D(1000), latency_ms=1000, requir
     if not events:
         raise ValueError("Nonempty historical evidence required")
     clock = [events[0][0]]
-    books, consumed, settled = {}, {}, set()
+    books, consumed, settled, entry_contracts = {}, {}, set(), {}
     rejections, fills, path = [], [], []
 
     def evidence_errors(kind, digest, payload, knowledge_at):
@@ -228,6 +237,15 @@ def replay(dataset: ReplayDataset, initial_cash=D(1000), latency_ms=1000, requir
                     settled.add(item.row["ticker"])
                     for trade in paper.history():
                         if trade["ticker"] == item.row["ticker"] and trade["status"] == "open":
+                            original = entry_contracts[trade["request_id"]]
+                            rules = (
+                                item.row.get("rules_primary", "") + "\n" + item.row.get("rules_secondary", "")
+                            )
+                            if require_actual and (
+                                item.row.get("event_ticker") != original.event_ticker
+                                or rules != original.rules
+                            ):
+                                raise ValueError("Replay settlement event/rules conflict with original book")
                             paper.settle_value(trade["request_id"], value)
                 else:
                     d = item
@@ -250,6 +268,24 @@ def replay(dataset: ReplayDataset, initial_cash=D(1000), latency_ms=1000, requir
                         reasons.extend(verified_books[b.evidence_sha256])
                         reasons.extend(book_errors(b, time, require_actual))
                         reasons.extend(eligible(b.market, d.forecast, d.side, time))
+                        prior = [
+                            q
+                            for q in dataset.books
+                            if q.market.ticker == d.ticker and q.market.observed_at <= d.decided_at
+                        ]
+                        reference = max(prior, key=lambda q: q.market.observed_at) if prior else None
+                        if not reference:
+                            reasons.append("Decision-time executable book is missing")
+                        else:
+                            before = reference.market.yes_ask if d.side == "yes" else reference.market.no_ask
+                            after = b.market.yes_ask if d.side == "yes" else b.market.no_ask
+                            if before is None or after is None or after > before + max_slippage:
+                                reasons.append("Price change exceeds paper slippage limit")
+                            if any(
+                                getattr(reference.market, k) != getattr(b.market, k)
+                                for k in ["event_ticker", "game_id", "rules"]
+                            ):
+                                reasons.append("Contract identity/rules changed during latency")
                     if d.ticker in settled:
                         reasons.append("Market already settled")
                     if reasons:
@@ -260,7 +296,11 @@ def replay(dataset: ReplayDataset, initial_cash=D(1000), latency_ms=1000, requir
                     m = b.market
                     # Repeated decisions cannot refill the same observed displayed liquidity.
                     levels = m.yes_asks if d.side == "yes" else m.no_asks
-                    available = max(0, levels[0].quantity - consumed[(d.ticker, d.side)]) if levels else 0
+                    available = (
+                        max(0, int(levels[0].quantity * depth_fraction) - consumed[(d.ticker, d.side)])
+                        if levels
+                        else 0
+                    )
                     snap = paper.mark_positions(valid_marks(time))
                     p = conservative_for(d.forecast, d.side)
                     ask = m.yes_ask if d.side == "yes" else m.no_ask
@@ -293,6 +333,7 @@ def replay(dataset: ReplayDataset, initial_cash=D(1000), latency_ms=1000, requir
                             d.forecast,
                         )
                         consumed[(d.ticker, d.side)] += trade["quantity"]
+                        entry_contracts[d.decision_id] = m
                         fills.append(trade)
                     except RiskRejected as e:
                         rejections.append({"decision_id": d.decision_id, "reasons": [str(e)]})
@@ -314,6 +355,8 @@ def replay(dataset: ReplayDataset, initial_cash=D(1000), latency_ms=1000, requir
                 "live_enabled": False,
                 "evidence_mode": "actual-recorded" if require_actual else "fixture-only",
                 "latency_ms": latency_ms,
+                "depth_fraction": str(depth_fraction),
+                "max_slippage_per_contract": str(max_slippage),
                 "decisions": len(dataset.decisions),
                 "fills": len(history),
                 "fees": str(sum((t["fees"] for t in history), D(0))),

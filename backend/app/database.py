@@ -179,6 +179,37 @@ class MarketObservation(Base):
     payload: Mapped[str] = mapped_column(Text)
 
 
+class ResearchDecision(Base):
+    __tablename__ = "research_decisions"
+    key: Mapped[str] = mapped_column(String(64), primary_key=True)
+    ticker: Mapped[str] = mapped_column(String(200), index=True)
+    side: Mapped[str] = mapped_column(String(3))
+    game_id: Mapped[str | None] = mapped_column(String(200), nullable=True, index=True)
+    target_team: Mapped[str | None] = mapped_column(String(20), nullable=True)
+    game_starts_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    league: Mapped[str] = mapped_column(String(10), index=True)
+    observed_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), index=True)
+    closes_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), index=True)
+    model_version: Mapped[str] = mapped_column(String(200), index=True)
+    model_probability: Mapped[Decimal | None] = mapped_column(Numeric(20, 12), nullable=True)
+    conservative_probability: Mapped[Decimal] = mapped_column(Numeric(20, 12))
+    expected_roi: Mapped[Decimal | None] = mapped_column(Numeric(20, 12), nullable=True)
+    price: Mapped[Decimal | None] = mapped_column(Numeric(20, 8), nullable=True)
+    fee: Mapped[Decimal | None] = mapped_column(Numeric(20, 8), nullable=True)
+    liquidity: Mapped[int] = mapped_column(Integer)
+    eligible: Mapped[bool] = mapped_column(Boolean)
+    rejection_category: Mapped[str] = mapped_column(String(40))
+    payload: Mapped[str] = mapped_column(Text)
+
+
+class ObservationSettlement(Base):
+    __tablename__ = "research_observation_settlements"
+    ticker: Mapped[str] = mapped_column(String(200), primary_key=True)
+    observed_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    status: Mapped[str] = mapped_column(String(30))
+    payload: Mapped[str] = mapped_column(Text)
+
+
 def make_database(url: str):
     kwargs = {"connect_args": {"check_same_thread": False, "timeout": 30}} if url.startswith("sqlite") else {}
     engine = create_engine(url, **kwargs)

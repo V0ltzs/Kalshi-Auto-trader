@@ -4,6 +4,7 @@ from itertools import zip_longest
 from .database import Audit, MarketObservation, Prediction
 from .domain import utcnow
 from .ml.service import unavailable_forecast
+from .research.observation import record_decisions
 from .strategy import AutoPaperTrader
 
 
@@ -82,6 +83,16 @@ class Scanner:
                             else forecasts[current.ticker]
                         )
                         self.markets[current.ticker], self.forecasts[current.ticker] = current, forecast
+                        game = self.forecaster.match(current) if self.forecaster else None
+                        record_decisions(
+                            self.paper,
+                            current,
+                            forecast,
+                            game,
+                            self.forecaster.metadata.get(current.league, {})
+                            if self.forecaster and hasattr(self.forecaster, "metadata")
+                            else {},
+                        )
                         with self.sessions.begin() as session:
                             session.add(
                                 MarketObservation(

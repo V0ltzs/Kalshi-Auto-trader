@@ -7,7 +7,7 @@ from decimal import Decimal
 
 from sqlalchemy import select
 
-from .database import ForecastOutcome
+from .database import ForecastOutcome, ObservationSettlement, ResearchDecision
 from .kalshi import DataUnavailable, settlement_value
 from .research.history import market_detail
 
@@ -15,6 +15,7 @@ from .research.history import market_detail
 class SettlementService:
     def __init__(self, client, paper, forecasts, store):
         self.client, self.paper, self.forecasts, self.store = client, paper, forecasts, store
+        self.observation_cursor = 0
 
     async def reconcile(self):
         results = []
@@ -30,11 +31,72 @@ class SettlementService:
             rules = row.get("rules_primary", "") + "\n" + row.get("rules_secondary", "")
             if context and hashlib.sha256(rules.encode()).hexdigest() != context["rules_sha256"]:
                 raise DataUnavailable("Settlement rules changed; review required")
-            value = settlement_value(row, trade["ticker"])
+            value = settlement_value(row, trade["ticker"], now=self.paper.now())
             evidence = self.forecasts.evidence.save("settlements", row, "Kalshi finalized dollar settlement")
             results.append(self.paper.settle_value(trade["request_id"], value, settlement_evidence=evidence))
         self.update_verified_scores()
+        await self.reconcile_observations()
         return results
+
+    async def reconcile_observations(self, limit=4):
+        """Bounded read-only exchange reconciliation for recorded rejected markets too."""
+        now = self.paper.now()
+        with self.paper.sessions() as session:
+            query = (
+                select(ResearchDecision.ticker)
+                .outerjoin(ObservationSettlement, ObservationSettlement.ticker == ResearchDecision.ticker)
+                .where(ObservationSettlement.ticker.is_(None), ResearchDecision.closes_at <= now)
+                .group_by(ResearchDecision.ticker)
+                .order_by(ResearchDecision.ticker)
+            )
+            tickers = list(session.scalars(query.offset(self.observation_cursor).limit(limit)))
+            if not tickers and self.observation_cursor:
+                self.observation_cursor = 0
+                tickers = list(session.scalars(query.limit(limit)))
+            self.observation_cursor += len(tickers)
+        for ticker in tickers:
+            row = await market_detail(self.client, ticker)
+            if row.get("status") not in {"settled", "finalized"}:
+                continue
+            value = settlement_value(row, ticker, now=now)
+            digest = hashlib.sha256(
+                (row.get("rules_primary", "") + "\n" + row.get("rules_secondary", "")).encode()
+            ).hexdigest()
+            with self.paper.sessions() as session:
+                records = [
+                    json.loads(r.payload)
+                    for r in session.scalars(
+                        select(ResearchDecision).where(ResearchDecision.ticker == ticker)
+                    )
+                ]
+            conflict = any(
+                r["market"]["event_ticker"] != row.get("event_ticker") or r["rules_sha256"] != digest
+                for r in records
+            )
+            evidence = self.forecasts.evidence.save(
+                "settlements", row, "Read-only finalized observation market"
+            )
+            with self.paper.sessions.begin() as session:
+                if not session.get(ObservationSettlement, ticker):
+                    session.add(
+                        ObservationSettlement(
+                            ticker=ticker,
+                            observed_at=now,
+                            status="conflict" if conflict else "verified",
+                            payload=json.dumps(
+                                {
+                                    "yes_value": str(value) if not conflict else None,
+                                    "evidence": evidence,
+                                    "rules_sha256": digest,
+                                    "event_ticker": row.get("event_ticker"),
+                                    "note": "Exchange payout only; partial cancellations are not binary model labels",
+                                }
+                            ),
+                        )
+                    )
+            if conflict:
+                self.paper.halt()
+                raise DataUnavailable("Recorded observation settlement rules/event conflict; review required")
 
     def update_verified_scores(self):
         now = self.paper.now()
