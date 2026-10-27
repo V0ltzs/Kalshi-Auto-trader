@@ -1,0 +1,69 @@
+{
+  "validated_at": "2026-10-27T16:07:21.521054+00:00",
+  "phase": "4 autonomous paper operation",
+  "base_commit": "54c5b7c8cffa1dd45c788730e3834eaa263525b1",
+  "implementation_commits": [
+    "2ce25f7",
+    "678e31b",
+    "94318b3"
+  ],
+  "backend": {
+    "passed": 167,
+    "failed": 0,
+    "skipped": 0,
+    "original_tests_retained": true,
+    "warning": "One upstream Starlette/httpx TestClient deprecation"
+  },
+  "frontend": {
+    "build": "passed",
+    "browser_tests_passed": 5,
+    "browser_tests_skipped": 0,
+    "prettier": "passed",
+    "browser_modes_verified": [
+      "Reused actual development backend with workers enabled",
+      "Playwright-owned backend with external collection disabled for UI isolation"
+    ]
+  },
+  "python_lint": "passed",
+  "dependency_consistency": "passed",
+  "diff_whitespace": "passed",
+  "real_data_smoke": "phase4_continuous.json",
+  "dwell_seconds": 91.2,
+  "real_data_cycles": 3,
+  "actual_book_observations": 6,
+  "simulated_trades": 0,
+  "retained_state_unchanged": true,
+  "risk_limits": {
+    "minimum_conservative_probability": "0.95",
+    "minimum_net_roi": "0.02",
+    "maximum_allocation": "0.70",
+    "minimum_reserve": "0.30",
+    "maximum_per_trade": "0.01",
+    "maximum_per_event_or_correlated_group": "0.03",
+    "maximum_daily_drawdown": "0.05"
+  },
+  "specifications_sha256": "f6f363117d83e07cb2cf730e63072fea219e34b5f2c44e85c6be743214ed311f",
+  "systemd_template": "syntax passed with local user/path substitutions; not installed or host-tested",
+  "resolved_failures": [
+    "Initial collection failed because the restored Python environment lacked locked XGBoost/pyarrow dependencies; repaired from requirements-lock.txt.",
+    "New test imports for select and BotState initially failed; corrected without removing or disabling assertions."
+  ],
+  "limitations": [
+    "No trained model files were present in the restored snapshot; no automatic retraining was performed. Missing-model forecasts remain unavailable and fail closed.",
+    "The Odds API returned HTTP 401 despite configured bindings; current licensed consensus is unavailable.",
+    "SportsDataIO production entitlement remains unconfirmed; injuries are unavailable, not invented.",
+    "Short operation test has zero qualifying trades and cannot establish uptime over 24 hours, real fills, or profitability.",
+    "Historical fee coverage is not extended by current-document verification; exact paid fees and historical depth/feature coverage remain limited.",
+    "PostgreSQL, production deployment, multi-user authentication, disk-full behavior, and long-term load were not validated."
+  ],
+  "mode": "paper",
+  "live_enabled": false,
+  "profitability_supported": false,
+  "hosted_github_actions": "Not asserted by local validation; workflow runs on push.",
+  "cloud_configuration": {
+    "start_skill": "saved",
+    "requires_publish": true,
+    "publication_verified": false,
+    "fresh_task_restoration_verified": false
+  }
+}

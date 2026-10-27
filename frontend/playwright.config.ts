@@ -13,7 +13,9 @@ export default defineConfig({
   },
   webServer: [
     {
-      command: "../scripts/start_backend.sh",
+      // UI assertions must not depend on external provider uptime. The worker
+      // pipeline has separate backend tests and the real-data Phase 4 smoke.
+      command: "BACKGROUND_WORKERS_ENABLED=false ../scripts/start_backend.sh",
       url: "http://127.0.0.1:8000/api/health",
       reuseExistingServer: true,
       timeout: 120000,

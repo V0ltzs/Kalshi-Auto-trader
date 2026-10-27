@@ -1,18 +1,49 @@
 # Implementation status
 
-Phase 1 remains implemented: FastAPI, React dashboard, read-only Kalshi scanner, Decimal EV/fees, persistent virtual account, fixed allocation/reserve, event/trade limits, paper execution, duplicate protection, and tests.
+Phase 1–3 functionality remains implemented: FastAPI, React, read-only Kalshi
+scanning, Decimal fees/EV, fixed virtual allocation/reserve, paper ledger,
+correlated exposure and executable-liquidation drawdown protection, actual NFL/NBA
+data adapters, independent calibrated model training, licensed consensus,
+high-probability evaluation and evidence-checked historical replay.
+[PHASE_2_3.md](PHASE_2_3.md) and [RESEARCH_EXECUTION.md](RESEARCH_EXECUTION.md)
+preserve those designs and earlier validation results.
 
-Phase 2–3 code and the public-data/model workflow are implemented. [PHASE_2_3.md](PHASE_2_3.md) records that phase's initial verification; [RESEARCH_EXECUTION.md](RESEARCH_EXECUTION.md) records current tail evaluation, fee/quote evidence, strict replay, and licensed consensus. The Odds API now has successful real-response verification. SportsDataIO has a key but production entitlement remains unconfirmed, so injury requests remain blocked. Independent forecasts stay provisional when critical data is unavailable.
+The autonomous paper extension is implemented and tested. [PHASE_4.md](PHASE_4.md)
+documents server-owned ON/OFF authority, emergency STOP, background analysis and
+maintenance, heartbeat/lease ownership, restart-OFF fencing, duplicate protection,
+second-book IOC execution, quote/equity recording, verified settlement outcomes,
+observed performance, charts, watchlists and browser controls. Existing manual
+research, explicit model-training and paper-experiment APIs remain available.
+The final suite contains 167 backend and five browser tests.
 
-Daily risk now uses executable liquidation equity and unrealized loss. Canonical game and team/week groups constrain correlated exposure across different market/event identifiers. Missing marks/correlation metadata block automated eligibility. Live execution remains absent.
+The retained development account's emergency halt remains set, with $1,000 cash,
+$700 allocation, $300 protected reserve and zero trades. The isolated real-data
+run left it unchanged. Live execution remains absent. Original thresholds and
+ceilings remain: conservative probability >=95%, net expected ROI >=2%, allocation
+<=70%, reserve >=30%, trade <=1%, event/correlated group <=3%, with new fills
+halted at a 5% daily high-water drawdown (or a tighter configured threshold).
+Limits can be tightened but not relaxed past these bounds.
 
-The trained historical models currently have zero forecasts clearing the conservative 95% gate. Historical calibration is not a profitability claim. Advanced statistics are available for research; injury/weather/lineup/advanced-stat model coefficients require timestamp-correct feature histories.
+Current access differs from earlier historical verification: The Odds API returned
+HTTP 401 on October 27 despite configured bindings. SportsDataIO production
+entitlement remains unconfirmed; injuries and current consensus are unavailable.
+Public NFL/NBA data ingestion works. Model binaries were absent in the restored
+snapshot; existing ingestion/training commands remain available, but this phase
+performed no automatic retraining and uses no market-price forecast fallback.
+Earlier held-out reports do not establish current runtime model readiness.
 
-Remaining phases from the authoritative specification:
+Remaining research includes verified cross-venue settlement equivalence, deeper
+correlation/diversification models, separately validated advanced-stat/injury/
+weather/lineup features, optional notifications and governed model improvement.
+Broader timestamp-correct historical depth/features, fee documents and enough
+qualifying out-of-sample executions are still required for economic claims.
+Candles cannot replace missing depth. No profitability claim is supported.
 
-4. Trading intelligence: verified settlement equivalence, diversification, optional Kelly sizing, optimization, and advanced correlation modeling.
-5. Backtesting: strict archived-book replay, receipt-time quote/forecast recording, fee-history resolution, latency/depth limits, and leakage/risk safeguards are implemented and tested. Credible historical execution results still require broader point-in-time depth/forecast coverage, resolved fee rounding, historical fee documents, and enough qualifying out-of-sample trades. Candles alone cannot supply those gaps.
-6. Live trading: only after separate authorization, verified account/positions, protected allocation, model/data readiness, reconciliation, and execution safeguards. This code does not implement or activate it.
-7. Advanced features: separately validated in-game models, streaming, expanded WNBA/NCAA models, notifications, and model monitoring/retraining governance.
+A single-process systemd deployment template is provided; it is not installed.
+Dedicated-host deployment, versioned production migrations, PostgreSQL testing,
+multi-user authentication, streaming, long-term load/disk-full behavior, and
+24/7 uptime remain unvalidated. Real-money trading is not implemented and must
+not be enabled as part of this work.
 
-Production migrations, multi-user authentication, PostgreSQL integration testing, and deployment hardening also remain outstanding. [VALIDATION.md](VALIDATION.md) records current checks. [PROJECT_SPECIFICATIONS.md](PROJECT_SPECIFICATIONS.md) is unchanged and authoritative.
+[VALIDATION.md](VALIDATION.md) records current evidence and resolved failures.
+[PROJECT_SPECIFICATIONS.md](PROJECT_SPECIFICATIONS.md) remains unchanged.

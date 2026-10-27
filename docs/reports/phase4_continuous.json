@@ -1,0 +1,168 @@
+{
+  "started_at": "2026-10-27T16:02:53.433952+00:00",
+  "profitability_supported": false,
+  "live_enabled": false,
+  "scope": "Short real read-only Kalshi run; isolated temporary paper account, no browser. Not a 24-hour uptime or profitability test.",
+  "retained_account_before": {
+    "account": [
+      "1000.0000",
+      "700.0000",
+      "300.0000",
+      "True"
+    ],
+    "trades": 0
+  },
+  "phase": "restart",
+  "dwell_seconds": 91.2,
+  "completed_cycles": 3,
+  "heartbeat_advanced": true,
+  "actual_book_observations": 6,
+  "leagues": [
+    "NBA",
+    "NFL"
+  ],
+  "verified_winner_rules_observations": 6,
+  "fee_document_sha256": [
+    "c326a69f596a11e8f8be2620402d39a8d4823920c21cc97c93a114d862699601"
+  ],
+  "equity_observations": 2,
+  "simulated_trades": 0,
+  "automatic_trades": 0,
+  "simulated_total_profit": "0.0000",
+  "pulses": [
+    {
+      "seconds": 2.0,
+      "cycles": 0,
+      "worker_alive": true,
+      "enabled": true
+    },
+    {
+      "seconds": 12.4,
+      "cycles": 0,
+      "worker_alive": true,
+      "enabled": true
+    },
+    {
+      "seconds": 22.4,
+      "cycles": 1,
+      "worker_alive": true,
+      "enabled": true
+    },
+    {
+      "seconds": 34.6,
+      "cycles": 1,
+      "worker_alive": true,
+      "enabled": true
+    },
+    {
+      "seconds": 44.6,
+      "cycles": 2,
+      "worker_alive": true,
+      "enabled": true
+    },
+    {
+      "seconds": 55.1,
+      "cycles": 2,
+      "worker_alive": true,
+      "enabled": true
+    },
+    {
+      "seconds": 65.1,
+      "cycles": 2,
+      "worker_alive": true,
+      "enabled": true
+    },
+    {
+      "seconds": 75.1,
+      "cycles": 2,
+      "worker_alive": true,
+      "enabled": true
+    },
+    {
+      "seconds": 85.1,
+      "cycles": 3,
+      "worker_alive": true,
+      "enabled": true
+    }
+  ],
+  "model_versions": {},
+  "data_counts": [
+    {
+      "league": "NBA",
+      "kind": "game",
+      "rows": 20350
+    },
+    {
+      "league": "NBA",
+      "kind": "stats",
+      "rows": 30
+    },
+    {
+      "league": "NFL",
+      "kind": "game",
+      "rows": 7548
+    },
+    {
+      "league": "NFL",
+      "kind": "stats",
+      "rows": 32
+    }
+  ],
+  "feeds": [
+    {
+      "source": "the-odds-api-NBA",
+      "status": "unavailable",
+      "error": "Licensed provider returned HTTP 401"
+    },
+    {
+      "source": "sportsdataio-NBA",
+      "status": "unavailable",
+      "error": "Production data entitlement must be confirmed; scrambled trial data is prohibited"
+    },
+    {
+      "source": "the-odds-api-NFL",
+      "status": "unavailable",
+      "error": "Licensed provider returned HTTP 401"
+    },
+    {
+      "source": "sportsdataio-NFL",
+      "status": "unavailable",
+      "error": "Production data entitlement must be confirmed; scrambled trial data is prohibited"
+    },
+    {
+      "source": "public-stats-NBA",
+      "status": "ok",
+      "error": null
+    },
+    {
+      "source": "public-history-NBA",
+      "status": "ok",
+      "error": null
+    },
+    {
+      "source": "public-stats-NFL",
+      "status": "ok",
+      "error": null
+    },
+    {
+      "source": "public-history-NFL",
+      "status": "ok",
+      "error": null
+    }
+  ],
+  "start_stop_verified": true,
+  "restart_defaults_off": true,
+  "pending_after_shutdown": 0,
+  "retained_account_after": {
+    "account": [
+      "1000.0000",
+      "700.0000",
+      "300.0000",
+      "True"
+    ],
+    "trades": 0
+  },
+  "retained_state_unchanged": true,
+  "status": "passed",
+  "finished_at": "2026-10-27T16:04:27.731660+00:00"
+}
