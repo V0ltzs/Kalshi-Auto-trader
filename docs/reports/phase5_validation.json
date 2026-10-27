@@ -58,5 +58,14 @@
     "Replay price-change fixture initially violated spread/depth consistency; corrected complementary quotes and retained ROI/slippage assertions",
     "Existing browser version locator matched both new and old panels; scoped to original model card without removing its assertion",
     "Import ordering/formatting corrected"
-  ]
+  ],
+  "actual_unique_canonical_games": 4,
+  "pull_request_creation": {
+    "status": "blocked",
+    "attempted_command": "gh pr create --base main --head phase5-model-validation",
+    "error": "Post https://api.github.com/graphql: Forbidden",
+    "active_policy_excludes": "api.github.com",
+    "draft_network_change_saved": true,
+    "requires_publish": true
+  }
 }

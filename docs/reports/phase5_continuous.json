@@ -245,5 +245,7 @@
   },
   "retained_financial_records_unchanged": true,
   "status": "passed",
-  "finished_at": "2026-10-27T18:18:58.785242+00:00"
+  "finished_at": "2026-10-27T18:18:58.785242+00:00",
+  "unique_canonical_games": 4,
+  "forecast_count_definition": "16 side/market snapshots across four canonical games; independent refers to models excluding exchange prices, not statistical sample independence"
 }

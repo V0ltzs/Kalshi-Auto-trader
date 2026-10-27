@@ -126,6 +126,8 @@ async def exercise(cfg, directory, seconds, models, evidence):
                 completed_cycles=scanner["completed_cycles"],
                 model_versions=loaded,
                 independent_forecasts=len(predictions),
+                unique_canonical_games=len({r.game_id for r in rows if r.game_id}),
+                forecast_count_definition="Side/market snapshots; repeated teams, games and complementary contracts are not statistically independent samples",
                 decisions=report["decisions"],
                 actual_books=report["books"],
                 model_match_examples=[

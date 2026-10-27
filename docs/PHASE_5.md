@@ -207,7 +207,7 @@ against one database. No 24/7 deployment guarantee is established by a cloud tas
 The [retained bounded run](reports/phase5_continuous.json) lasted **66.7 seconds**,
 completed two actual cycles, and recorded eight NFL/NBA quote snapshots and 16
 independent side forecasts using clean-restored models in a new isolated halted
-paper account. No forecast passed conservative 95% or net ROI 2%; no trade was
+paper account. These are side/market snapshots across four canonical games, not 16 statistically independent games. No forecast passed conservative 95% or net ROI 2%; no trade was
 forced. Restart remained OFF with persistent observations. Retained financial rows
 match the original recovery backup. See [validation and limitations](VALIDATION.md).
 This is not multiweek uptime, deployment, real-fill or profitability evidence.
