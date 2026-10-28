@@ -289,13 +289,20 @@ def train_models(games, league, directory: Path, folds=3):
         return meta
 
 
-def load_model(directory: Path, league):
+def load_model(directory: Path, league, *, version=None, metadata_sha256=None):
     if league not in ("NFL", "NBA"):
         raise DataUnavailable("Unsupported model league")
     try:
         pointer = directory / (league.lower() + ".active.json")
         path = directory / f"{league.lower()}.joblib"
-        if pointer.exists():
+        pinned = version is not None
+        if pinned:
+            if not re.fullmatch(r"[a-zA-Z0-9_-]{1,200}", version) or not metadata_sha256:
+                raise ValueError("Verified immutable model version required")
+            path = directory / (version + ".joblib")
+            if hashlib.sha256(path.with_suffix(".json").read_bytes()).hexdigest() != metadata_sha256:
+                raise ValueError("Pinned model metadata integrity check failed")
+        elif pointer.exists():
             active = json.loads(pointer.read_text())
             version = active["model_version"]
             if not re.fullmatch(r"[a-zA-Z0-9_-]{1,200}", version):
@@ -313,7 +320,10 @@ def load_model(directory: Path, league):
             or meta.get("feature_version") not in schemas
             or meta.get("features") != schemas[meta["feature_version"]]
             or hashlib.sha256(path.read_bytes()).hexdigest() != meta.get("artifact_sha256")
-            or pointer.exists()
+            or pinned
+            and meta.get("model_version") != version
+            or not pinned
+            and pointer.exists()
             and meta.get("model_version") != active["model_version"]
         ):
             raise ValueError("Model artifact integrity/version check failed")

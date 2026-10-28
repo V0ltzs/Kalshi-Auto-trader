@@ -16,9 +16,12 @@ class SportsStore:
         self.sessions = sessions
 
     def save(self, kind, records, source, metadata=None):
+        from ..learning.data import record_observation
+
         records = list(records)
         with self.sessions.begin() as session:
             for obj in records:
+                record_observation(session, kind, obj, source)
                 if kind == "game":
                     key = f"game:{obj.game_id}"
                 elif kind == "stats":

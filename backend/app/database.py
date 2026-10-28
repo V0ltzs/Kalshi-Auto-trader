@@ -211,6 +211,8 @@ class ObservationSettlement(Base):
 
 
 def make_database(url: str):
+    from .learning import schema  # noqa: F401 — register additive research tables before create_all.
+
     kwargs = {"connect_args": {"check_same_thread": False, "timeout": 30}} if url.startswith("sqlite") else {}
     engine = create_engine(url, **kwargs)
     Base.metadata.create_all(engine)
