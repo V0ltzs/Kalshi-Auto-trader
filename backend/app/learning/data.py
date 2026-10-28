@@ -29,6 +29,8 @@ def record_observation(session, kind, obj, source, retrieved_at=None):
     if session.get(DataObservation, key):
         return False
     quality = "observed"
+    if obj.observed_at > now:
+        quality = "future_source_timestamp"
     if isinstance(obj, Game) and obj.game_id != canonical_game_id(
         obj.league, obj.game_date, obj.away_team, obj.home_team
     ):

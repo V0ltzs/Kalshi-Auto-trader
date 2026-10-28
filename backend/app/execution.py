@@ -17,6 +17,11 @@ class PaperExecution:
         decision_at = self.paper.now()
         decision_quote = decision.model_dump(mode="json")
         original_forecast = forecast.model_copy(deep=True)
+        champion_generation = (
+            getattr(self.forecaster, "generations", {}).get(decision.league)
+            if forecast.basis == "independent-sports"
+            else None
+        )
         price = decision.yes_ask if order.side == "yes" else decision.no_ask
         with self.paper.transaction() as session:
             prior = session.get(PaperAttempt, order.request_id)
@@ -42,6 +47,11 @@ class PaperExecution:
             # This second executable book can move, lose depth, or disappear.
             current = await self.client.executable_market(order.ticker)
             fresh = self.forecaster.forecast(current) if self.forecaster else original_forecast
+            if fresh.model_version != original_forecast.model_version or (
+                champion_generation is not None
+                and getattr(self.forecaster, "generations", {}).get(current.league) != champion_generation
+            ):
+                raise RiskRejected("Champion changed during paper execution; request a fresh decision")
             if self.marker:
                 await self.marker()
             if self.controller and self.controller.emergency_latched:
@@ -52,6 +62,7 @@ class PaperExecution:
                 raise RiskRejected("No decision-time executable price")
             context = {
                 "kind": "automatic" if authority else "manual",
+                "champion_generation": champion_generation,
                 "decision_at": decision_at.isoformat(),
                 "execution_at": self.paper.now().isoformat(),
                 "decision_price": str(price),

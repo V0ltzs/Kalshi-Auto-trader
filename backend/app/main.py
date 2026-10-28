@@ -1,3 +1,4 @@
+import hashlib
 import secrets
 from contextlib import asynccontextmanager
 from decimal import Decimal
@@ -14,6 +15,8 @@ from .execution import PaperExecution
 from .fee_verification import FeeVerifier
 from .finance import conservative_for, eligible, expected_value, position_size
 from .kalshi import DataUnavailable, KalshiClient
+from .learning.service import LearningService
+from .learning.storage import LearningRejected
 from .ml.service import ForecastService
 from .operations import BotController
 from .paper import PaperEngine, RiskRejected
@@ -40,6 +43,14 @@ def create_app(settings: Settings | None = None, client=None):
     )
     sports = SportsService(settings, sessions)
     forecasts = ForecastService(settings, sports.store)
+    learning = LearningService(
+        engine, sessions, settings, sports, forecasts, refresh_providers=client is None
+    )
+    forecasts.registry = learning.registry
+    forecasts.training_request = lambda league: learning.schedule(
+        league, actor="authenticated-legacy-training-api", manual=True
+    )
+    forecasts.reload()
     scanner = Scanner(
         kalshi,
         sessions,
@@ -57,6 +68,7 @@ def create_app(settings: Settings | None = None, client=None):
         execution,
         settings.paper_max_slippage,
     )
+    scanner.learning = learning
     performance = PerformanceService(paper)
     settlement = SettlementService(kalshi, paper, forecasts, sports.store)
     workers = WorkerSuite(
@@ -67,8 +79,10 @@ def create_app(settings: Settings | None = None, client=None):
     async def lifespan(app):
         try:
             workers.start()
+            await learning.start()
             yield
         finally:
+            await learning.stop()
             await workers.stop()
             await kalshi.close()
             engine.dispose()
@@ -76,6 +90,7 @@ def create_app(settings: Settings | None = None, client=None):
     app = FastAPI(title="Kalshi Quant AI — Paper Research", version="0.1.0", lifespan=lifespan)
     app.state.paper, app.state.scanner = paper, scanner
     app.state.sports, app.state.forecasts = sports, forecasts
+    app.state.learning = learning
     app.state.controller, app.state.execution, app.state.workers = controller, execution, workers
     observation = ObservationService(paper, forecasts, sports, workers)
 
@@ -85,6 +100,15 @@ def create_app(settings: Settings | None = None, client=None):
         supplied = (authorization or "").removeprefix("Bearer ")
         if not secrets.compare_digest(supplied, settings.control_token):
             raise HTTPException(401, "Valid control token required")
+        return "control-token:" + hashlib.sha256(supplied.encode()).hexdigest()[:16]
+
+    from .learning.api import router as learning_router
+
+    app.include_router(learning_router(learning, authorize, forecasts, scanner, respond))
+
+    @app.exception_handler(LearningRejected)
+    async def learning_error(request, exc):
+        return JSONResponse(status_code=409, content={"detail": str(exc)})
 
     @app.exception_handler(RiskRejected)
     async def risk_error(request, exc):

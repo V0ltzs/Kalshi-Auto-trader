@@ -315,6 +315,18 @@ class PaperEngine:
             if account.halted:
                 raise RiskRejected("Emergency stop or daily loss halt is active")
             attempt = session.get(PaperAttempt, order.request_id)
+            if context and context.get("champion_generation") is not None:
+                from .learning.schema import Champion
+
+                champion = session.scalar(
+                    select(Champion).where(Champion.league == market.league).with_for_update()
+                )
+                if (
+                    not champion
+                    or champion.version != forecast.model_version
+                    or champion.generation != context["champion_generation"]
+                ):
+                    raise RiskRejected("Champion changed before atomic fill; stale model request rejected")
             if attempt and attempt.status != "pending":
                 raise RiskRejected("Paper request was cancelled or already completed")
             if bot_authority:

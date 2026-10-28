@@ -131,11 +131,15 @@ class ModelRegistry:
             prepared.append((item, meta))
         with self.tx() as s:
             job = s.get(LearningJob, job_id)
+            worker = s.get(LearningState, 1)
             if (
                 not job
                 or job.status != "running"
                 or job.token != token
                 or aware(job.lease_until) <= self.now()
+                or worker.owner != job.owner
+                or not worker.lease_until
+                or aware(worker.lease_until) <= self.now()
             ):
                 raise LearningRejected("Stale training attempt cannot publish models")
             if not prepared or len(prepared) > 4:
@@ -225,6 +229,13 @@ class ModelRegistry:
             runtime_check(model, meta)
             if not meta.get("validated"):
                 raise LearningRejected("Model validation is not acceptable")
+            for ref in [meta.get("training_input"), meta.get("oos_predictions")]:
+                if ref and (
+                    Path(ref["file"]).name != ref["file"]
+                    or hashlib.sha256((self.directory / ref["file"]).read_bytes()).hexdigest()
+                    != ref["sha256"]
+                ):
+                    raise DataUnavailable("Promotion/rollback associated data integrity failed")
             evidence = json.loads(row.evidence)
             if action == "approve":
                 if (

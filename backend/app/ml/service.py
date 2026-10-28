@@ -85,9 +85,11 @@ class ForecastService:
     def __init__(self, settings, store):
         self.lock = threading.RLock()
         self.settings, self.store = settings, store
+        self.registry = None
         self.evidence = EvidenceArchive(settings.research_directory)
         self.models = {}
         self.metadata = {}
+        self.generations = {}
         self.states = {}
         self.games = {}
         self.by_day = defaultdict(list)
@@ -99,6 +101,7 @@ class ForecastService:
     def reload(self):
         self.models = {}
         self.metadata = {}
+        self.generations = {}
         self.states = {}
         self.games = {}
         self.by_day = defaultdict(list)
@@ -119,12 +122,28 @@ class ForecastService:
             }
             self.injuries[league] = self.store.records("injury", league)
             try:
-                model, meta = load_model(Path(self.settings.research_directory) / "models", league)
+                current = self.registry.current(league) if self.registry else None
+                if self.registry and current is None:
+                    continue
+                model, meta = load_model(
+                    Path(self.settings.research_directory) / "models",
+                    league,
+                    **(
+                        {"version": current["version"], "metadata_sha256": current["metadata_sha256"]}
+                        if current
+                        else {}
+                    ),
+                )
                 self.models[league], self.metadata[league] = model, meta
+                if current:
+                    self.generations[league] = current["generation"]
             except (DataUnavailable, OSError):
                 pass
+        self.loaded_at = utcnow()
 
     def train(self, league):
+        if self.registry is not None:
+            return self.training_request(league)
         from .validation import train_validated
 
         games = self.store.records("game", league)
@@ -230,8 +249,8 @@ class ForecastService:
         return forecast
 
     @synchronized
-    def for_game(self, game, team):
-        now = utcnow()
+    def for_game(self, game, team, *, at=None, model_override=None):
+        now = at or utcnow()
         league = game.league
         if game.starts_at <= now or game.status != "scheduled":
             return unavailable_forecast(
@@ -239,8 +258,7 @@ class ForecastService:
             )
         if league not in self.models:
             return unavailable_forecast("No trained independent league model exists yet")
-        model = self.models[league]
-        meta = self.metadata[league]
+        model, meta = model_override or (self.models[league], self.metadata[league])
         state = self.states[league]
         vector = state.advanced_vector if meta.get("feature_version") == ADVANCED_VERSION else state.vector
         x = vector(game, team)

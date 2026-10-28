@@ -30,6 +30,7 @@ class Scanner:
         self.book_coverage = {}
         self.analysis_progress = None
         self.consensuses = {}
+        self.learning = None
 
     async def refresh(self):
         async with self.lock:
@@ -93,6 +94,8 @@ class Scanner:
                             if self.forecaster and hasattr(self.forecaster, "metadata")
                             else {},
                         )
+                        if self.learning:
+                            self.learning.record_shadow(current, forecast, self.paper)
                         with self.sessions.begin() as session:
                             session.add(
                                 MarketObservation(
