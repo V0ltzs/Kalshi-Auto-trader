@@ -60,3 +60,46 @@ backup operations must be consistent, not copies of an actively changing file.
 Database-outage incidents that cannot be persisted still require supervisor log
 retention. Observe complete 7/14/30-day windows and enough resolved forecasts;
 elapsed wall time or a 66.7-second smoke is not sufficient validation.
+
+## Phase 6 research service
+
+The same single-process backend now owns a separately leased research scheduler,
+with offline training child processes. It continues independently of paper
+START/STOP and respects the retained halt. Initially research is enabled; its
+persisted ON/OFF state survives restart. Automatic champion activation is absent.
+Review the `LEARNING_*` defaults in `.env.example` and [Phase 6](../docs/PHASE_6.md).
+Allow CPU/storage for one two-thread training job, four shadow models per league,
+immutable datasets and archived reports. The service supervisor must terminate
+the whole process group; the application also terminates its own training child
+on graceful shutdown. Restart requeues/fences attempts within a three-attempt budget.
+
+Research artifact paths must be on **private persistent storage**, such as the
+template's `/var/lib/kalshi-paper/research` volume. An ephemeral Codex workspace
+or local artifact path alone is not external durable storage. Keep independent
+backups and hashes off the host; no external object store is provisioned by this
+change. Keep credentials/configuration separate and private.
+
+Back up the full database and research tree consistently, including versioned
+models, frozen data, job attempts, journal/checkpoint metadata, shadows and execution
+evidence. The database champion registry is authoritative; legacy `.active.json`
+files can still point at an older offline baseline after an approved promotion.
+Restoring only those aliases does not restore current champions, decisions or history.
+Stop the old host first to prevent divergent accounts. Never clear a halt for migration.
+Research ownership can take up to three polling periods (normally 90 seconds) to
+expire after an abrupt crash; paper ownership normally takes 30 seconds. A clean
+shutdown releases both. The supervisor may retry while leases expire.
+
+Monitor `GET /api/learning` in addition to health/bot/performance. Watch failed
+jobs, retry delays, provider freshness, score conflicts, storage growth, shadow
+coverage and pending manual recommendations. A heartbeat is not model readiness.
+Code changes invalidate code-bound experiment/safety evidence; request a new
+experiment with the new code revision instead of editing old reports. No automatic
+artifact pruning is performed. Rejected experiments and decisions remain auditable.
+
+The retained [isolated snapshot](../docs/reports/phase6_snapshot.json) contains a
+demonstration account, not the user's original financial database. Verify its
+independent SHA-256 and restore only into a new isolated directory for review.
+Use its `isolated.db` as DATABASE_URL and its `research` directory as
+RESEARCH_DIRECTORY. Keep background collection disabled for initial offline checks.
+The paper bot must be OFF and halted, both champions unchanged and four challengers
+visible. Choose a new private control token before any authenticated operation.

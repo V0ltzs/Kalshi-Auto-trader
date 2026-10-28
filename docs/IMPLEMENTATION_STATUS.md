@@ -67,3 +67,13 @@ not be enabled as part of this work.
 
 [VALIDATION.md](VALIDATION.md) records current evidence and resolved failures.
 [PROJECT_SPECIFICATIONS.md](PROJECT_SPECIFICATIONS.md) remains unchanged.
+
+## Phase 6
+
+The latest main was verified to contain Phase 5 via merge PR #2 (`d5c6eb5`) before development began on `phase6-autonomous-learning`. The autonomous research layer is implemented: immutable data revisions/checkpoints, separate research control/lease, durable idempotent bounded training jobs, fixed candidate experiments, pattern reports, shadow predictions, prospective paired evaluation and authenticated atomic manual approval/rollback. Champion version/generation is fenced again before financial fills. No research operation activates a model or clears a paper halt automatically.
+
+The AI Learning dashboard exposes status, jobs, provider failures, champion/challenger scores, uncertainty/evidence, exploratory findings, manual decisions and separate historical/forward/throughput charts. Missing metrics remain unavailable. All original tests remain; **270 backend and ten browser tests pass**, together with build/lint/format/dependency checks.
+
+The final actual isolated run lasted 96.0 seconds, completed three scan cycles, evaluated four NBA configurations with reproducibility and paper-safety checks, and recorded four shadows on one game. Current sources contained no newly finalized results relative to baseline, so the run used a manual bounded queue request; automatic eligibility/triggering is verified by synthetic scheduler tests. Champions, original financial rows and emergency halt stayed unchanged; no model promotion or trade occurred. Initial timestamp parsing and smoke-harness readiness errors are documented and fixed.
+
+Champions retain NFL 63.45% accuracy/Brier 0.225225 and NBA 65.99%/0.211824. Verified improvements remain zero. Licensed odds quota, production injury entitlement, genuinely new-result scheduling in a live-source window, sufficient forward games/weeks, dedicated-host durability/uptime and PostgreSQL testing remain unresolved. No executable profitability is measurable. [PHASE_6.md](PHASE_6.md) documents methodology, API/storage/governance and Phase 7 requirements.

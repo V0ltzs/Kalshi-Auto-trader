@@ -1,0 +1,185 @@
+{
+  "validated_on_utc": "2026-10-28",
+  "branch": "phase6-autonomous-learning",
+  "verified_main_baseline": "d5c6eb516c6c4bd4ce9977e43c32c8903f9c827d",
+  "phase5_verified_merged": true,
+  "initial_baseline": {
+    "backend_passed": 219,
+    "browser_passed": 7,
+    "trusted_restore_passed": true
+  },
+  "implementation_commits": [
+    "83fccd0",
+    "a293d6e",
+    "c1708ee"
+  ],
+  "tests": {
+    "backend_passed": 270,
+    "backend_failed": 0,
+    "backend_skipped": 0,
+    "browser_passed": 10,
+    "browser_failed": 0,
+    "browser_skipped": 0,
+    "frontend_build_passed": true,
+    "frontend_build_modules": 619,
+    "ruff_passed": true,
+    "ruff_format_files": 82,
+    "prettier_passed": true,
+    "pip_check_passed": true,
+    "dependency_locks_changed": false,
+    "all_prior_tests_retained": true
+  },
+  "autonomous_collection": {
+    "real_authorized_requests_passed": true,
+    "immutable_restart_safe_ingestion_tested": true,
+    "new_final_ids_observed_in_real_window": {
+      "NFL": 0,
+      "NBA": 0
+    }
+  },
+  "scheduled_retraining": {
+    "controlled_scheduler_and_new_result_tests_passed": true,
+    "real_new_result_trigger_exercised": false,
+    "actual_training_request": "Explicit authenticated manual queue fallback after actual collection and eligibility review"
+  },
+  "actual_validation": {
+    "started_at": "2026-10-28T05:30:52.365173+00:00",
+    "finished_at": "2026-10-28T05:32:31.849234+00:00",
+    "dwell_seconds": 96.0,
+    "completed_cycles": 3,
+    "book_snapshots": 6,
+    "new_models": 4,
+    "shadow_snapshots": 4,
+    "unique_shadow_games": 1,
+    "actual_promotions": 0,
+    "verified_forward_recommendations": 0,
+    "simulated_trades": 0,
+    "restart_preserved_models_jobs_shadows_and_halt": true,
+    "retained_financial_records_unchanged": true,
+    "paper_thresholds_unchanged": true
+  },
+  "challenger_evaluation": {
+    "real_candidates": 4,
+    "league": "NBA",
+    "historical_games_per_configuration": 2400,
+    "repeat_fit_exact_probabilities": true,
+    "paper_safety_subset_passed": true,
+    "historical_windows_comparable_to_champion_report": false,
+    "verified_improvements": 0,
+    "actual_resolved_forward_comparisons": 0
+  },
+  "model_governance": {
+    "automatic_promotion": false,
+    "authenticated_atomic_manual_promotion_tests_passed": true,
+    "concurrent_and_failed_promotion_tests_passed": true,
+    "verified_rollback_tests_passed": true,
+    "actual_promotions": 0,
+    "actual_rollbacks": 0,
+    "champions_unchanged": true
+  },
+  "champions": {
+    "NFL": {
+      "version": "nfl-sports-results-v3-20261027T181502-bb2d7e8b27-3eb62c07",
+      "generation": 1,
+      "games": 855,
+      "accuracy": 0.6345029239766082,
+      "brier": 0.2252250967197175,
+      "log_loss": 0.641778289247346,
+      "expected_calibration_error": 0.029904004074419743,
+      "week_bootstrap_brier_95": [
+        0.21677562912735576,
+        0.23266458040840082
+      ],
+      "conservative_95_qualifiers": 0
+    },
+    "NBA": {
+      "version": "nba-sports-results-v3-20261027T181506-4b018d30e8-805fa526",
+      "generation": 1,
+      "games": 3944,
+      "accuracy": 0.6598630831643002,
+      "brier": 0.21182378592370618,
+      "log_loss": 0.6116575295642572,
+      "expected_calibration_error": 0.011780273753608045,
+      "week_bootstrap_brier_95": [
+        0.20628465657788833,
+        0.21729768855919424
+      ],
+      "conservative_95_qualifiers": 0
+    }
+  },
+  "paper_safety": {
+    "live_enabled": false,
+    "live_execution_implemented": false,
+    "emergency_halt_preserved": true,
+    "original_financial_records_match_backup": true,
+    "isolated_actual_run_halted": true,
+    "independent_worker_operation_tested": true,
+    "risk_limits": {
+      "minimum_conservative_probability": 0.95,
+      "minimum_net_roi": 0.02,
+      "maximum_original_cash_allocation": 0.7,
+      "protected_original_cash_reserve": 0.3,
+      "maximum_trade_risk": 0.01,
+      "maximum_correlated_event_game_team_week_exposure": 0.03,
+      "maximum_daily_drawdown": 0.05
+    }
+  },
+  "restore": {
+    "clean_directory_and_fresh_python_process": true,
+    "new_cloud_machine_tested": false,
+    "models_verified": 6,
+    "jobs_completed": 1,
+    "shadow_snapshots": 4,
+    "paper_boots_off": true,
+    "halt_retained": true,
+    "champion_generation": 1,
+    "verified_snapshot_sha256": "25bcc99ccd92af9c99c4664bd954c75dbe85753a61dc37a434460ff25505c35b"
+  },
+  "master_specification_sha256": "f6f363117d83e07cb2cf730e63072fea219e34b5f2c44e85c6be743214ed311f",
+  "provider_limitations": [
+    "The Odds API NFL/NBA requests return HTTP 401/quota_exhausted",
+    "SportsDataIO production injury entitlement unconfirmed; scrambled trial rows prohibited"
+  ],
+  "remaining_validation": [
+    "Genuine new final result triggering scheduled training during a real-source window",
+    "Untouched sufficiently large and resolved paired forward cohorts",
+    "Dedicated always-on host with private persistent DB/artifacts and external backups",
+    "7/14/30-day operation and coverage",
+    "Separate cloud-machine restore",
+    "PostgreSQL integration",
+    "Host reboot/disk-full and long-term load",
+    "GitHub hosted CI for this branch"
+  ],
+  "profitability_supported": false,
+  "historical_executable_roi": null,
+  "warnings": [
+    "Upstream Starlette/httpx TestClient deprecation",
+    "Nonfatal pip cache ownership and npm color/update notices"
+  ],
+  "initial_actual_failures_documented_and_fixed": 2,
+  "final_unresolved_test_failures": 0,
+  "pull_request": {
+    "created": false,
+    "attempted": true,
+    "error": "Post \"https://api.github.com/graphql\": Forbidden",
+    "reason": "api.github.com excluded from applied managed network policy",
+    "git_branch_push_works": true,
+    "manual_create_url": "https://github.com/V0ltzs/Kalshi-Auto-trader/pull/new/phase6-autonomous-learning",
+    "main_merged_automatically": false
+  },
+  "cloud_config_draft": {
+    "updated_fields": [
+      "start_skill"
+    ],
+    "saved": true,
+    "requires_publish": true,
+    "other_settings_preserved": true
+  },
+  "phase7_requirements": [
+    "Provision and verify dedicated persistent single-process deployment",
+    "Restore legitimate licensed quota/production injury entitlement",
+    "Accumulate preregistered paired prospective outcomes and calibration uncertainty",
+    "Validate genuinely new-result scheduling and cross-machine/PG/reboot/disk-full recovery",
+    "Only consider human-approved model improvements; live trading remains outside scope"
+  ]
+}

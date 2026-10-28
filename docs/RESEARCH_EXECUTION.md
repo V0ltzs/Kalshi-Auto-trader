@@ -1,5 +1,11 @@
 # Probability evidence and historical execution research
 
+Phase 6 adds [bounded retraining, immutable availability records, shadow evaluation
+and manual model governance](PHASE_6.md). Its [current validation](VALIDATION.md)
+supersedes the operational test counts below; the historical evidence and its
+limitations remain unchanged. Offline training aliases are not the database's
+authoritative champion after registry initialization.
+
 Validated on 2026-10-13. Execution remains paper-only; no real-money order or account path was added. The 95% conservative probability, 2% minimum net expected ROI, 70% initial allocation, 30% protected reserve, and existing trade/event/daily-loss limits remain enforced.
 
 ## What the historical evaluation shows

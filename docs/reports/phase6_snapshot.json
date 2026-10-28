@@ -1,0 +1,28 @@
+{
+  "file": "research/phase6-isolated-research-snapshot.tar.gz",
+  "sha256": "25bcc99ccd92af9c99c4664bd954c75dbe85753a61dc37a434460ff25505c35b",
+  "bytes": 23703184,
+  "scope": "ISOLATED DEMONSTRATION ACCOUNT, NOT ORIGINAL FINANCIAL ACCOUNT. Contains stopped SQLite metadata, baseline champions, 4 shadow challengers, immutable data/quotes/job evidence. No credentials/private .env.",
+  "restore_note": "Verify digest independently and restore only into a NEW isolated directory with Phase6 code; configure its DATABASE_URL and RESEARCH_DIRECTORY. Never overwrite the retained original account. Live stays absent; paper boots OFF and halt persists.",
+  "code_sha256": "d5c510a4b60ab1301e78a75f868692ba9dae29898ec62d27b30c83eb019724b0",
+  "champions": {
+    "NFL": {
+      "league": "NFL",
+      "version": "nfl-sports-results-v3-20261027T181502-bb2d7e8b27-3eb62c07",
+      "generation": 1,
+      "metadata_sha256": "4d58211172a33135121c51c39beb4ec82e9595c354efed8aeefc38c0077aec23"
+    },
+    "NBA": {
+      "league": "NBA",
+      "version": "nba-sports-results-v3-20261027T181506-4b018d30e8-805fa526",
+      "generation": 1,
+      "metadata_sha256": "2db4d94d97aa4d2f439de907c5c4b7310f44e4307705e48dd311934378aa9db0"
+    }
+  },
+  "shadow_models": [
+    "nba-learn6-81fd6bd5ba1d-3b95d9d7-logistic",
+    "nba-learn6-81fd6bd5ba1d-3b95d9d7-hist_gradient",
+    "nba-learn6-81fd6bd5ba1d-3b95d9d7-xgboost",
+    "nba-learn6-81fd6bd5ba1d-3b95d9d7-ensemble"
+  ]
+}

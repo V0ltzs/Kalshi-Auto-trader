@@ -2,7 +2,7 @@
 
 NFL/NBA sports research, independent calibrated win models, and safeguarded paper trading. FastAPI/Python backend; React/TypeScript/Tailwind/Recharts dashboard. **Execution stays in paper mode.** No live order, deposit, withdrawal, or real-account management implementation is present.
 
-The authoritative requirements are [PROJECT_SPECIFICATIONS.md](docs/PROJECT_SPECIFICATIONS.md). Phase 2–3 design is in [PHASE_2_3.md](docs/PHASE_2_3.md); archived probability-tail results and historical replay are in [RESEARCH_EXECUTION.md](docs/RESEARCH_EXECUTION.md). Autonomous paper operation is in [PHASE_4.md](docs/PHASE_4.md). Current model restoration, comparisons, observation-only watchlists, data limitations and trusted reproduction commands are in [PHASE_5.md](docs/PHASE_5.md). See [VALIDATION.md](docs/VALIDATION.md) for executed checks.
+The authoritative requirements are [PROJECT_SPECIFICATIONS.md](docs/PROJECT_SPECIFICATIONS.md). Phase 2–3 design is in [PHASE_2_3.md](docs/PHASE_2_3.md); archived probability-tail results and historical replay are in [RESEARCH_EXECUTION.md](docs/RESEARCH_EXECUTION.md). Autonomous paper operation is in [PHASE_4.md](docs/PHASE_4.md). Current model restoration, comparisons, observation-only watchlists, data limitations and trusted reproduction commands are in [PHASE_5.md](docs/PHASE_5.md). Autonomous scheduling, shadow challengers, manual champion approval and recovery are in [PHASE_6.md](docs/PHASE_6.md). See [VALIDATION.md](docs/VALIDATION.md) for executed checks.
 
 ## Install and start
 
@@ -32,7 +32,7 @@ From repository root:
 
 ```bash
 .venv/bin/python scripts/research.py ingest
-.venv/bin/python scripts/research.py train
+.venv/bin/python scripts/model_workflow.py verify
 .venv/bin/python scripts/research.py status
 ```
 
@@ -40,9 +40,9 @@ Ingestion downloads published NFL schedules/results and team statistics from nfl
 
 Training compares independent NFL/NBA calibrated home-prior, Elo, logistic, histogram gradient boosting, XGBoost and ensemble models. Nested chronological selection, calibration, uncertainty and test seasons report accuracy, Brier, log loss and confidence coverage. Promotion requires credible paired-week improvement over the established ensemble; neither current candidate passed, so established ensembles remain active. Models never use exchange prices, sportsbook prices or upstream forecasts as features.
 
-Model files, immutable versions, frozen inputs, held-out predictions and provenance are retained under ignored `research/`, outside Git. Back them up in trusted private storage; do not depend on an ephemeral workspace or unverified snapshot. Use `scripts/model_workflow.py export/restore/verify` with an independently retained SHA-256 and the [restore guide](docs/PHASE_5.md). Frozen-input training needs no account database. Restart after CLI restore/training; dashboard training reloads under a lock. Checksums/version checks reject corrupt or incompatible files but cannot make untrusted pickle safe. Background workers never retrain automatically.
+Model files, immutable versions, frozen inputs, held-out predictions and provenance are retained under ignored `research/`, outside Git. Back them up in trusted private storage; do not depend on an ephemeral workspace or unverified snapshot. Use `scripts/model_workflow.py export/restore/verify` with an independently retained SHA-256 and the [restore guide](docs/PHASE_5.md). Frozen-input training needs no account database. Restore trusted initial models before the first registry bootstrap; later offline training/restore does not change the database champion. Checksums/version checks reject corrupt or incompatible files but cannot make untrusted pickle safe. Phase 6 research workers train bounded challengers on a durable schedule; champion promotion always requires verified manual approval.
 
-Dashboard controls provide **Refresh sports data**, **Train NFL model**, **Train NBA model**, and **Mark positions**. The model panels show actual backend validation reports. Missing models display an unavailable forecast with zero actionable conservative probability; no exchange-price probability fallback is used.
+Dashboard controls provide **Refresh sports data**, **Train NFL model**, **Train NBA model**, and **Mark positions**. The legacy training buttons now queue challengers; they do not activate a new model. Use the AI Learning panel to inspect jobs, forward evidence, approvals and rollback. The model panels show actual backend validation reports. Missing models display an unavailable forecast with zero actionable conservative probability; no exchange-price probability fallback is used.
 
 ## Licensed current injuries and sportsbook odds
 
@@ -118,3 +118,11 @@ SQLite `paper.db` is ignored. SQLAlchemy adds research, mark, correlation, daily
 Runtime processes must restart after cloud restoration. `.env.example` describes configuration. Python dependencies are frozen in `requirements-lock.txt`; npm uses `frontend/package-lock.json`. Current sources need GitHub/raw GitHub/release assets; licensed feeds and documentation need the SportsDataIO and The Odds API domains listed in the phase report. Each cloud task is isolated: reuse the existing checkout instead of creating another Git worktree.
 
 Phase 5 research adds an observation-only 85/90/95% central-probability watchlist and 7/14/30-day coverage summaries. These filters cannot lower automatic trading gates. Run `scripts/audit_providers.py`, use the trusted `scripts/model_workflow.py` workflow, and see [Phase 5](docs/PHASE_5.md) for execution sensitivity and isolated smoke commands. Current held-out conservative-95% qualifiers and observed smoke ROI qualifiers are zero; historical executable profitability remains unmeasurable.
+
+## Autonomous learning and champion governance
+
+Research runs without the browser and independently of paper START/STOP. Its initial default is ON, with persisted pause/resume, daily reporting, weekly eligibility review, meaningful-new-game thresholds, bounded jobs/retries and four fixed challenger configurations. No challenger automatically replaces a champion. Approval needs authenticated review of sufficient untouched paired forward evidence; rollback is atomic and restricted to verified prior champions. Research never clears the emergency halt or grants paper authority.
+
+The database champion registry is authoritative after initialization. Legacy filesystem model aliases and offline `model_workflow.py verify` are not proof of the currently deployed champion. Use `GET /api/learning`; back up both the database and complete research directory on private persistent storage. Standalone offline training tools remain available for explicit reproduction, while production APIs queue challengers.
+
+The final bounded validation trained four NBA challengers and recorded four shadow snapshots on one shared game. It found no newly finalized games relative to the champion baseline, so the live-source window used an explicit queue request; automatic scheduling is tested separately. No model was promoted, no verified improvement found and no paper trade forced. The four retrospective scores use different windows from the retained champions and do not establish improvement or profit. See [Phase 6 evidence](docs/VALIDATION.md), unresolved quota/injury limits and [deployment instructions](deploy/README.md).

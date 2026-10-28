@@ -1,0 +1,102 @@
+[
+  {
+    "started_at": "2026-10-28T05:04:47.191958+00:00",
+    "live_enabled": false,
+    "profitability_supported": false,
+    "scope": "Short genuine public-data training and read-only Kalshi validation. Isolated halted paper account; no model approval. Not multiweek or profitability evidence.",
+    "retained_before": {
+      "sha256": "6c22899eaed728ba13f5ffc18230a558900040257c86d8fcd89ecd39e3445c4d",
+      "halted": true,
+      "trades": 0
+    },
+    "restored": {
+      "restored": {
+        "NBA": "nba-sports-results-v3-20261027T181506-4b018d30e8-805fa526",
+        "NFL": "nfl-sports-results-v3-20261027T181502-bb2d7e8b27-3eb62c07"
+      },
+      "files": 10,
+      "verified_bundle_sha256": "0507f39982d70b35d1f146258f48f256ecedbac98124f8590651151bbbc8c004"
+    },
+    "champions_before": {
+      "NFL": {
+        "league": "NFL",
+        "version": "nfl-sports-results-v3-20261027T181502-bb2d7e8b27-3eb62c07",
+        "generation": 1,
+        "metadata_sha256": "4d58211172a33135121c51c39beb4ec82e9595c354efed8aeefc38c0077aec23"
+      },
+      "NBA": {
+        "league": "NBA",
+        "version": "nba-sports-results-v3-20261027T181506-4b018d30e8-805fa526",
+        "generation": 1,
+        "metadata_sha256": "2db4d94d97aa4d2f439de907c5c4b7310f44e4307705e48dd311934378aa9db0"
+      }
+    },
+    "isolated_evidence_directory": "/workspace/Kalshi-Auto-trader/research/phase6-forward-20261028",
+    "research_new_game_threshold_override": {
+      "NFL": 1,
+      "NBA": 1
+    },
+    "paper_thresholds_unchanged": true,
+    "retained_after": {
+      "sha256": "6c22899eaed728ba13f5ffc18230a558900040257c86d8fcd89ecd39e3445c4d",
+      "halted": true,
+      "trades": 0
+    },
+    "retained_financial_records_unchanged": true,
+    "status": "failed",
+    "error_type": "AssertionError",
+    "message": "Bounded learning/market validation did not finish",
+    "finished_at": "2026-10-28T05:09:50.051715+00:00",
+    "diagnosis": "ISO public feed timestamp was passed to a datetime-only helper; fixed and regression-tested"
+  },
+  {
+    "started_at": "2026-10-28T05:10:33.543798+00:00",
+    "live_enabled": false,
+    "profitability_supported": false,
+    "scope": "Short genuine public-data training and read-only Kalshi validation. Isolated halted paper account; no model approval. Not multiweek or profitability evidence.",
+    "retained_before": {
+      "sha256": "6c22899eaed728ba13f5ffc18230a558900040257c86d8fcd89ecd39e3445c4d",
+      "halted": true,
+      "trades": 0
+    },
+    "restored": {
+      "restored": {
+        "NBA": "nba-sports-results-v3-20261027T181506-4b018d30e8-805fa526",
+        "NFL": "nfl-sports-results-v3-20261027T181502-bb2d7e8b27-3eb62c07"
+      },
+      "files": 10,
+      "verified_bundle_sha256": "0507f39982d70b35d1f146258f48f256ecedbac98124f8590651151bbbc8c004"
+    },
+    "champions_before": {
+      "NFL": {
+        "league": "NFL",
+        "version": "nfl-sports-results-v3-20261027T181502-bb2d7e8b27-3eb62c07",
+        "generation": 1,
+        "metadata_sha256": "4d58211172a33135121c51c39beb4ec82e9595c354efed8aeefc38c0077aec23"
+      },
+      "NBA": {
+        "league": "NBA",
+        "version": "nba-sports-results-v3-20261027T181506-4b018d30e8-805fa526",
+        "generation": 1,
+        "metadata_sha256": "2db4d94d97aa4d2f439de907c5c4b7310f44e4307705e48dd311934378aa9db0"
+      }
+    },
+    "isolated_evidence_directory": "/workspace/Kalshi-Auto-trader/research/phase6-forward-20261028-v2",
+    "research_new_game_threshold_override": {
+      "NFL": 1,
+      "NBA": 1
+    },
+    "paper_thresholds_unchanged": true,
+    "retained_after": {
+      "sha256": "6c22899eaed728ba13f5ffc18230a558900040257c86d8fcd89ecd39e3445c4d",
+      "halted": true,
+      "trades": 0
+    },
+    "retained_financial_records_unchanged": true,
+    "status": "failed",
+    "error_type": "AssertionError",
+    "message": "Manual fallback queue request failed",
+    "finished_at": "2026-10-28T05:11:22.157072+00:00",
+    "diagnosis": "Smoke requested training before NBA checkpoint/initial scheduling finished; harness now waits for both checkpoints and evaluation state"
+  }
+]

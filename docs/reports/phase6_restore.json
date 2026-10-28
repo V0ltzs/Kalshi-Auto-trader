@@ -1,0 +1,11 @@
+{
+  "clean_directory_and_fresh_python_process": true,
+  "new_cloud_machine_tested": false,
+  "models_verified": 6,
+  "jobs_completed": 1,
+  "shadow_snapshots": 4,
+  "paper_boots_off": true,
+  "halt_retained": true,
+  "champion_generation": 1,
+  "verified_snapshot_sha256": "25bcc99ccd92af9c99c4664bd954c75dbe85753a61dc37a434460ff25505c35b"
+}

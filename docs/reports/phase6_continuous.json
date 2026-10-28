@@ -1,0 +1,241 @@
+{
+  "started_at": "2026-10-28T05:30:52.365173+00:00",
+  "live_enabled": false,
+  "profitability_supported": false,
+  "scope": "Short genuine public-data training and read-only Kalshi validation. Isolated halted paper account; no model approval. Not multiweek or profitability evidence.",
+  "retained_before": {
+    "sha256": "6c22899eaed728ba13f5ffc18230a558900040257c86d8fcd89ecd39e3445c4d",
+    "halted": true,
+    "trades": 0
+  },
+  "restored": {
+    "restored": {
+      "NBA": "nba-sports-results-v3-20261027T181506-4b018d30e8-805fa526",
+      "NFL": "nfl-sports-results-v3-20261027T181502-bb2d7e8b27-3eb62c07"
+    },
+    "files": 10,
+    "verified_bundle_sha256": "0507f39982d70b35d1f146258f48f256ecedbac98124f8590651151bbbc8c004"
+  },
+  "champions_before": {
+    "NFL": {
+      "league": "NFL",
+      "version": "nfl-sports-results-v3-20261027T181502-bb2d7e8b27-3eb62c07",
+      "generation": 1,
+      "metadata_sha256": "4d58211172a33135121c51c39beb4ec82e9595c354efed8aeefc38c0077aec23"
+    },
+    "NBA": {
+      "league": "NBA",
+      "version": "nba-sports-results-v3-20261027T181506-4b018d30e8-805fa526",
+      "generation": 1,
+      "metadata_sha256": "2db4d94d97aa4d2f439de907c5c4b7310f44e4307705e48dd311934378aa9db0"
+    }
+  },
+  "isolated_evidence_directory": "/workspace/Kalshi-Auto-trader/research/phase6-delivery-evidence",
+  "research_new_game_threshold_override": {
+    "NFL": 1,
+    "NBA": 1
+  },
+  "paper_thresholds_unchanged": true,
+  "dwell_seconds": 96.0,
+  "completed_cycles": 3,
+  "newly_completed_games_seen": {
+    "NFL": 0,
+    "NBA": 0
+  },
+  "scheduled_retraining_exercised": false,
+  "manual_queue_fallback_used": true,
+  "new_models": 4,
+  "model_results": [
+    {
+      "version": "nba-learn6-81fd6bd5ba1d-3b95d9d7-logistic",
+      "league": "NBA",
+      "status": "shadow",
+      "scores": {
+        "games": 2400,
+        "accuracy": 0.6716666666666666,
+        "brier": 0.20925404388998078,
+        "log_loss": 0.6063478323046515,
+        "expected_calibration_error": 0.009640440080540573
+      },
+      "reproducible": true,
+      "paper_safety_passed": true
+    },
+    {
+      "version": "nba-learn6-81fd6bd5ba1d-3b95d9d7-hist_gradient",
+      "league": "NBA",
+      "status": "shadow",
+      "scores": {
+        "games": 2400,
+        "accuracy": 0.6704166666666667,
+        "brier": 0.21045321466146674,
+        "log_loss": 0.6089948032103562,
+        "expected_calibration_error": 0.005553332018382356
+      },
+      "reproducible": true,
+      "paper_safety_passed": true
+    },
+    {
+      "version": "nba-learn6-81fd6bd5ba1d-3b95d9d7-xgboost",
+      "league": "NBA",
+      "status": "shadow",
+      "scores": {
+        "games": 2400,
+        "accuracy": 0.6720833333333334,
+        "brier": 0.2102308162581287,
+        "log_loss": 0.6086132195247028,
+        "expected_calibration_error": 0.0057990325693703226
+      },
+      "reproducible": true,
+      "paper_safety_passed": true
+    },
+    {
+      "version": "nba-learn6-81fd6bd5ba1d-3b95d9d7-ensemble",
+      "league": "NBA",
+      "status": "shadow",
+      "scores": {
+        "games": 2400,
+        "accuracy": 0.669375,
+        "brier": 0.21014671110388664,
+        "log_loss": 0.6082059687917437,
+        "expected_calibration_error": 0.00588871082602772
+      },
+      "reproducible": true,
+      "paper_safety_passed": true
+    }
+  ],
+  "jobs": [
+    {
+      "id": "81fd6bd5ba1dec29b6426c39a3943bd91f8f75ca9bd41d0c5892de8b6e70fcff",
+      "league": "NBA",
+      "status": "completed",
+      "attempts": 1,
+      "error": null
+    }
+  ],
+  "shadow_snapshots": 4,
+  "verified_forward_recommendations": 0,
+  "actual_promotions": 0,
+  "simulated_trades": 0,
+  "original_champions_unchanged": true,
+  "provider_checks": [
+    {
+      "source": "the-odds-api-NBA",
+      "status": "unavailable",
+      "error": "Licensed provider returned HTTP 401: quota_exhausted"
+    },
+    {
+      "source": "sportsdataio-NBA",
+      "status": "unavailable",
+      "error": "Production data entitlement must be confirmed; scrambled trial data is prohibited"
+    },
+    {
+      "source": "the-odds-api-NFL",
+      "status": "unavailable",
+      "error": "Licensed provider returned HTTP 401: quota_exhausted"
+    },
+    {
+      "source": "sportsdataio-NFL",
+      "status": "unavailable",
+      "error": "Production data entitlement must be confirmed; scrambled trial data is prohibited"
+    },
+    {
+      "source": "public-stats-NBA",
+      "status": "ok",
+      "error": null
+    },
+    {
+      "source": "public-history-NBA",
+      "status": "ok",
+      "error": null
+    },
+    {
+      "source": "public-stats-NFL",
+      "status": "ok",
+      "error": null
+    },
+    {
+      "source": "public-history-NFL",
+      "status": "ok",
+      "error": null
+    },
+    {
+      "source": "the-odds-api-NBA",
+      "status": "unavailable",
+      "error": "Licensed provider returned HTTP 401: quota_exhausted"
+    },
+    {
+      "source": "sportsdataio-NBA",
+      "status": "unavailable",
+      "error": "Production data entitlement must be confirmed; scrambled trial data is prohibited"
+    },
+    {
+      "source": "the-odds-api-NFL",
+      "status": "unavailable",
+      "error": "Licensed provider returned HTTP 401: quota_exhausted"
+    },
+    {
+      "source": "sportsdataio-NFL",
+      "status": "unavailable",
+      "error": "Production data entitlement must be confirmed; scrambled trial data is prohibited"
+    },
+    {
+      "source": "the-odds-api-NBA",
+      "status": "unavailable",
+      "error": "Licensed provider returned HTTP 401"
+    },
+    {
+      "source": "sportsdataio-NBA",
+      "status": "unavailable",
+      "error": "Production data entitlement must be confirmed; scrambled trial data is prohibited"
+    },
+    {
+      "source": "the-odds-api-NFL",
+      "status": "unavailable",
+      "error": "Licensed provider returned HTTP 401"
+    },
+    {
+      "source": "sportsdataio-NFL",
+      "status": "unavailable",
+      "error": "Production data entitlement must be confirmed; scrambled trial data is prohibited"
+    },
+    {
+      "source": "the-odds-api-NBA",
+      "status": "unavailable",
+      "error": "Licensed provider returned HTTP 401"
+    },
+    {
+      "source": "sportsdataio-NBA",
+      "status": "unavailable",
+      "error": "Production data entitlement must be confirmed; scrambled trial data is prohibited"
+    },
+    {
+      "source": "the-odds-api-NFL",
+      "status": "unavailable",
+      "error": "Licensed provider returned HTTP 401"
+    },
+    {
+      "source": "sportsdataio-NFL",
+      "status": "unavailable",
+      "error": "Production data entitlement must be confirmed; scrambled trial data is prohibited"
+    }
+  ],
+  "research_error": null,
+  "historical_executable_roi": null,
+  "restart_preserved_models_jobs_shadows_and_halt": true,
+  "retained_after": {
+    "sha256": "6c22899eaed728ba13f5ffc18230a558900040257c86d8fcd89ecd39e3445c4d",
+    "halted": true,
+    "trades": 0
+  },
+  "retained_financial_records_unchanged": true,
+  "status": "passed",
+  "finished_at": "2026-10-28T05:32:31.849234+00:00",
+  "unique_shadow_games": 1,
+  "book_snapshots": 6,
+  "research_schedule_override": {
+    "poll_seconds": 2,
+    "daily_seconds": 60,
+    "review_seconds": 60
+  },
+  "scope_note": "Final run only. Four shadow rows share one game/book; repeated validation cohorts and shared historical games are not independent samples."
+}
