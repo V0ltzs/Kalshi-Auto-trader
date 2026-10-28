@@ -102,9 +102,14 @@ def safety_suite(timeout=120):
 
 def train(request, output, run_safety=True):
     league = request["league"]
+    requested_code = request.get("code_sha256")
+    if requested_code and requested_code != critical_code_sha256():
+        raise DataUnavailable("Training implementation changed after scheduling; request a new experiment")
     config = request["configuration"]
     if league not in {"NFL", "NBA"} or config != configurations(league):
         raise DataUnavailable("Unsupported bounded experiment configuration")
+    if Path(request["input_file"]).stat().st_size > 64 * 1024 * 1024:
+        raise DataUnavailable("Frozen dataset exceeds the bounded 64 MiB training budget")
     raw = Path(request["input_file"]).read_bytes()
     if hashlib.sha256(raw).hexdigest() != request["input_sha256"]:
         raise DataUnavailable("Frozen training input integrity failed")
@@ -112,6 +117,8 @@ def train(request, output, run_safety=True):
     cutoff = datetime.fromisoformat(request["cutoff"])
     if cutoff.tzinfo is None or not games or len({g.game_id for g in games}) != len(games):
         raise DataUnavailable("Unique games and aware training cutoff required")
+    if len(games) > 50000:
+        raise DataUnavailable("Dataset exceeds the bounded 50,000-game budget")
     if any(
         g.league != league or g.status != "final" or g.result_available_at > cutoff or g.starts_at >= cutoff
         for g in games
@@ -154,6 +161,8 @@ def train(request, output, run_safety=True):
         if run_safety
         else {"passed": False, "code_sha256": critical_code_sha256(), "scope": "Not run; cannot promote"}
     )
+    if requested_code and safety["code_sha256"] != requested_code:
+        raise DataUnavailable("Training implementation changed during the experiment")
     output = Path(output)
     output.mkdir(parents=True, exist_ok=True, mode=0o700)
     input_name = request["input_sha256"] + ".games.jsonl"
@@ -278,6 +287,9 @@ def main():
 
         resource.setrlimit(resource.RLIMIT_FSIZE, (256 * 1024 * 1024, 256 * 1024 * 1024))
     request = json.loads(args.request.read_text())
+    if os.name == "posix":
+        cpu_limit = max(10, min(1800, int(request.get("timeout_seconds", 300))))
+        resource.setrlimit(resource.RLIMIT_CPU, (cpu_limit, cpu_limit))
     result = train(request, args.output)
     immutable_file(args.output.parent / "result.json", (json.dumps(result, indent=2) + "\n").encode())
 

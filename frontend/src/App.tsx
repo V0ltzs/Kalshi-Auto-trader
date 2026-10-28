@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import AutonomousPanel from "./AutonomousPanel";
 import ResearchPanel from "./ResearchPanel";
+import LearningPanel from "./LearningPanel";
 import {
   PieChart,
   Pie,
@@ -340,6 +341,7 @@ export default function App() {
         changed={refresh}
       />
       <ResearchPanel />
+      <LearningPanel token={token} request={request} />
       {portfolio && (
         <section
           aria-label="Portfolio"

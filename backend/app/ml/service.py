@@ -109,7 +109,7 @@ class ForecastService:
         self.injuries = {}
         now = utcnow()
         for league in ("NFL", "NBA"):
-            games = self.store.records("game", league)
+            games = [g for g in self.store.records("game", league) if g.observed_at <= now]
             self.games[league] = games
             self.states[league] = state_at(games, league, now)
             for game in games:

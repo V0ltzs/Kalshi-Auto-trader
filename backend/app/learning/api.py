@@ -6,6 +6,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy import select
 
+from ..valuation import aware
 from .schema import ModelEntry, ShadowObservation
 from .shadow import evaluate_ready
 
@@ -90,7 +91,7 @@ def router(service, authorize, forecasts, scanner, respond):
                         "key": r.key,
                         "game_id": r.game_id,
                         "ticker": r.ticker,
-                        "observed_at": r.observed_at,
+                        "observed_at": aware(r.observed_at),
                         "champion_version": r.champion_version,
                         "challenger_version": r.challenger_version,
                         **json.loads(r.payload),

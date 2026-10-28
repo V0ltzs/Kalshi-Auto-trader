@@ -187,3 +187,30 @@ def test_pinned_loader_does_not_follow_changed_active_pointer(tmp_path):
     (tmp_path / "nfl.active.json").write_text(json.dumps({"model_version": "other"}))
     with pytest.raises(DataUnavailable):
         load_model(tmp_path, "NFL", version="../unsafe", metadata_sha256="a" * 64)
+
+
+def test_queue_identity_includes_code_and_champion_generation(queue):
+    q, _ = queue
+    payload = job_payload()
+    payload.update(code_sha256="a" * 64, champion_generation=1)
+    first = q.enqueue("NFL", payload)
+    running = q.claim("fixture")
+    q.finish(running["id"], running["token"], result={})
+    changed = {**payload, "code_sha256": "b" * 64}
+    second = q.enqueue("NFL", changed)
+    assert second["id"] != first["id"]
+    running = q.claim("fixture")
+    q.finish(running["id"], running["token"], result={})
+    third = q.enqueue("NFL", {**changed, "champion_generation": 3})
+    assert third["id"] != second["id"]
+
+
+def test_repeated_graceful_interruptions_do_not_bypass_retry_budget(queue):
+    q, now = queue
+    q.enqueue("NFL", job_payload())
+    for index in range(q.settings.learning_max_attempts):
+        current = q.claim("restarting-worker")
+        result = q.finish(current["id"], current["token"], error_type="Interrupted", interrupted=True)
+        assert result["status"] == ("queued" if index < q.settings.learning_max_attempts - 1 else "failed")
+        now[0] += timedelta(hours=2)
+    assert q.claim("restarted-again") is None

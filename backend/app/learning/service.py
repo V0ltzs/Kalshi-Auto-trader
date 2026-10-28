@@ -7,7 +7,7 @@ import os
 import signal
 import sys
 import uuid
-from datetime import timedelta
+from datetime import datetime, timedelta
 from pathlib import Path
 
 from sqlalchemy import func, select
@@ -17,8 +17,9 @@ from ..sports.types import Game
 from ..valuation import aware
 from .data import freeze, record_observation, snapshot
 from .queue import JobQueue
-from .registry import ModelRegistry
+from .registry import ModelRegistry, critical_code_sha256
 from .schema import (
+    Champion,
     LearningCheckpoint,
     LearningEvent,
     LearningJob,
@@ -59,6 +60,14 @@ def model_summary(meta):
     return summary
 
 
+def feed_timestamp(value):
+    return (
+        aware(datetime.fromisoformat(value.replace("Z", "+00:00")))
+        if isinstance(value, str)
+        else aware(value)
+    )
+
+
 class LearningService:
     def __init__(self, engine, sessions, settings, sports, forecasts, clock=utcnow, refresh_providers=True):
         self.engine, self.sessions, self.settings, self.sports, self.forecasts, self.now = (
@@ -70,6 +79,7 @@ class LearningService:
             clock,
         )
         self.root = Path(settings.research_directory).resolve() / "learning"
+        self.root.mkdir(parents=True, exist_ok=True, mode=0o700)
         self.registry = ModelRegistry(
             engine, sessions, Path(settings.research_directory) / "models", settings.learning_enabled, clock
         )
@@ -174,16 +184,21 @@ class LearningService:
 
     async def loop(self):
         await asyncio.sleep(1)
+        failures = 0
         while self.running:
+            delay = self.settings.learning_poll_seconds
             try:
                 if self.enabled():
                     await self.tick()
+                failures = 0
             except asyncio.CancelledError:
                 raise
             except Exception as exc:
                 self.failure("scheduler", type(exc).__name__)
+                failures += 1
+                delay = max(delay, min(300, 2 ** min(failures, 8)))
             try:
-                await asyncio.wait_for(self.wake.wait(), self.settings.learning_poll_seconds)
+                await asyncio.wait_for(self.wake.wait(), delay)
                 self.wake.clear()
             except TimeoutError:
                 pass
@@ -198,8 +213,9 @@ class LearningService:
                 recent = {f["source"]: f for f in reversed(feeds) if f["status"] == "ok"}
                 if any(
                     name not in recent
-                    or (self.now() - aware(recent[name]["observed_at"])).total_seconds()
-                    >= self.settings.learning_collect_seconds
+                    or not 0
+                    <= (self.now() - feed_timestamp(recent[name]["observed_at"])).total_seconds()
+                    < self.settings.learning_collect_seconds
                     for name in ["public-history-NFL", "public-history-NBA"]
                 ):
                     await self.sports.refresh(include_history=True)
@@ -300,6 +316,7 @@ class LearningService:
             "champion_generation": current["generation"],
             "cutoff": meta["cutoff"],
             "configuration": config,
+            "code_sha256": critical_code_sha256(),
             "game_ids": [g.game_id for g in games],
         }
         job = self.queue.enqueue(league, payload, actor)
@@ -367,6 +384,7 @@ class LearningService:
             "at": self.now().isoformat(),
             "checkpoints": checkpoints,
             "jobs": counts,
+            "analytics": self.analytics_counts(),
             "profitability_supported": False,
             "note": "Daily research summary; historical metrics and forward paired evidence remain distinct",
         }
@@ -387,7 +405,13 @@ class LearningService:
         self.active_job = job
         directory = self.root / "jobs" / job["id"] / job["token"]
         directory.mkdir(parents=True, exist_ok=True, mode=0o700)
-        request = {**payload, "job_id": job["id"], "attempt_token": job["token"], "league": job["league"]}
+        request = {
+            **payload,
+            "job_id": job["id"],
+            "attempt_token": job["token"],
+            "league": job["league"],
+            "timeout_seconds": self.settings.learning_training_timeout_seconds,
+        }
         immutable_file(directory / "request.json", json.dumps(request, sort_keys=True).encode())
         env = dict(os.environ)
         for name in ["CONTROL_TOKEN", "SPORTSDATAIO_API_KEY", "ODDS_API_KEY"]:
@@ -504,7 +528,19 @@ class LearningService:
                     "metadata": model_summary(json.loads(r.metadata_json)),
                     "evidence": json.loads(r.evidence),
                 }
-                for r in s.scalars(select(ModelEntry).order_by(ModelEntry.created_at.desc()).limit(100))
+                for r in s.scalars(
+                    select(ModelEntry)
+                    .where(
+                        ModelEntry.version.in_(
+                            select(ModelEntry.version)
+                            .order_by(ModelEntry.created_at.desc())
+                            .limit(100)
+                            .correlate(None)
+                        )
+                        | ModelEntry.version.in_(select(Champion.version))
+                    )
+                    .order_by(ModelEntry.created_at.desc())
+                )
             ]
             events = [
                 {
@@ -535,6 +571,35 @@ class LearningService:
                 .select_from(LearningEvent)
                 .where(LearningEvent.action == "promotion_recommended")
             )
+            daily = [
+                json.loads(r.payload)
+                for r in s.scalars(
+                    select(LearningReport)
+                    .where(LearningReport.kind == "daily")
+                    .order_by(LearningReport.created_at.desc())
+                    .limit(3650)
+                )
+            ]
+            champion_history = [
+                {
+                    "at": aware(e.at),
+                    "league": e.league,
+                    "version": e.version,
+                    "action": e.action,
+                    "scores": model_summary(json.loads(m.metadata_json))["pooled_metrics"],
+                }
+                for e, m in s.execute(
+                    select(LearningEvent, ModelEntry)
+                    .join(ModelEntry, ModelEntry.version == LearningEvent.version)
+                    .where(
+                        LearningEvent.action.in_(
+                            ["champion_bootstrap", "promotion_approved", "rollback_approved"]
+                        )
+                    )
+                    .order_by(LearningEvent.id.desc())
+                    .limit(1000)
+                )
+            ]
         return {
             "enabled": state.enabled,
             "worker_alive": bool(state.owner and state.lease_until and aware(state.lease_until) > self.now()),
@@ -550,6 +615,8 @@ class LearningService:
             "checkpoints": checkpoints,
             "jobs": jobs,
             "job_totals": totals,
+            "daily_history": daily,
+            "champion_history": champion_history,
             "successful_promotions": promotions,
             "verified_forward_recommendations": recommendations,
             "models": models,
@@ -573,3 +640,18 @@ class LearningService:
             },
             "note": "Research and shadow predictions cannot authorize execution. Pausing research preserves current safe checkpoints; champion approval is always manual.",
         }
+
+    def analytics_counts(self):
+        with self.sessions() as s:
+            return {
+                "successful_promotions": s.scalar(
+                    select(func.count())
+                    .select_from(LearningEvent)
+                    .where(LearningEvent.action == "promotion_approved")
+                ),
+                "shadow_snapshots": s.scalar(select(func.count()).select_from(ShadowObservation)),
+                "paired_model_games": sum(
+                    (json.loads(r.evidence).get("forward_evaluation") or {}).get("games", 0)
+                    for r in s.scalars(select(ModelEntry))
+                ),
+            }

@@ -144,6 +144,12 @@ class ModelRegistry:
                 raise LearningRejected("Stale training attempt cannot publish models")
             if not prepared or len(prepared) > 4:
                 raise LearningRejected("A bounded completed candidate cohort is required")
+            requested_code = json.loads(job.payload).get("code_sha256")
+            if requested_code and (
+                requested_code != critical_code_sha256()
+                or any(meta["safety_checks"]["code_sha256"] != requested_code for _, meta in prepared)
+            ):
+                raise LearningRejected("Training code changed; stale cohort cannot publish")
             registered = []
             for item, meta in prepared:
                 version = item["version"]

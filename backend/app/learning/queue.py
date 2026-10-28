@@ -23,7 +23,14 @@ class JobQueue:
         if league not in {"NFL", "NBA"}:
             raise LearningRejected("NFL or NBA required")
         key = digest(
-            [league, payload["dataset_version"], payload["champion_version"], payload["configuration"]]
+            [
+                league,
+                payload["dataset_version"],
+                payload["champion_version"],
+                payload.get("champion_generation"),
+                payload["configuration"],
+                payload.get("code_sha256"),
+            ]
         )
         with self.tx() as s:
             prior = s.get(LearningJob, key)
@@ -104,11 +111,7 @@ class JobQueue:
                 row.status, row.result, row.completed_at = "completed", json.dumps(result), self.now()
                 row.error = None
             else:
-                row.status = (
-                    "queued"
-                    if interrupted or row.attempts < self.settings.learning_max_attempts
-                    else "failed"
-                )
+                row.status = "queued" if row.attempts < self.settings.learning_max_attempts else "failed"
                 row.error = "Training " + (error_type or "interrupted") + "; see sanitized research history"
                 row.not_before = self.now() + timedelta(seconds=min(3600, 60 * 2 ** max(0, row.attempts - 1)))
                 if row.status == "failed":
@@ -123,10 +126,10 @@ class JobQueue:
             "id": row.id,
             "league": row.league,
             "status": row.status,
-            "created_at": row.created_at.isoformat(),
+            "created_at": aware(row.created_at).isoformat(),
             "attempts": row.attempts,
             "token": row.token,
-            "not_before": row.not_before.isoformat(),
+            "not_before": aware(row.not_before).isoformat(),
             "payload": json.loads(row.payload),
             "error": row.error,
             "result": json.loads(row.result) if row.result else None,

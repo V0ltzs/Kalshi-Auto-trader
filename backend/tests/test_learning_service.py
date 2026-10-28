@@ -360,6 +360,7 @@ def test_challenger_registration_is_atomic_and_does_not_promote(service, phase5_
             token=job["token"],
             result={},
         )
+
     with svc.sessions() as s:
         assert s.scalar(select(func.count()).select_from(ModelEntry)) == 1
     registered = svc.registry.register(
@@ -384,3 +385,108 @@ def test_challenger_registration_is_atomic_and_does_not_promote(service, phase5_
             token=job["token"],
             result={},
         )
+
+
+@pytest.mark.parametrize("serialized", [True, False])
+async def test_public_feed_timestamp_accepts_real_iso_metadata(service, monkeypatch, serialized):
+    from unittest.mock import AsyncMock
+
+    svc = service
+    svc.refresh_providers = True
+    now = utcnow()
+    feeds = [
+        {
+            "source": "public-history-" + league,
+            "status": "ok",
+            "observed_at": now.isoformat() if serialized else now,
+        }
+        for league in ["NFL", "NBA"]
+    ]
+    monkeypatch.setattr(svc.sports.store, "status", lambda: {"feeds": feeds})
+    refresh = AsyncMock(side_effect=AssertionError("Fresh source should not be downloaded again"))
+    monkeypatch.setattr(svc.sports, "refresh", refresh)
+    result = await svc.collect()
+    assert set(result) == {"NFL", "NBA"}
+    refresh.assert_not_called()
+
+
+async def test_shadow_records_use_same_cutoff_and_cannot_authorize_execution(service, ledger, phase5_fitted):
+    from decimal import Decimal as D
+
+    from app.domain import Level, Market
+    from app.sports.types import Game
+
+    svc = service
+    start = utcnow() + timedelta(days=1)
+    game = Game(
+        game_id=canonical_game_id("NFL", start.date(), "DAL", "PHI"),
+        league="NFL",
+        season=start.year,
+        game_date=start.date(),
+        starts_at=start,
+        home_team="PHI",
+        away_team="DAL",
+        status="scheduled",
+        source="SYNTHETIC-ONLY",
+    )
+    svc.sports.store.save("game", [game], "SYNTHETIC-ONLY")
+    svc.forecasts.reload()
+    base = svc.registry.current("NFL")
+    meta, sha = write_test_model(phase5_fitted[0], svc.registry.directory, "nfl-synthetic-shadow")
+    with svc.registry.tx() as s:
+        s.add(
+            ModelEntry(
+                version=meta["model_version"],
+                league="NFL",
+                created_at=utcnow(),
+                status="shadow",
+                metadata_sha256=sha,
+                metadata_json=json.dumps(meta),
+                evidence=json.dumps(
+                    {"champion_version": base["version"], "champion_generation": 1, "recommended": False}
+                ),
+            )
+        )
+    event = "KXNFLGAME-" + start.strftime("%y%b%d").upper() + "DALPHI"
+    market = Market(
+        ticker=event + "-PHI",
+        event_ticker=event,
+        league="NFL",
+        title="SYNTHETIC ONLY",
+        rules="Synthetic fixture rules",
+        rules_verified=True,
+        game_id=game.game_id,
+        outcome_team="PHI",
+        status="active",
+        close_time=start,
+        yes_bid=D(".49"),
+        yes_ask=D(".5"),
+        no_bid=D(".5"),
+        no_ask=D(".51"),
+        yes_asks=[Level(price=D(".5"), quantity=100)],
+        no_asks=[Level(price=D(".51"), quantity=100)],
+        fee_verified=True,
+    )
+    forecast = svc.forecasts.for_game(game, "PHI")
+    ledger.halt()
+    svc.record_shadow(market, forecast, ledger)
+    svc.record_shadow(market, forecast, ledger)
+    with svc.sessions() as s:
+        rows = list(s.scalars(select(ShadowObservation)))
+    assert len(rows) == 1
+    raw = json.loads(rows[0].payload)
+    assert raw["champion"]["timestamp"] == raw["challenger"]["timestamp"]
+    assert not raw["execution_authority"] and not raw["hypothetical_sides"]["yes"]["eligible_at_observation"]
+    assert raw["hypothetical_sides"]["yes"]["ev"] is not None
+    assert ledger.portfolio()["halted"] and not ledger.history()
+
+
+def test_future_observed_schedule_is_not_loaded_for_runtime_forecasts(service):
+    from test_learning_storage import game
+
+    now = utcnow()
+    future = game(now)
+    future.observed_at = now + timedelta(days=1)
+    service.sports.store.save("game", [future], "SYNTHETIC-FUTURE")
+    service.forecasts.reload()
+    assert not service.forecasts.games["NFL"]
