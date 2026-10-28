@@ -1,0 +1,75 @@
+{
+  "checked_at": "2026-10-27T18:14:59.855562+00:00",
+  "live_enabled": false,
+  "credentials_present": {
+    "odds": true,
+    "sportsdataio": true
+  },
+  "sportsdataio_production_access_confirmed": false,
+  "checks": [
+    {
+      "provider": "the-odds-api",
+      "endpoint": "sports index",
+      "status": 200,
+      "records": 87,
+      "explicit_scrambled_records": 0,
+      "injury_status_field_records": 0,
+      "usable_for_production_injuries": false
+    },
+    {
+      "provider": "the-odds-api",
+      "endpoint": "americanfootball_nfl/odds",
+      "status": 401,
+      "error_code": "OUT_OF_USAGE_CREDITS",
+      "usable_for_production_injuries": false
+    },
+    {
+      "provider": "the-odds-api",
+      "endpoint": "basketball_nba/odds",
+      "status": 401,
+      "error_code": "OUT_OF_USAGE_CREDITS",
+      "usable_for_production_injuries": false
+    },
+    {
+      "provider": "sportsdataio",
+      "endpoint": "nfl/Teams",
+      "status": 200,
+      "records": 32,
+      "explicit_scrambled_records": 0,
+      "injury_status_field_records": 0,
+      "usable_for_production_injuries": false
+    },
+    {
+      "provider": "sportsdataio",
+      "endpoint": "nfl/Players",
+      "status": 200,
+      "records": 6253,
+      "explicit_scrambled_records": 0,
+      "injury_status_field_records": 6253,
+      "usable_for_production_injuries": false
+    },
+    {
+      "provider": "sportsdataio",
+      "endpoint": "nba/Teams",
+      "status": 200,
+      "records": 30,
+      "explicit_scrambled_records": 0,
+      "injury_status_field_records": 0,
+      "usable_for_production_injuries": false
+    },
+    {
+      "provider": "sportsdataio",
+      "endpoint": "nba/Players",
+      "status": 200,
+      "records": 522,
+      "explicit_scrambled_records": 0,
+      "injury_status_field_records": 522,
+      "usable_for_production_injuries": false
+    }
+  ],
+  "limitations": [
+    "HTTP 200 or absent scrambling flags do not establish paid nonscrambled entitlement",
+    "Diagnostic player responses are not ingested or used as historical injury/lineup features",
+    "Historical point-in-time injury, lineup and advanced-stat entitlement remains unverified"
+  ]
+}

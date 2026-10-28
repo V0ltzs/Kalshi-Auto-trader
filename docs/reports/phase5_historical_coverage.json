@@ -1,0 +1,161 @@
+{
+  "checked_at": "2026-10-27T18:17:50.667865+00:00",
+  "live_enabled": false,
+  "orders_submitted": 0,
+  "actual_history": {
+    "NFL": {
+      "ticker": "KXNFLGAME-26OCT12BUFLAR-LAR",
+      "archived_endpoint": false,
+      "window_start": "2026-10-12T03:48:50+00:00",
+      "window_end": "2026-10-13T03:48:50+00:00",
+      "candles": 1430,
+      "consistent_close_quote_pairs": 1430,
+      "missing_or_crossed_close_quote_pairs": 0,
+      "first_close_quotes": {
+        "end_period_ts": 1791776940,
+        "yes_bid": "0.6100",
+        "yes_ask": "0.6200",
+        "no_bid": "0.3800",
+        "no_ask": "0.3900",
+        "consistent": true,
+        "displayed_depth": null
+      },
+      "period_minutes": 1,
+      "first_candle_ts": 1791776940,
+      "last_candle_ts": 1791863280,
+      "series_fee_changes": 1,
+      "event_fee_changes": 0,
+      "yes_settlement_value": "0.0000",
+      "fee_at_window_start": {
+        "fee_type": "quadratic_with_maker_fees",
+        "multiplier": "1",
+        "taker_rate": "0.07",
+        "effective_from": "2026-07-08T00:00:00Z",
+        "effective_to": "2026-10-14T00:00:00Z",
+        "source": "https://kalshi.com/docs/kalshi-fee-schedule.pdf#sha256=c326a69f596a11e8f8be2620402d39a8d4823920c21cc97c93a114d862699601",
+        "schedule_verified": true,
+        "event_override_history_complete": true
+      },
+      "fee_document": {
+        "source": "https://kalshi.com/docs/kalshi-fee-schedule.pdf",
+        "sha256": "c326a69f596a11e8f8be2620402d39a8d4823920c21cc97c93a114d862699601",
+        "published_effective_date": "2026-07-07",
+        "effective_from": "2026-07-08T00:00:00Z",
+        "coverage_note": "The document has a date without timezone; coverage starts the next UTC day conservatively",
+        "verified_through_exclusive": "2026-10-14T00:00:00Z",
+        "taker_rate": "0.07",
+        "settlement_fee": "0",
+        "rounding": "PDF prose says centicent; examples use cent ceilings. Paper costs use conservative cent ceilings; actual paid fees unavailable."
+      },
+      "execution_grade_available": false,
+      "net_profit": null,
+      "profitability_supported": false,
+      "missing_execution_evidence": [
+        "Historical displayed order-book depth",
+        "Recorded pregame independent forecasts and feature availability",
+        "Actual paid fees and exact rounding; replay uses conservative schedule costs"
+      ],
+      "coverage": "Actual historical YES bid/ask OHLC and exchange settlement; NO quotes are complementary, not separate outcomes",
+      "evidence": {
+        "market": {
+          "sha256": "1775a0588126488f2f115afff138393a804bd943a6a27608bd0d8edc955fd850",
+          "file": "research/phase5-market-evidence/execution/markets/1775a0588126488f2f115afff138393a804bd943a6a27608bd0d8edc955fd850.json"
+        },
+        "cutoff": {
+          "sha256": "51b7a47d041eb926cde42c6060d9f0befa256344dc8ce3935d977a34a754ecd9",
+          "file": "research/phase5-market-evidence/execution/cutoff/51b7a47d041eb926cde42c6060d9f0befa256344dc8ce3935d977a34a754ecd9.json"
+        },
+        "candles": {
+          "sha256": "22429c61cf10c3891465171e2c272c24ad561e522efa2047084e355d969c0b4a",
+          "file": "research/phase5-market-evidence/execution/candles/22429c61cf10c3891465171e2c272c24ad561e522efa2047084e355d969c0b4a.json"
+        },
+        "series_fees": {
+          "sha256": "ebab73e1e542766e5dc630e291019ee75bbf33cfac32d32a6d0fde5fa6648180",
+          "file": "research/phase5-market-evidence/execution/fees/ebab73e1e542766e5dc630e291019ee75bbf33cfac32d32a6d0fde5fa6648180.json"
+        },
+        "event_fees": {
+          "sha256": "025450b5431730fd9e8f4d5e740971e8bfa107f0e274ef2b53c34ee17e585893",
+          "file": "research/phase5-market-evidence/execution/fees/025450b5431730fd9e8f4d5e740971e8bfa107f0e274ef2b53c34ee17e585893.json"
+        },
+        "settlement": {
+          "sha256": "24ab75813d95058af082b73d4ca6c24a1809b37fa9ae07c5787c086af7ce5d84",
+          "file": "research/phase5-market-evidence/execution/settlements/24ab75813d95058af082b73d4ca6c24a1809b37fa9ae07c5787c086af7ce5d84.json"
+        }
+      }
+    },
+    "NBA": {
+      "ticker": "KXNBAGAME-26JUN13NYKSAS-SAS",
+      "archived_endpoint": true,
+      "window_start": "2026-06-13T03:31:47+00:00",
+      "window_end": "2026-06-14T03:31:47+00:00",
+      "candles": 1440,
+      "consistent_close_quote_pairs": 1440,
+      "missing_or_crossed_close_quote_pairs": 0,
+      "first_close_quotes": {
+        "end_period_ts": 1781321520,
+        "yes_bid": "0.6400",
+        "yes_ask": "0.6500",
+        "no_bid": "0.3500",
+        "no_ask": "0.3600",
+        "consistent": true,
+        "displayed_depth": null
+      },
+      "period_minutes": 1,
+      "first_candle_ts": 1781321520,
+      "last_candle_ts": 1781407860,
+      "series_fee_changes": 0,
+      "event_fee_changes": 0,
+      "yes_settlement_value": "0.0000",
+      "fee_at_window_start": {
+        "schedule_verified": false,
+        "reason": "Quote lies outside verified historical base fee document coverage"
+      },
+      "fee_document": {
+        "source": "https://kalshi.com/docs/kalshi-fee-schedule.pdf",
+        "sha256": "c326a69f596a11e8f8be2620402d39a8d4823920c21cc97c93a114d862699601",
+        "published_effective_date": "2026-07-07",
+        "effective_from": "2026-07-08T00:00:00Z",
+        "coverage_note": "The document has a date without timezone; coverage starts the next UTC day conservatively",
+        "verified_through_exclusive": "2026-10-14T00:00:00Z",
+        "taker_rate": "0.07",
+        "settlement_fee": "0",
+        "rounding": "PDF prose says centicent; examples use cent ceilings. Paper costs use conservative cent ceilings; actual paid fees unavailable."
+      },
+      "execution_grade_available": false,
+      "net_profit": null,
+      "profitability_supported": false,
+      "missing_execution_evidence": [
+        "Historical displayed order-book depth",
+        "Recorded pregame independent forecasts and feature availability",
+        "Actual paid fees and exact rounding; replay uses conservative schedule costs"
+      ],
+      "coverage": "Actual historical YES bid/ask OHLC and exchange settlement; NO quotes are complementary, not separate outcomes",
+      "evidence": {
+        "market": {
+          "sha256": "ba07b1eb467aae341fa3a1e8d77868923c7e617efa0c4e0ade457b06164354a7",
+          "file": "research/phase5-market-evidence/execution/markets/ba07b1eb467aae341fa3a1e8d77868923c7e617efa0c4e0ade457b06164354a7.json"
+        },
+        "cutoff": {
+          "sha256": "25b30cab2244e68b2f3ea06049e687dd6c301216e868f48541ef553925495392",
+          "file": "research/phase5-market-evidence/execution/cutoff/25b30cab2244e68b2f3ea06049e687dd6c301216e868f48541ef553925495392.json"
+        },
+        "candles": {
+          "sha256": "740a928130d5ba0fc4ee410806886e1c1861a5179622e8d54153446c3555c576",
+          "file": "research/phase5-market-evidence/execution/candles/740a928130d5ba0fc4ee410806886e1c1861a5179622e8d54153446c3555c576.json"
+        },
+        "series_fees": {
+          "sha256": "8c2ccdd6434e579465f3c8ac3eefd42b0faf366f9e0b9ea2d3497a25d0af2916",
+          "file": "research/phase5-market-evidence/execution/fees/8c2ccdd6434e579465f3c8ac3eefd42b0faf366f9e0b9ea2d3497a25d0af2916.json"
+        },
+        "event_fees": {
+          "sha256": "06354c2d1b8bf84326942b1839613011ed9bd3effa647154591fcec3ad434cb2",
+          "file": "research/phase5-market-evidence/execution/fees/06354c2d1b8bf84326942b1839613011ed9bd3effa647154591fcec3ad434cb2.json"
+        },
+        "settlement": {
+          "sha256": "87f663a533d376fbebd0b614b182be9fe96e71e2cdc4139fd1a6caf002b30b0c",
+          "file": "research/phase5-market-evidence/execution/settlements/87f663a533d376fbebd0b614b182be9fe96e71e2cdc4139fd1a6caf002b30b0c.json"
+        }
+      }
+    }
+  }
+}

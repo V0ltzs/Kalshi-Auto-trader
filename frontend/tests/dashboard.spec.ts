@@ -1,5 +1,105 @@
 import { test, expect } from "@playwright/test";
 
+test("research dashboard reflects actual restored model metadata and unavailable executable returns", async ({
+  page,
+  request,
+}) => {
+  const response = await request.get("/api/research/observation?days=7");
+  expect(response.ok()).toBeTruthy();
+  const data = await response.json();
+  expect(data.live_enabled).toBe(false);
+  expect(data.profitability_supported).toBe(false);
+  await page.goto("/");
+  const panel = page.getByRole("region", { name: "Model research" });
+  await expect(
+    panel.getByRole("heading", { name: "Model quality & forward observation" }),
+  ).toBeVisible();
+  for (const league of ["NFL", "NBA"]) {
+    const model = data.models.models[league];
+    if (model) {
+      await expect(page.getByTestId(`${league}-research-version`)).toHaveText(
+        model.model_version,
+      );
+      if (model.pooled_metrics)
+        await expect(
+          page.getByTestId(`${league}-research-scores`),
+        ).toContainText(model.pooled_metrics.brier.toFixed(4));
+    } else
+      await expect(
+        panel.getByRole("article", { name: `${league} model research` }),
+      ).toContainText("Model unavailable");
+  }
+  if (data.historical_roi === null)
+    await expect(page.getByTestId("research-historical-roi")).toContainText(
+      "Historical executable ROI: Unavailable",
+    );
+  await page.getByLabel("Research observation window").selectOption("30");
+  await expect(page.getByLabel("Research observation window")).toHaveValue(
+    "30",
+  );
+  if (!data.window_elapsed)
+    await expect(panel).toContainText("Insufficient elapsed history");
+  await panel.screenshot({ path: "/tmp/phase5-research-dashboard.png" });
+});
+
+test("85/90/95 research filters only read observations and never submit or authorize trades", async ({
+  page,
+}) => {
+  const mutations: string[] = [];
+  page.on("request", (req) => {
+    if (req.method() === "POST") mutations.push(req.url());
+  });
+  await page.route("**/api/research/watchlist?**", async (route) => {
+    const url = new URL(route.request().url());
+    const matches = Number(url.searchParams.get("minimum_probability")) <= 0.91;
+    await route.fulfill({
+      json: {
+        observation_only: true,
+        total: matches ? 1 : 0,
+        items: matches
+          ? [
+              {
+                key: "SYNTHETIC-UI-ONLY",
+                ticker: "KXNFLGAME-SYNTHETIC",
+                side: "yes",
+                league: "NFL",
+                market: { title: "SYNTHETIC OBSERVATION" },
+                observed_at: new Date().toISOString(),
+                snapshot_age_seconds: 1,
+                model_version: "SYNTHETIC-ONLY",
+                model_probability: ".91",
+                conservative_probability: ".70",
+                price: ".5",
+                ev: { expected_roi: ".3", fees: ".02" },
+                liquidity: 100,
+                forecast: { validated: true, provisional: true },
+                reasons: [
+                  "Conservative probability below 95%",
+                  "Production injury data unavailable",
+                ],
+                eligible_at_observation: false,
+              },
+            ]
+          : [],
+      },
+    });
+  });
+  await page.goto("/");
+  const panel = page.getByRole("region", { name: "Model research" });
+  await expect(panel).toContainText("SYNTHETIC OBSERVATION");
+  await expect(panel).toContainText("Conservative probability below 95%");
+  await page.getByLabel("Research probability filter").selectOption("0.9");
+  await expect(panel).toContainText("SYNTHETIC OBSERVATION");
+  await page.getByLabel("Research probability filter").selectOption("0.95");
+  await expect(panel).toContainText(
+    "No recorded observations match these filters",
+  );
+  expect(mutations).toEqual([]);
+  await expect(
+    page.getByRole("switch", { name: "Automatic paper trading" }),
+  ).toBeDisabled();
+});
+
 test("paper performance reflects backend values and missing period history", async ({
   page,
   request,
@@ -209,6 +309,12 @@ test("model validation cards use actual backend reports", async ({
     },
   ][];
   for (const [league, model] of models) {
+    const card = page
+      .getByRole("heading", {
+        name: league + " independent model",
+        exact: true,
+      })
+      .locator("..");
     await expect(
       page.getByRole("heading", {
         name: league + " independent model",
@@ -216,17 +322,11 @@ test("model validation cards use actual backend reports", async ({
       }),
     ).toBeVisible();
     await expect(
-      page.getByText(model.model_version, { exact: false }),
+      card.getByText(model.model_version, { exact: false }),
     ).toBeVisible();
     const tail =
       model.walk_forward[model.walk_forward.length - 1].high_probability;
     if (tail) {
-      const card = page
-        .getByRole("heading", {
-          name: league + " independent model",
-          exact: true,
-        })
-        .locator("..");
       await expect(
         card.getByText("90–100% held-out predictions", { exact: true }),
       ).toBeVisible();

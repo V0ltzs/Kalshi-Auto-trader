@@ -1,0 +1,25 @@
+{
+  "clean_directory_and_fresh_python_process": true,
+  "new_cloud_machine_tested": false,
+  "no_database_required_for_frozen_inputs": true,
+  "leagues": {
+    "NFL": {
+      "source_model_version": "nfl-sports-results-v3-20261027T181502-bb2d7e8b27-3eb62c07",
+      "reproduced_model_version": "nfl-sports-results-v3-20261027T181857-bb2d7e8b27-3eb62c07",
+      "same_frozen_input_sha256": true,
+      "same_configuration_sha256": true,
+      "all_heldout_predictions_byte_identical": true,
+      "same_probe_predictions": true,
+      "oos_sha256": "76e8dc7968a5ebc3b9890d708955c55c630a453216dfe7cb6dc8306cc0c52424"
+    },
+    "NBA": {
+      "source_model_version": "nba-sports-results-v3-20261027T181506-4b018d30e8-805fa526",
+      "reproduced_model_version": "nba-sports-results-v3-20261027T181903-4b018d30e8-805fa526",
+      "same_frozen_input_sha256": true,
+      "same_configuration_sha256": true,
+      "all_heldout_predictions_byte_identical": true,
+      "same_probe_predictions": true,
+      "oos_sha256": "d7f9e4c6caac7abaf2bd4c8a8833a89e1377bfd650b541750830c0b06ce73f89"
+    }
+  }
+}

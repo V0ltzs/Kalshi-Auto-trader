@@ -2,7 +2,7 @@
 
 NFL/NBA sports research, independent calibrated win models, and safeguarded paper trading. FastAPI/Python backend; React/TypeScript/Tailwind/Recharts dashboard. **Execution stays in paper mode.** No live order, deposit, withdrawal, or real-account management implementation is present.
 
-The authoritative requirements are [PROJECT_SPECIFICATIONS.md](docs/PROJECT_SPECIFICATIONS.md). Phase 2–3 design is in [PHASE_2_3.md](docs/PHASE_2_3.md); archived probability-tail results and historical replay are in [RESEARCH_EXECUTION.md](docs/RESEARCH_EXECUTION.md). Autonomous paper operation, performance accounting and current limitations are in [PHASE_4.md](docs/PHASE_4.md). See [VALIDATION.md](docs/VALIDATION.md) for executed checks.
+The authoritative requirements are [PROJECT_SPECIFICATIONS.md](docs/PROJECT_SPECIFICATIONS.md). Phase 2–3 design is in [PHASE_2_3.md](docs/PHASE_2_3.md); archived probability-tail results and historical replay are in [RESEARCH_EXECUTION.md](docs/RESEARCH_EXECUTION.md). Autonomous paper operation is in [PHASE_4.md](docs/PHASE_4.md). Current model restoration, comparisons, observation-only watchlists, data limitations and trusted reproduction commands are in [PHASE_5.md](docs/PHASE_5.md). See [VALIDATION.md](docs/VALIDATION.md) for executed checks.
 
 ## Install and start
 
@@ -38,9 +38,9 @@ From repository root:
 
 Ingestion downloads published NFL schedules/results and team statistics from nflverse, and NBA schedules/results/box-score summaries from SportsDataverse. It records source URLs, retrieval times, and SHA-256 digests. The NBA archive includes regular-season/playoff games and upcoming schedules; unresolved placeholders and exhibitions are excluded. Historical final scores are replayed only after their conservatively estimated availability. No historical exchange prices or betting profits are fabricated.
 
-Training builds separate NFL/NBA Elo, logistic regression, XGBoost, and Beta-posterior strength ensembles. Sigmoid calibration, uncertainty estimation, and evaluation use distinct later seasons. Three expanding walk-forward folds report Brier score, log loss, reliability bins, calibration error, and conservative-threshold coverage. Models never use Kalshi prices, sportsbook prices, or an upstream Elo forecast as features.
+Training compares independent NFL/NBA calibrated home-prior, Elo, logistic, histogram gradient boosting, XGBoost and ensemble models. Nested chronological selection, calibration, uncertainty and test seasons report accuracy, Brier, log loss and confidence coverage. Promotion requires credible paired-week improvement over the established ensemble; neither current candidate passed, so established ensembles remain active. Models never use exchange prices, sportsbook prices or upstream forecasts as features.
 
-Model files, immutable version copies, source archives, and provenance are retained under ignored `research/`. They are not committed to Git. Cloud publication can retain them in the prepared snapshot. A fresh checkout can reproduce them with the commands above. After CLI training, restart the backend to load the models; dashboard training reloads them under a lock. Artifact SHA-256 and feature-version checks reject incompatible/corrupted files before deserialization. Load only locally trained artifacts.
+Model files, immutable versions, frozen inputs, held-out predictions and provenance are retained under ignored `research/`, outside Git. Back them up in trusted private storage; do not depend on an ephemeral workspace or unverified snapshot. Use `scripts/model_workflow.py export/restore/verify` with an independently retained SHA-256 and the [restore guide](docs/PHASE_5.md). Frozen-input training needs no account database. Restart after CLI restore/training; dashboard training reloads under a lock. Checksums/version checks reject corrupt or incompatible files but cannot make untrusted pickle safe. Background workers never retrain automatically.
 
 Dashboard controls provide **Refresh sports data**, **Train NFL model**, **Train NBA model**, and **Mark positions**. The model panels show actual backend validation reports. Missing models display an unavailable forecast with zero actionable conservative probability; no exchange-price probability fallback is used.
 
@@ -54,7 +54,7 @@ SPORTSDATAIO_PRODUCTION_ACCESS=false
 ODDS_API_KEY=
 ```
 
-Supply values securely through environment settings or private `.env`. Confirm your production NFL/NBA data entitlement before setting `SPORTSDATAIO_PRODUCTION_ACCESS=true`. Scrambled trial data is rejected. The SportsDataIO adapter reads schedules, team statistics, and player injury fields; The Odds API adapter reads authorized US head-to-head bookmaker odds. Missing or rejected credentials make feeds unavailable and block current-data completeness. On October 27, 2026, The Odds API returned HTTP 401 despite a configured binding; SportsDataIO production entitlement remained unconfirmed. Earlier successful licensed responses are historical validation, not proof of current access.
+Supply values securely through environment settings or private `.env`. Confirm your production NFL/NBA data entitlement before setting `SPORTSDATAIO_PRODUCTION_ACCESS=true`. Scrambled trial data is rejected. The SportsDataIO adapter reads schedules, team statistics, and player injury fields; The Odds API adapter reads authorized US head-to-head bookmaker odds. Missing or rejected credentials make feeds unavailable and block current-data completeness. On October 27, 2026, The Odds API sports index returned HTTP 200, but NFL/NBA odds returned `401 OUT_OF_USAGE_CREDITS`; restore legitimate quota/subscription access. SportsDataIO Teams/Players returned HTTP 200 but production entitlement remained unconfirmed; diagnostic rows were not ingested. Earlier successful licensed responses are historical validation, not proof of current access.
 
 While scanning, configured licensed feeds refresh at most every five minutes. Fresh full-roster coverage is required for both teams; insufficient coverage and unresolved injuries keep forecasts provisional. NBA preseason, spreads, totals, and props remain unmodeled; they require separately trained targets. Current injury/weather/lineup effects are not assigned invented coefficients. Advanced-stat summaries are available for research; the initial trained features use timestamped previous game results, Elo, scoring/defense, wins, rest, home advantage, and Beta strength.
 
@@ -97,7 +97,7 @@ npx prettier --check src tests
 npm test
 ```
 
-Playwright starts missing local services and uses system Chromium when available. Otherwise run `npx playwright install chromium` or set `PLAYWRIGHT_CHROMIUM_EXECUTABLE`. Tests use fixtures explicitly; they never connect a live trading account.
+Playwright starts missing local services and uses system Chromium when available. Otherwise run `npx playwright install chromium` or set `PLAYWRIGHT_CHROMIUM_EXECUTABLE`. Tests use fixtures explicitly; they never connect a live trading account. When the retained ledger must remain untouched, set `DATABASE_URL` and `RESEARCH_DIRECTORY` to separate test paths before `npm test`; Playwright-owned backends inherit those paths.
 
 Optional actual-data checks from repository root, with the backend running for the second command:
 
@@ -116,3 +116,5 @@ The Phase 4 check runs its own backend lifespan without a browser, uses a tempor
 SQLite `paper.db` is ignored. SQLAlchemy adds research, mark, correlation, daily-equity, worker-authority, order-attempt, trade-context, performance, quote-history and outcome tables without changing the Phase 1 financial schema. Initial-schema bootstrap is supported; versioned production migrations remain future work. PostgreSQL uses the installed psycopg driver and financial advisory lock path, but an actual PostgreSQL service has not been validated. Growing archives need disk monitoring and consistent backups; no automated deletion is configured.
 
 Runtime processes must restart after cloud restoration. `.env.example` describes configuration. Python dependencies are frozen in `requirements-lock.txt`; npm uses `frontend/package-lock.json`. Current sources need GitHub/raw GitHub/release assets; licensed feeds and documentation need the SportsDataIO and The Odds API domains listed in the phase report. Each cloud task is isolated: reuse the existing checkout instead of creating another Git worktree.
+
+Phase 5 research adds an observation-only 85/90/95% central-probability watchlist and 7/14/30-day coverage summaries. These filters cannot lower automatic trading gates. Run `scripts/audit_providers.py`, use the trusted `scripts/model_workflow.py` workflow, and see [Phase 5](docs/PHASE_5.md) for execution sensitivity and isolated smoke commands. Current held-out conservative-95% qualifiers and observed smoke ROI qualifiers are zero; historical executable profitability remains unmeasurable.

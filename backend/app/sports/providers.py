@@ -182,7 +182,29 @@ class ProviderClient:
         except httpx.HTTPError:
             raise DataUnavailable("Licensed provider network request failed") from None
         if response.status_code != 200:
-            raise DataUnavailable(f"Licensed provider returned HTTP {response.status_code}")
+            # Provider messages may echo keys or URLs; retain only known error codes.
+            codes = {
+                "MISSING_KEY": "credential_missing",
+                "INVALID_KEY": "credential_invalid",
+                "OUT_OF_USAGE_CREDITS": "quota_exhausted",
+                "NO_ACCESS": "subscription_access_denied",
+            }
+            try:
+                payload = response.json()
+                code = payload.get("error_code") if isinstance(payload, dict) else None
+            except ValueError:
+                code = None
+            if not isinstance(code, str):
+                code = None
+            reason = codes.get(
+                code,
+                "rate_limited"
+                if response.status_code == 429
+                else "access_denied"
+                if response.status_code in {401, 403}
+                else "provider_unavailable",
+            )
+            raise DataUnavailable(f"Licensed provider returned HTTP {response.status_code}: {reason}")
         try:
             data = response.json()
         except ValueError:

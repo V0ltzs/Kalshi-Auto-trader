@@ -1,10 +1,11 @@
 """Browser-independent, bounded, monitored paper jobs; boot always defaults OFF."""
 
 import asyncio
+import json
 
 from sqlalchemy import select
 
-from .database import WorkerHealth
+from .database import Audit, WorkerHealth
 from .operations import structured_log
 from .valuation import aware
 
@@ -54,6 +55,13 @@ class WorkerSuite:
             if error:
                 row.failures += 1
                 row.error = type(error).__name__ + ": verification failed; bounded retry scheduled"
+                session.add(
+                    Audit(
+                        timestamp=self.paper.now(),
+                        action="worker_failure",
+                        detail=json.dumps({"worker": name, "error_type": type(error).__name__}),
+                    )
+                )
             elif phase == "sleeping":
                 row.last_success, row.failures, row.error = self.paper.now(), 0, None
             return row.failures

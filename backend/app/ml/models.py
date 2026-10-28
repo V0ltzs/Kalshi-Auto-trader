@@ -3,6 +3,7 @@
 import hashlib
 import json
 import math
+import re
 import threading
 from datetime import datetime
 from pathlib import Path
@@ -16,7 +17,7 @@ from xgboost import XGBClassifier
 from ..domain import utcnow
 from ..kalshi import DataUnavailable
 from .evaluation import EVALUATION_VERSION, tail_evaluation
-from .features import FEATURES, VERSION, build_samples
+from .features import ADVANCED_FEATURES, ADVANCED_VERSION, FEATURES, VERSION, build_samples
 
 BINS = [0, 0.05, 0.10, 0.20, 0.30, 0.40, 0.50, 0.60, 0.70, 0.80, 0.90, 0.95, 1.000001]
 LOCK = threading.Lock()
@@ -283,19 +284,47 @@ def train_models(games, league, directory: Path, folds=3):
         versioned = directory / meta["model_version"]
         versioned.with_suffix(".joblib").write_bytes(artifact.read_bytes())
         versioned.with_suffix(".json").write_text(json.dumps(meta, indent=2))
+        # An explicit legacy training call deliberately supersedes a new pointer.
+        (directory / (league.lower() + ".active.json")).unlink(missing_ok=True)
         return meta
 
 
 def load_model(directory: Path, league):
     if league not in ("NFL", "NBA"):
         raise DataUnavailable("Unsupported model league")
-    path = directory / f"{league.lower()}.joblib"
     try:
+        pointer = directory / (league.lower() + ".active.json")
+        path = directory / f"{league.lower()}.joblib"
+        if pointer.exists():
+            active = json.loads(pointer.read_text())
+            version = active["model_version"]
+            if not re.fullmatch(r"[a-zA-Z0-9_-]{1,200}", version):
+                raise ValueError("Invalid model version")
+            path = directory / (version + ".joblib")
+            if (
+                hashlib.sha256(path.with_suffix(".json").read_bytes()).hexdigest()
+                != active["metadata_sha256"]
+            ):
+                raise ValueError("Model metadata integrity check failed")
         meta = json.loads(path.with_suffix(".json").read_text())
-    except (OSError, ValueError):
-        raise DataUnavailable("Trained model unavailable") from None
-    if meta.get("feature_version") != VERSION or hashlib.sha256(path.read_bytes()).hexdigest() != meta.get(
-        "artifact_sha256"
-    ):
-        raise DataUnavailable("Model artifact integrity/version check failed")
-    return joblib.load(path), meta
+        schemas = {VERSION: FEATURES, ADVANCED_VERSION: ADVANCED_FEATURES}
+        if (
+            meta.get("league") != league
+            or meta.get("feature_version") not in schemas
+            or meta.get("features") != schemas[meta["feature_version"]]
+            or hashlib.sha256(path.read_bytes()).hexdigest() != meta.get("artifact_sha256")
+            or pointer.exists()
+            and meta.get("model_version") != active["model_version"]
+        ):
+            raise ValueError("Model artifact integrity/version check failed")
+        model = joblib.load(path)  # Trusted locally trained/restored artifacts only.
+        if any(
+            model.metadata.get(k) != meta.get(k)
+            for k in ["league", "model_version", "feature_version", "features"]
+        ):
+            raise ValueError("Serialized model version does not match metadata")
+        return model, meta
+    except (OSError, ValueError, KeyError, TypeError, AttributeError, EOFError):
+        raise DataUnavailable(
+            "Model artifact integrity/version check failed or trained model unavailable"
+        ) from None

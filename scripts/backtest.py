@@ -7,6 +7,7 @@ from pathlib import Path
 
 from app.config import Settings
 from app.database import make_database
+from app.fee_verification import FeeVerifier
 from app.kalshi import KalshiClient
 from app.ml.service import ForecastService
 from app.research.archive import EvidenceArchive
@@ -38,7 +39,9 @@ def main():
 
         async def collect_actual():
             client = KalshiClient(
-                settings.kalshi_base_url, requests_per_second=settings.kalshi_requests_per_second
+                settings.kalshi_base_url,
+                requests_per_second=settings.kalshi_requests_per_second,
+                fee_verifier=FeeVerifier(),
             )
             try:
                 archive = EvidenceArchive(settings.research_directory)

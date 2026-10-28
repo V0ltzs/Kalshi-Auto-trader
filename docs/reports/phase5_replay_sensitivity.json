@@ -1,0 +1,271 @@
+{
+  "checked_at": "2026-10-27T18:21:26.228166+00:00",
+  "live_enabled": false,
+  "mode": "paper",
+  "evidence_mode": "actual-recorded",
+  "coverage": {
+    "recorded_books": 16,
+    "usable_recorded_side_decisions": 16,
+    "recorded_settlements": 0,
+    "gaps": {},
+    "candle_depth_imputed": false,
+    "model_probabilities_imputed": false
+  },
+  "scenarios": [
+    {
+      "latency_ms": 0,
+      "depth_fraction": "1",
+      "max_slippage_per_contract": "0.01",
+      "decisions": 16,
+      "fills": 0,
+      "fees": "0",
+      "settled_trades": 0,
+      "complete_settlement_coverage": false,
+      "net_profit_after_entry_fees": null,
+      "return_on_initial_cash": null,
+      "profitability_supported": false,
+      "rejection_reasons": {
+        "Conservative probability below 95%": 16,
+        "Model is provisional or unvalidated": 16,
+        "Data quality below 90/100": 16,
+        "Net expected ROI below 2%": 16,
+        "Spread unavailable or greater than 3 cents": 6
+      }
+    },
+    {
+      "latency_ms": 0,
+      "depth_fraction": "0.5",
+      "max_slippage_per_contract": "0.01",
+      "decisions": 16,
+      "fills": 0,
+      "fees": "0",
+      "settled_trades": 0,
+      "complete_settlement_coverage": false,
+      "net_profit_after_entry_fees": null,
+      "return_on_initial_cash": null,
+      "profitability_supported": false,
+      "rejection_reasons": {
+        "Conservative probability below 95%": 16,
+        "Model is provisional or unvalidated": 16,
+        "Data quality below 90/100": 16,
+        "Net expected ROI below 2%": 16,
+        "Spread unavailable or greater than 3 cents": 6
+      }
+    },
+    {
+      "latency_ms": 0,
+      "depth_fraction": "0.1",
+      "max_slippage_per_contract": "0.01",
+      "decisions": 16,
+      "fills": 0,
+      "fees": "0",
+      "settled_trades": 0,
+      "complete_settlement_coverage": false,
+      "net_profit_after_entry_fees": null,
+      "return_on_initial_cash": null,
+      "profitability_supported": false,
+      "rejection_reasons": {
+        "Conservative probability below 95%": 16,
+        "Model is provisional or unvalidated": 16,
+        "Data quality below 90/100": 16,
+        "Net expected ROI below 2%": 16,
+        "Spread unavailable or greater than 3 cents": 6
+      }
+    },
+    {
+      "latency_ms": 250,
+      "depth_fraction": "1",
+      "max_slippage_per_contract": "0.01",
+      "decisions": 16,
+      "fills": 0,
+      "fees": "0",
+      "settled_trades": 0,
+      "complete_settlement_coverage": false,
+      "net_profit_after_entry_fees": null,
+      "return_on_initial_cash": null,
+      "profitability_supported": false,
+      "rejection_reasons": {
+        "Conservative probability below 95%": 16,
+        "Model is provisional or unvalidated": 16,
+        "Data quality below 90/100": 16,
+        "Net expected ROI below 2%": 16,
+        "Spread unavailable or greater than 3 cents": 6
+      }
+    },
+    {
+      "latency_ms": 250,
+      "depth_fraction": "0.5",
+      "max_slippage_per_contract": "0.01",
+      "decisions": 16,
+      "fills": 0,
+      "fees": "0",
+      "settled_trades": 0,
+      "complete_settlement_coverage": false,
+      "net_profit_after_entry_fees": null,
+      "return_on_initial_cash": null,
+      "profitability_supported": false,
+      "rejection_reasons": {
+        "Conservative probability below 95%": 16,
+        "Model is provisional or unvalidated": 16,
+        "Data quality below 90/100": 16,
+        "Net expected ROI below 2%": 16,
+        "Spread unavailable or greater than 3 cents": 6
+      }
+    },
+    {
+      "latency_ms": 250,
+      "depth_fraction": "0.1",
+      "max_slippage_per_contract": "0.01",
+      "decisions": 16,
+      "fills": 0,
+      "fees": "0",
+      "settled_trades": 0,
+      "complete_settlement_coverage": false,
+      "net_profit_after_entry_fees": null,
+      "return_on_initial_cash": null,
+      "profitability_supported": false,
+      "rejection_reasons": {
+        "Conservative probability below 95%": 16,
+        "Model is provisional or unvalidated": 16,
+        "Data quality below 90/100": 16,
+        "Net expected ROI below 2%": 16,
+        "Spread unavailable or greater than 3 cents": 6
+      }
+    },
+    {
+      "latency_ms": 1000,
+      "depth_fraction": "1",
+      "max_slippage_per_contract": "0.01",
+      "decisions": 16,
+      "fills": 0,
+      "fees": "0",
+      "settled_trades": 0,
+      "complete_settlement_coverage": false,
+      "net_profit_after_entry_fees": null,
+      "return_on_initial_cash": null,
+      "profitability_supported": false,
+      "rejection_reasons": {
+        "Conservative probability below 95%": 16,
+        "Model is provisional or unvalidated": 16,
+        "Data quality below 90/100": 16,
+        "Net expected ROI below 2%": 16,
+        "Spread unavailable or greater than 3 cents": 6
+      }
+    },
+    {
+      "latency_ms": 1000,
+      "depth_fraction": "0.5",
+      "max_slippage_per_contract": "0.01",
+      "decisions": 16,
+      "fills": 0,
+      "fees": "0",
+      "settled_trades": 0,
+      "complete_settlement_coverage": false,
+      "net_profit_after_entry_fees": null,
+      "return_on_initial_cash": null,
+      "profitability_supported": false,
+      "rejection_reasons": {
+        "Conservative probability below 95%": 16,
+        "Model is provisional or unvalidated": 16,
+        "Data quality below 90/100": 16,
+        "Net expected ROI below 2%": 16,
+        "Spread unavailable or greater than 3 cents": 6
+      }
+    },
+    {
+      "latency_ms": 1000,
+      "depth_fraction": "0.1",
+      "max_slippage_per_contract": "0.01",
+      "decisions": 16,
+      "fills": 0,
+      "fees": "0",
+      "settled_trades": 0,
+      "complete_settlement_coverage": false,
+      "net_profit_after_entry_fees": null,
+      "return_on_initial_cash": null,
+      "profitability_supported": false,
+      "rejection_reasons": {
+        "Conservative probability below 95%": 16,
+        "Model is provisional or unvalidated": 16,
+        "Data quality below 90/100": 16,
+        "Net expected ROI below 2%": 16,
+        "Spread unavailable or greater than 3 cents": 6
+      }
+    },
+    {
+      "latency_ms": 3000,
+      "depth_fraction": "1",
+      "max_slippage_per_contract": "0.01",
+      "decisions": 16,
+      "fills": 0,
+      "fees": "0",
+      "settled_trades": 0,
+      "complete_settlement_coverage": false,
+      "net_profit_after_entry_fees": null,
+      "return_on_initial_cash": null,
+      "profitability_supported": false,
+      "rejection_reasons": {
+        "Conservative probability below 95%": 16,
+        "Model is provisional or unvalidated": 16,
+        "Data quality below 90/100": 16,
+        "Net expected ROI below 2%": 16,
+        "Spread unavailable or greater than 3 cents": 6
+      }
+    },
+    {
+      "latency_ms": 3000,
+      "depth_fraction": "0.5",
+      "max_slippage_per_contract": "0.01",
+      "decisions": 16,
+      "fills": 0,
+      "fees": "0",
+      "settled_trades": 0,
+      "complete_settlement_coverage": false,
+      "net_profit_after_entry_fees": null,
+      "return_on_initial_cash": null,
+      "profitability_supported": false,
+      "rejection_reasons": {
+        "Conservative probability below 95%": 16,
+        "Model is provisional or unvalidated": 16,
+        "Data quality below 90/100": 16,
+        "Net expected ROI below 2%": 16,
+        "Spread unavailable or greater than 3 cents": 6
+      }
+    },
+    {
+      "latency_ms": 3000,
+      "depth_fraction": "0.1",
+      "max_slippage_per_contract": "0.01",
+      "decisions": 16,
+      "fills": 0,
+      "fees": "0",
+      "settled_trades": 0,
+      "complete_settlement_coverage": false,
+      "net_profit_after_entry_fees": null,
+      "return_on_initial_cash": null,
+      "profitability_supported": false,
+      "rejection_reasons": {
+        "Conservative probability below 95%": 16,
+        "Model is provisional or unvalidated": 16,
+        "Data quality below 90/100": 16,
+        "Net expected ROI below 2%": 16,
+        "Spread unavailable or greater than 3 cents": 6
+      }
+    }
+  ],
+  "profitability_supported": false,
+  "baseline": {
+    "strategy": "no trade",
+    "return_on_initial_cash": "0",
+    "interpretation": "Reference only, not observed strategy profitability"
+  },
+  "limits": [
+    "95% conservative probability, 2% net ROI and original capital/risk gates remain fixed in every scenario",
+    "Latency uses only actually recorded arrival-time prices; missing snapshots are never interpolated",
+    "Depth stress only reduces displayed executable contracts; queue and hidden cancellations are unknown",
+    "Fees use archived verified schedules and conservative cent rounding; actual account paid fees unavailable",
+    "No complete settlement coverage or no fills means historical net profit and ROI are unavailable",
+    "This short recording cannot establish multi-season executable profitability"
+  ],
+  "full_local_report_sha256": "1bfb9a04734027fac6f4683d76da5cc80f2c5327e1f2998d8967fec7dc3ee5ad"
+}

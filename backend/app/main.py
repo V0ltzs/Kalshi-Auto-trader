@@ -18,6 +18,7 @@ from .ml.service import ForecastService
 from .operations import BotController
 from .paper import PaperEngine, RiskRejected
 from .performance import PerformanceService
+from .research.observation import ObservationService
 from .scanner import Scanner
 from .settlement import SettlementService
 from .sports.service import SportsService
@@ -76,6 +77,7 @@ def create_app(settings: Settings | None = None, client=None):
     app.state.paper, app.state.scanner = paper, scanner
     app.state.sports, app.state.forecasts = sports, forecasts
     app.state.controller, app.state.execution, app.state.workers = controller, execution, workers
+    observation = ObservationService(paper, forecasts, sports, workers)
 
     def authorize(authorization: str | None = Header(default=None)):
         if len(settings.control_token) < 24:
@@ -378,6 +380,30 @@ def create_app(settings: Settings | None = None, client=None):
                 },
             }
         )
+
+    @app.get("/api/research/observation")
+    def observation_status(days: int = Query(default=7)):
+        try:
+            return respond(observation.report(days))
+        except ValueError:
+            raise HTTPException(422, "7, 14 or 30 days required") from None
+
+    @app.get("/api/research/watchlist")
+    def research_watchlist(
+        minimum_probability: float = 0.85,
+        league: str = "ALL",
+        sort: str = "probability",
+        search: str = "",
+        rejection: str = "ALL",
+        offset: int = Query(default=0, ge=0),
+        limit: int = Query(default=100, ge=1, le=200),
+    ):
+        try:
+            return respond(
+                observation.watchlist(minimum_probability, league, sort, search, rejection, offset, limit)
+            )
+        except ValueError:
+            raise HTTPException(422, "Invalid research watchlist filters") from None
 
     @app.post("/api/research/refresh", dependencies=[Depends(authorize)])
     async def refresh_research():

@@ -1,0 +1,4444 @@
+{
+  "models": {
+    "NFL": {
+      "league": "NFL",
+      "model_version": "nfl-sports-results-v3-20261027T181502-bb2d7e8b27-3eb62c07",
+      "feature_version": "sports-results-v3",
+      "selected_family": "legacy_ensemble",
+      "active_features": [
+        "elo_difference",
+        "recent_margin_difference",
+        "recent_scoring_difference",
+        "recent_defense_difference",
+        "recent_win_rate_difference",
+        "rest_difference",
+        "home_advantage",
+        "experience",
+        "bayesian_strength_difference"
+      ],
+      "validated": true,
+      "trained_at": "2026-10-27T18:15:02.601517+00:00",
+      "labels_available_through": "2025-02-10T05:30:00+00:00",
+      "dataset_sha256": "bb2d7e8b270d37572abaf1f0c08dde007384966e78fe1da989684107a7689f11",
+      "configuration_sha256": "3eb62c074963df6f6d19494bf9374913d8e98a95e2e8cab227ef551e23799814",
+      "configuration": {
+        "training_version": "nested-walk-forward-v1",
+        "feature_version": "sports-results-v3",
+        "features": [
+          "elo_difference",
+          "recent_margin_difference",
+          "recent_scoring_difference",
+          "recent_defense_difference",
+          "recent_win_rate_difference",
+          "rest_difference",
+          "home_advantage",
+          "experience",
+          "bayesian_strength_difference",
+          "recent_5_margin_difference",
+          "back_to_back_difference",
+          "opponent_rating_difference",
+          "schedule_games_7d_difference"
+        ],
+        "families": [
+          "home_prior",
+          "elo",
+          "logistic",
+          "hist_gradient",
+          "xgboost",
+          "legacy_ensemble",
+          "ensemble"
+        ],
+        "seed": 42,
+        "folds": 3,
+        "minimum_season_games": 200,
+        "as_of": "2026-10-27T18:15:00.687937+00:00",
+        "selection": "Inner chronological calibration + validation; one-standard-error Brier rule, fixed complexity order",
+        "promotion": "Require paired-week Brier improvement at 95% and lower log loss versus the established legacy ensemble; otherwise retain legacy",
+        "uncertainty": "Separate later season; one target/game/bin, >=100 games and >=10 week clusters; 13-bin Bonferroni exact bounds widened by week bootstrap",
+        "hyperparameters": {
+          "logistic_C": 0.5,
+          "xgboost_estimators": 90,
+          "xgboost_depth": 3,
+          "xgboost_learning_rate": 0.05,
+          "hist_iter": 100,
+          "hist_leaf_nodes": 7,
+          "hist_l2": 10,
+          "calibrator_C": 1
+        }
+      },
+      "implementation_sha256": "00f3df76759b60e1b445e1f36340133915abd139eb6578d28d9c73021d1c0d76",
+      "artifact_sha256": "87d3cce01108b450db8223fc1e3699f4b025c192bd894106d6be95878408d3ec",
+      "environment": {
+        "python": "3.12.14",
+        "numpy": "2.5.4",
+        "scipy": "1.18.1",
+        "scikit-learn": "1.9.1",
+        "xgboost": "3.4.1",
+        "joblib": "1.6.0"
+      },
+      "dataset_provenance": {
+        "source": "Normalized public SportsRecord games; frozen inputs are included in the model bundle",
+        "feeds": []
+      },
+      "training_input": {
+        "file": "nfl-sports-results-v3-20261027T181502-bb2d7e8b27-3eb62c07.games.jsonl",
+        "sha256": "bb2d7e8b270d37572abaf1f0c08dde007384966e78fe1da989684107a7689f11",
+        "games": 7383
+      },
+      "oos_predictions": {
+        "file": "nfl-sports-results-v3-20261027T181502-bb2d7e8b27-3eb62c07.oos.jsonl",
+        "sha256": "76e8dc7968a5ebc3b9890d708955c55c630a453216dfe7cb6dc8306cc0c52424",
+        "rows": 1710,
+        "provenance": "Retrospective nested chronological evaluation; no execution prices"
+      },
+      "known_limits": [
+        "Retrospective archives; label availability imputed, not historical live receipt times",
+        "No point-in-time injury, lineup, quarterback, efficiency, travel or weather feature history is available; these inputs are not fabricated",
+        "Current-data completeness still gates every forecast",
+        "Held-out seasons use distinct expanding models; pooled scores evaluate the procedure, not one fixed model",
+        "No transaction-cost profitability is inferable without actual executable quotes, fees, liquidity and forward model versions"
+      ],
+      "probability_ranges": {
+        "selection": "One highest-probability team per game, selected without outcome labels",
+        "unique_games": 855,
+        "bins": [
+          {
+            "low": 0.5,
+            "high": 0.6,
+            "games": 421,
+            "wins": 231,
+            "losses": 190,
+            "mean_probability": 0.5506056729319365,
+            "observed_win_rate": 0.5486935866983373,
+            "calibration_gap": -0.001912086233599175,
+            "brier": 0.2462159267220722,
+            "log_loss": 0.6855528966248118,
+            "exact_binomial_95": {
+              "lower": 0.49977090076322594,
+              "upper": 0.5969272485321735,
+              "one_sided_lower": 0.5074513603814677
+            },
+            "calendar_week_clusters": 66,
+            "week_bootstrap_calibration_gap_95": [
+              -0.05598835148034307,
+              0.057596340289630246
+            ],
+            "sparse": false,
+            "supports_95_percent_win_rate": false
+          },
+          {
+            "low": 0.6,
+            "high": 0.7,
+            "games": 276,
+            "wins": 195,
+            "losses": 81,
+            "mean_probability": 0.6455308045898522,
+            "observed_win_rate": 0.7065217391304348,
+            "calibration_gap": 0.060990934540582575,
+            "brier": 0.21373975775081178,
+            "log_loss": 0.6194241616120949,
+            "exact_binomial_95": {
+              "lower": 0.6489683953034544,
+              "upper": 0.7595775096767017,
+              "one_sided_lower": 0.6581012403321614
+            },
+            "calendar_week_clusters": 63,
+            "week_bootstrap_calibration_gap_95": [
+              0.01808699648655076,
+              0.10239200362583725
+            ],
+            "sparse": false,
+            "supports_95_percent_win_rate": false
+          },
+          {
+            "low": 0.7,
+            "high": 0.8,
+            "games": 132,
+            "wins": 94,
+            "losses": 38,
+            "mean_probability": 0.7422671606646837,
+            "observed_win_rate": 0.7121212121212122,
+            "calibration_gap": -0.030145948543471524,
+            "brier": 0.20666891719034994,
+            "log_loss": 0.6045620045811916,
+            "exact_binomial_95": {
+              "lower": 0.6269076796638976,
+              "upper": 0.7875550346463523,
+              "one_sided_lower": 0.6403191039961678
+            },
+            "calendar_week_clusters": 52,
+            "week_bootstrap_calibration_gap_95": [
+              -0.10786206325207229,
+              0.042426840795467734
+            ],
+            "sparse": false,
+            "supports_95_percent_win_rate": false
+          },
+          {
+            "low": 0.8,
+            "high": 0.85,
+            "games": 19,
+            "wins": 18,
+            "losses": 1,
+            "mean_probability": 0.8267421990724614,
+            "observed_win_rate": 0.9473684210526315,
+            "calibration_gap": 0.12062622198017015,
+            "brier": 0.06661992435454524,
+            "log_loss": 0.2800298917377371,
+            "exact_binomial_95": {
+              "lower": 0.7397193458047858,
+              "upper": 0.9986683711958205,
+              "one_sided_lower": 0.773625750727622
+            },
+            "calendar_week_clusters": 16,
+            "week_bootstrap_calibration_gap_95": [
+              -0.004859868672540795,
+              0.17887134996038928
+            ],
+            "sparse": true,
+            "supports_95_percent_win_rate": false
+          },
+          {
+            "low": 0.85,
+            "high": 0.9,
+            "games": 1,
+            "wins": 1,
+            "losses": 0,
+            "mean_probability": 0.8599676776192214,
+            "observed_win_rate": 1.0,
+            "calibration_gap": 0.14003232238077856,
+            "brier": 0.019609051311354295,
+            "log_loss": 0.15086047460458202,
+            "exact_binomial_95": {
+              "lower": 0.025,
+              "upper": 1.0,
+              "one_sided_lower": 0.05
+            },
+            "calendar_week_clusters": 1,
+            "week_bootstrap_calibration_gap_95": null,
+            "sparse": true,
+            "supports_95_percent_win_rate": false
+          },
+          {
+            "low": 0.9,
+            "high": 0.95,
+            "games": 0,
+            "wins": 0,
+            "losses": 0,
+            "mean_probability": null,
+            "observed_win_rate": null,
+            "calibration_gap": null,
+            "brier": null,
+            "log_loss": null,
+            "exact_binomial_95": {
+              "lower": 0.0,
+              "upper": 1.0,
+              "one_sided_lower": 0.0
+            },
+            "calendar_week_clusters": 0,
+            "week_bootstrap_calibration_gap_95": null,
+            "sparse": true,
+            "supports_95_percent_win_rate": false
+          },
+          {
+            "low": 0.95,
+            "high": 1.0,
+            "games": 0,
+            "wins": 0,
+            "losses": 0,
+            "mean_probability": null,
+            "observed_win_rate": null,
+            "calibration_gap": null,
+            "brier": null,
+            "log_loss": null,
+            "exact_binomial_95": {
+              "lower": 0.0,
+              "upper": 1.0,
+              "one_sided_lower": 0.0
+            },
+            "calendar_week_clusters": 0,
+            "week_bootstrap_calibration_gap_95": null,
+            "sparse": true,
+            "supports_95_percent_win_rate": false
+          }
+        ],
+        "below_50": 6,
+        "thresholds": [
+          {
+            "minimum_probability": 0.85,
+            "games": 1,
+            "wins": 1,
+            "losses": 0,
+            "mean_probability": 0.8599676776192214,
+            "observed_win_rate": 1.0,
+            "calibration_gap": 0.14003232238077856,
+            "brier": 0.019609051311354295,
+            "log_loss": 0.15086047460458202,
+            "exact_binomial_95": {
+              "lower": 0.025,
+              "upper": 1.0,
+              "one_sided_lower": 0.05
+            },
+            "calendar_week_clusters": 1,
+            "week_bootstrap_calibration_gap_95": null,
+            "sparse": true,
+            "supports_95_percent_win_rate": false
+          },
+          {
+            "minimum_probability": 0.9,
+            "games": 0,
+            "wins": 0,
+            "losses": 0,
+            "mean_probability": null,
+            "observed_win_rate": null,
+            "calibration_gap": null,
+            "brier": null,
+            "log_loss": null,
+            "exact_binomial_95": {
+              "lower": 0.0,
+              "upper": 1.0,
+              "one_sided_lower": 0.0
+            },
+            "calendar_week_clusters": 0,
+            "week_bootstrap_calibration_gap_95": null,
+            "sparse": true,
+            "supports_95_percent_win_rate": false
+          },
+          {
+            "minimum_probability": 0.95,
+            "games": 0,
+            "wins": 0,
+            "losses": 0,
+            "mean_probability": null,
+            "observed_win_rate": null,
+            "calibration_gap": null,
+            "brier": null,
+            "log_loss": null,
+            "exact_binomial_95": {
+              "lower": 0.0,
+              "upper": 1.0,
+              "one_sided_lower": 0.0
+            },
+            "calendar_week_clusters": 0,
+            "week_bootstrap_calibration_gap_95": null,
+            "sparse": true,
+            "supports_95_percent_win_rate": false
+          }
+        ],
+        "by_season": [
+          {
+            "season": 2023,
+            "games": 285,
+            "wins": 175,
+            "losses": 110,
+            "mean_probability": 0.605839052019361,
+            "observed_win_rate": 0.6140350877192983,
+            "calibration_gap": 0.00819603569993732,
+            "brier": 0.2293455058706775,
+            "log_loss": 0.6507432272127116,
+            "exact_binomial_95": {
+              "lower": 0.5548127911218772,
+              "upper": 0.6708598232335738,
+              "one_sided_lower": 0.564119516792077
+            },
+            "calendar_week_clusters": 22,
+            "week_bootstrap_calibration_gap_95": [
+              -0.037508378233452086,
+              0.05121382453631389
+            ],
+            "sparse": false,
+            "supports_95_percent_win_rate": false
+          },
+          {
+            "season": 2024,
+            "games": 285,
+            "wins": 189,
+            "losses": 96,
+            "mean_probability": 0.6140533739840146,
+            "observed_win_rate": 0.6631578947368421,
+            "calibration_gap": 0.04910452075282745,
+            "brier": 0.2191489277065437,
+            "log_loss": 0.6286355446142572,
+            "exact_binomial_95": {
+              "lower": 0.6050501694445629,
+              "upper": 0.7178313606665208,
+              "one_sided_lower": 0.6142298280085526
+            },
+            "calendar_week_clusters": 22,
+            "week_bootstrap_calibration_gap_95": [
+              -0.004791315154657205,
+              0.10428636069334933
+            ],
+            "sparse": false,
+            "supports_95_percent_win_rate": false
+          },
+          {
+            "season": 2025,
+            "games": 285,
+            "wins": 178,
+            "losses": 107,
+            "mean_probability": 0.6309923826807456,
+            "observed_win_rate": 0.624561403508772,
+            "calibration_gap": -0.006430979171973661,
+            "brier": 0.2277155976415792,
+            "log_loss": 0.6470125496037117,
+            "exact_binomial_95": {
+              "lower": 0.5655257926328947,
+              "upper": 0.6809776096582936,
+              "one_sided_lower": 0.5748135892415815
+            },
+            "calendar_week_clusters": 22,
+            "week_bootstrap_calibration_gap_95": [
+              -0.06308010433387524,
+              0.05196972048932948
+            ],
+            "sparse": false,
+            "supports_95_percent_win_rate": false
+          }
+        ],
+        "by_team": [
+          {
+            "team": "ARI",
+            "games": 11,
+            "wins": 3,
+            "losses": 8,
+            "mean_probability": 0.5954679865216435,
+            "observed_win_rate": 0.2727272727272727,
+            "calibration_gap": -0.32274071379437075,
+            "brier": 0.28046336841971936,
+            "log_loss": 0.757581768694722,
+            "exact_binomial_95": {
+              "lower": 0.06021773417290665,
+              "upper": 0.6097425595724212,
+              "one_sided_lower": 0.07882004566602895
+            },
+            "calendar_week_clusters": 11,
+            "week_bootstrap_calibration_gap_95": [
+              -0.5527094508414828,
+              -0.05322900635933299
+            ],
+            "sparse": true,
+            "supports_95_percent_win_rate": false
+          },
+          {
+            "team": "ATL",
+            "games": 20,
+            "wins": 7,
+            "losses": 13,
+            "mean_probability": 0.5696841610709706,
+            "observed_win_rate": 0.35,
+            "calibration_gap": -0.21968416107097066,
+            "brier": 0.25952321933841266,
+            "log_loss": 0.7129682754327347,
+            "exact_binomial_95": {
+              "lower": 0.15390920478454118,
+              "upper": 0.5921885345328282,
+              "one_sided_lower": 0.17731091757444914
+            },
+            "calendar_week_clusters": 20,
+            "week_bootstrap_calibration_gap_95": [
+              -0.4094098144550862,
+              -0.01466838293652771
+            ],
+            "sparse": true,
+            "supports_95_percent_win_rate": false
+          },
+          {
+            "team": "BAL",
+            "games": 46,
+            "wins": 30,
+            "losses": 16,
+            "mean_probability": 0.6354022392889422,
+            "observed_win_rate": 0.6521739130434783,
+            "calibration_gap": 0.01677167375453603,
+            "brier": 0.23340913439242458,
+            "log_loss": 0.6573761937200379,
+            "exact_binomial_95": {
+              "lower": 0.4975099493270364,
+              "upper": 0.7864564457484946,
+              "one_sided_lower": 0.5207816020549316
+            },
+            "calendar_week_clusters": 43,
+            "week_bootstrap_calibration_gap_95": [
+              -0.11739379691394185,
+              0.14928847468473413
+            ],
+            "sparse": true,
+            "supports_95_percent_win_rate": false
+          },
+          {
+            "team": "BUF",
+            "games": 50,
+            "wins": 37,
+            "losses": 13,
+            "mean_probability": 0.676058180503349,
+            "observed_win_rate": 0.74,
+            "calibration_gap": 0.06394181949665101,
+            "brier": 0.19538178660692956,
+            "log_loss": 0.5782618733296259,
+            "exact_binomial_95": {
+              "lower": 0.5965523212719342,
+              "upper": 0.8536994156034454,
+              "one_sided_lower": 0.6187364440267683
+            },
+            "calendar_week_clusters": 43,
+            "week_bootstrap_calibration_gap_95": [
+              -0.05021831426919117,
+              0.16781227392455242
+            ],
+            "sparse": true,
+            "supports_95_percent_win_rate": false
+          },
+          {
+            "team": "CAR",
+            "games": 4,
+            "wins": 1,
+            "losses": 3,
+            "mean_probability": 0.5618764440307835,
+            "observed_win_rate": 0.25,
+            "calibration_gap": -0.3118764440307835,
+            "brier": 0.2882197229827995,
+            "log_loss": 0.7711214668337791,
+            "exact_binomial_95": {
+              "lower": 0.006309463209709866,
+              "upper": 0.8058795503167565,
+              "one_sided_lower": 0.012741455098566194
+            },
+            "calendar_week_clusters": 4,
+            "week_bootstrap_calibration_gap_95": null,
+            "sparse": true,
+            "supports_95_percent_win_rate": false
+          },
+          {
+            "team": "CHI",
+            "games": 13,
+            "wins": 9,
+            "losses": 4,
+            "mean_probability": 0.5845357449939708,
+            "observed_win_rate": 0.6923076923076923,
+            "calibration_gap": 0.10777194731372153,
+            "brier": 0.21270113078611658,
+            "log_loss": 0.6156845287822613,
+            "exact_binomial_95": {
+              "lower": 0.3857383382492956,
+              "upper": 0.9090796054279033,
+              "one_sided_lower": 0.4273806605917876
+            },
+            "calendar_week_clusters": 13,
+            "week_bootstrap_calibration_gap_95": [
+              -0.1362426703435529,
+              0.34040848773636656
+            ],
+            "sparse": true,
+            "supports_95_percent_win_rate": false
+          },
+          {
+            "team": "CIN",
+            "games": 32,
+            "wins": 18,
+            "losses": 14,
+            "mean_probability": 0.616215330722472,
+            "observed_win_rate": 0.5625,
+            "calibration_gap": -0.05371533072247203,
+            "brier": 0.26512005784158377,
+            "log_loss": 0.7290951280050342,
+            "exact_binomial_95": {
+              "lower": 0.37662573159009394,
+              "upper": 0.7363618755890153,
+              "one_sided_lower": 0.4031683844791212
+            },
+            "calendar_week_clusters": 28,
+            "week_bootstrap_calibration_gap_95": [
+              -0.21310018493015784,
+              0.10727873172043158
+            ],
+            "sparse": true,
+            "supports_95_percent_win_rate": false
+          },
+          {
+            "team": "CLE",
+            "games": 14,
+            "wins": 8,
+            "losses": 6,
+            "mean_probability": 0.5918870343366659,
+            "observed_win_rate": 0.5714285714285714,
+            "calibration_gap": -0.0204584629080945,
+            "brier": 0.24599365185860914,
+            "log_loss": 0.6851963936953803,
+            "exact_binomial_95": {
+              "lower": 0.28860940003830743,
+              "upper": 0.8233889100178821,
+              "one_sided_lower": 0.325028481603775
+            },
+            "calendar_week_clusters": 14,
+            "week_bootstrap_calibration_gap_95": [
+              -0.30144447021006004,
+              0.23360479253237174
+            ],
+            "sparse": true,
+            "supports_95_percent_win_rate": false
+          },
+          {
+            "team": "DAL",
+            "games": 36,
+            "wins": 20,
+            "losses": 16,
+            "mean_probability": 0.6157860249551212,
+            "observed_win_rate": 0.5555555555555556,
+            "calibration_gap": -0.06023046939956567,
+            "brier": 0.2236521659282213,
+            "log_loss": 0.6358371749129222,
+            "exact_binomial_95": {
+              "lower": 0.3809767940893837,
+              "upper": 0.7206458080331524,
+              "one_sided_lower": 0.4060947772237099
+            },
+            "calendar_week_clusters": 31,
+            "week_bootstrap_calibration_gap_95": [
+              -0.19837267222207797,
+              0.08010454197876483
+            ],
+            "sparse": true,
+            "supports_95_percent_win_rate": false
+          },
+          {
+            "team": "DEN",
+            "games": 24,
+            "wins": 19,
+            "losses": 5,
+            "mean_probability": 0.6117277979531454,
+            "observed_win_rate": 0.7916666666666666,
+            "calibration_gap": 0.17993886871352127,
+            "brier": 0.18972952014000757,
+            "log_loss": 0.5644863373063728,
+            "exact_binomial_95": {
+              "lower": 0.5784871563627474,
+              "upper": 0.928681382801945,
+              "one_sided_lower": 0.6108606526401017
+            },
+            "calendar_week_clusters": 22,
+            "week_bootstrap_calibration_gap_95": [
+              0.021649327853878984,
+              0.31709794278218906
+            ],
+            "sparse": true,
+            "supports_95_percent_win_rate": false
+          },
+          {
+            "team": "DET",
+            "games": 41,
+            "wins": 29,
+            "losses": 12,
+            "mean_probability": 0.645441065686225,
+            "observed_win_rate": 0.7073170731707317,
+            "calibration_gap": 0.06187600748450672,
+            "brier": 0.19823582767382975,
+            "log_loss": 0.582302191212659,
+            "exact_binomial_95": {
+              "lower": 0.5446260168346366,
+              "upper": 0.8387014302856923,
+              "one_sided_lower": 0.5693483568658448
+            },
+            "calendar_week_clusters": 38,
+            "week_bootstrap_calibration_gap_95": [
+              -0.08091743649182992,
+              0.193697570776367
+            ],
+            "sparse": true,
+            "supports_95_percent_win_rate": false
+          },
+          {
+            "team": "GB",
+            "games": 39,
+            "wins": 23,
+            "losses": 16,
+            "mean_probability": 0.6100947946350731,
+            "observed_win_rate": 0.5897435897435898,
+            "calibration_gap": -0.020351204891483343,
+            "brier": 0.24209076353771286,
+            "log_loss": 0.6810113739727225,
+            "exact_binomial_95": {
+              "lower": 0.4209986694048529,
+              "upper": 0.7443322031137672,
+              "one_sided_lower": 0.445691279258942
+            },
+            "calendar_week_clusters": 37,
+            "week_bootstrap_calibration_gap_95": [
+              -0.1735169077665345,
+              0.12896228833520898
+            ],
+            "sparse": true,
+            "supports_95_percent_win_rate": false
+          },
+          {
+            "team": "HOU",
+            "games": 25,
+            "wins": 20,
+            "losses": 5,
+            "mean_probability": 0.59859565690133,
+            "observed_win_rate": 0.8,
+            "calibration_gap": 0.20140434309867006,
+            "brier": 0.19385245840456872,
+            "log_loss": 0.5769448800772182,
+            "exact_binomial_95": {
+              "lower": 0.5929625677213226,
+              "upper": 0.931688535987516,
+              "one_sided_lower": 0.6245948648751218
+            },
+            "calendar_week_clusters": 25,
+            "week_bootstrap_calibration_gap_95": [
+              0.026840093513647502,
+              0.3374043350772447
+            ],
+            "sparse": true,
+            "supports_95_percent_win_rate": false
+          },
+          {
+            "team": "IND",
+            "games": 23,
+            "wins": 15,
+            "losses": 8,
+            "mean_probability": 0.5751847900003788,
+            "observed_win_rate": 0.6521739130434783,
+            "calibration_gap": 0.07698912304309946,
+            "brier": 0.21273720913516403,
+            "log_loss": 0.6148554013364185,
+            "exact_binomial_95": {
+              "lower": 0.42734396303649436,
+              "upper": 0.8362364016250501,
+              "one_sided_lower": 0.4595441360888089
+            },
+            "calendar_week_clusters": 22,
+            "week_bootstrap_calibration_gap_95": [
+              -0.11406868961099603,
+              0.27353578379025345
+            ],
+            "sparse": true,
+            "supports_95_percent_win_rate": false
+          },
+          {
+            "team": "JAX",
+            "games": 18,
+            "wins": 13,
+            "losses": 5,
+            "mean_probability": 0.5975218562714615,
+            "observed_win_rate": 0.7222222222222222,
+            "calibration_gap": 0.12470036595076073,
+            "brier": 0.20931142643868006,
+            "log_loss": 0.6083732857640245,
+            "exact_binomial_95": {
+              "lower": 0.46519803441694385,
+              "upper": 0.9030507874744406,
+              "one_sided_lower": 0.5021717505455592
+            },
+            "calendar_week_clusters": 18,
+            "week_bootstrap_calibration_gap_95": [
+              -0.0810704029320077,
+              0.3100162476591676
+            ],
+            "sparse": true,
+            "supports_95_percent_win_rate": false
+          },
+          {
+            "team": "KC",
+            "games": 49,
+            "wins": 33,
+            "losses": 16,
+            "mean_probability": 0.6661203881422907,
+            "observed_win_rate": 0.673469387755102,
+            "calibration_gap": 0.007348999612811324,
+            "brier": 0.209655864690173,
+            "log_loss": 0.6074623223978427,
+            "exact_binomial_95": {
+              "lower": 0.5245992945096805,
+              "upper": 0.8005146619538979,
+              "one_sided_lower": 0.5471961517777497
+            },
+            "calendar_week_clusters": 40,
+            "week_bootstrap_calibration_gap_95": [
+              -0.13844403184333107,
+              0.1415893781856948
+            ],
+            "sparse": true,
+            "supports_95_percent_win_rate": false
+          },
+          {
+            "team": "LAC",
+            "games": 28,
+            "wins": 18,
+            "losses": 10,
+            "mean_probability": 0.5825690234416915,
+            "observed_win_rate": 0.6428571428571429,
+            "calibration_gap": 0.060288119415451424,
+            "brier": 0.2344186239953636,
+            "log_loss": 0.6601951338328814,
+            "exact_binomial_95": {
+              "lower": 0.44065031274666655,
+              "upper": 0.8135933399995545,
+              "one_sided_lower": 0.47002111198566754
+            },
+            "calendar_week_clusters": 25,
+            "week_bootstrap_calibration_gap_95": [
+              -0.11248551326123783,
+              0.2219365551290984
+            ],
+            "sparse": true,
+            "supports_95_percent_win_rate": false
+          },
+          {
+            "team": "LAR",
+            "games": 34,
+            "wins": 24,
+            "losses": 10,
+            "mean_probability": 0.6075629875911132,
+            "observed_win_rate": 0.7058823529411765,
+            "calibration_gap": 0.09831936535006336,
+            "brier": 0.20774044430119828,
+            "log_loss": 0.6048770790401126,
+            "exact_binomial_95": {
+              "lower": 0.5252189396595142,
+              "upper": 0.8490163355769715,
+              "one_sided_lower": 0.5523891103304727
+            },
+            "calendar_week_clusters": 31,
+            "week_bootstrap_calibration_gap_95": [
+              -0.03493155490117578,
+              0.23515627163820751
+            ],
+            "sparse": true,
+            "supports_95_percent_win_rate": false
+          },
+          {
+            "team": "LV",
+            "games": 16,
+            "wins": 8,
+            "losses": 8,
+            "mean_probability": 0.5675950669562753,
+            "observed_win_rate": 0.5,
+            "calibration_gap": -0.06759506695627526,
+            "brier": 0.25780139390294254,
+            "log_loss": 0.7125438467414908,
+            "exact_binomial_95": {
+              "lower": 0.2465101114905753,
+              "upper": 0.7534898885094247,
+              "one_sided_lower": 0.2786026855021703
+            },
+            "calendar_week_clusters": 15,
+            "week_bootstrap_calibration_gap_95": [
+              -0.30141555571848155,
+              0.1809206037624865
+            ],
+            "sparse": true,
+            "supports_95_percent_win_rate": false
+          },
+          {
+            "team": "MIA",
+            "games": 29,
+            "wins": 20,
+            "losses": 9,
+            "mean_probability": 0.619269133437854,
+            "observed_win_rate": 0.6896551724137931,
+            "calibration_gap": 0.0703860389759392,
+            "brier": 0.22114386939499983,
+            "log_loss": 0.6344965068806838,
+            "exact_binomial_95": {
+              "lower": 0.4916766461900099,
+              "upper": 0.8471540603913684,
+              "one_sided_lower": 0.5209880899930265
+            },
+            "calendar_week_clusters": 26,
+            "week_bootstrap_calibration_gap_95": [
+              -0.07866326438729233,
+              0.22620591746506316
+            ],
+            "sparse": true,
+            "supports_95_percent_win_rate": false
+          },
+          {
+            "team": "MIN",
+            "games": 34,
+            "wins": 23,
+            "losses": 11,
+            "mean_probability": 0.5951256687955022,
+            "observed_win_rate": 0.6764705882352942,
+            "calibration_gap": 0.08134491943979194,
+            "brier": 0.23704447631495096,
+            "log_loss": 0.6686367920777083,
+            "exact_binomial_95": {
+              "lower": 0.49473469910149537,
+              "upper": 0.8261165725060786,
+              "one_sided_lower": 0.5218096057845855
+            },
+            "calendar_week_clusters": 31,
+            "week_bootstrap_calibration_gap_95": [
+              -0.08796456402608853,
+              0.22698152184594492
+            ],
+            "sparse": true,
+            "supports_95_percent_win_rate": false
+          },
+          {
+            "team": "NE",
+            "games": 19,
+            "wins": 12,
+            "losses": 7,
+            "mean_probability": 0.5924654894526435,
+            "observed_win_rate": 0.631578947368421,
+            "calibration_gap": 0.03911345791577747,
+            "brier": 0.20931371794900336,
+            "log_loss": 0.6075830180584263,
+            "exact_binomial_95": {
+              "lower": 0.38357792331440527,
+              "upper": 0.8371141278449004,
+              "one_sided_lower": 0.4180644748141918
+            },
+            "calendar_week_clusters": 17,
+            "week_bootstrap_calibration_gap_95": [
+              -0.17451287626595538,
+              0.2266952623827017
+            ],
+            "sparse": true,
+            "supports_95_percent_win_rate": false
+          },
+          {
+            "team": "NO",
+            "games": 31,
+            "wins": 14,
+            "losses": 17,
+            "mean_probability": 0.593367428861303,
+            "observed_win_rate": 0.45161290322580644,
+            "calibration_gap": -0.14175452563549656,
+            "brier": 0.25401879555023954,
+            "log_loss": 0.7000344501031737,
+            "exact_binomial_95": {
+              "lower": 0.2731649860037351,
+              "upper": 0.6396576728391827,
+              "one_sided_lower": 0.29748724009093563
+            },
+            "calendar_week_clusters": 31,
+            "week_bootstrap_calibration_gap_95": [
+              -0.3147420996855378,
+              0.031355898015681144
+            ],
+            "sparse": true,
+            "supports_95_percent_win_rate": false
+          },
+          {
+            "team": "NYG",
+            "games": 2,
+            "wins": 0,
+            "losses": 2,
+            "mean_probability": 0.5614404975210737,
+            "observed_win_rate": 0.0,
+            "calibration_gap": -0.5614404975210737,
+            "brier": 0.3181133867018619,
+            "log_loss": 0.8318507469604974,
+            "exact_binomial_95": {
+              "lower": 0.0,
+              "upper": 0.841886116991581,
+              "one_sided_lower": 0.0
+            },
+            "calendar_week_clusters": 2,
+            "week_bootstrap_calibration_gap_95": null,
+            "sparse": true,
+            "supports_95_percent_win_rate": false
+          },
+          {
+            "team": "NYJ",
+            "games": 7,
+            "wins": 4,
+            "losses": 3,
+            "mean_probability": 0.5374233604013847,
+            "observed_win_rate": 0.5714285714285714,
+            "calibration_gap": 0.03400521102718668,
+            "brier": 0.23644387029773242,
+            "log_loss": 0.6657988898080929,
+            "exact_binomial_95": {
+              "lower": 0.184051567640083,
+              "upper": 0.9010117215574921,
+              "one_sided_lower": 0.22532158403244773
+            },
+            "calendar_week_clusters": 7,
+            "week_bootstrap_calibration_gap_95": null,
+            "sparse": true,
+            "supports_95_percent_win_rate": false
+          },
+          {
+            "team": "PHI",
+            "games": 47,
+            "wins": 32,
+            "losses": 15,
+            "mean_probability": 0.655692318295258,
+            "observed_win_rate": 0.6808510638297872,
+            "calibration_gap": 0.025158745534529237,
+            "brier": 0.23246796906948347,
+            "log_loss": 0.6606613726639318,
+            "exact_binomial_95": {
+              "lower": 0.5288187427959397,
+              "upper": 0.8091394923324919,
+              "one_sided_lower": 0.5518973917952954
+            },
+            "calendar_week_clusters": 42,
+            "week_bootstrap_calibration_gap_95": [
+              -0.11341171242683612,
+              0.1585288520760898
+            ],
+            "sparse": true,
+            "supports_95_percent_win_rate": false
+          },
+          {
+            "team": "PIT",
+            "games": 27,
+            "wins": 16,
+            "losses": 11,
+            "mean_probability": 0.606585683393399,
+            "observed_win_rate": 0.5925925925925926,
+            "calibration_gap": -0.013993090800806463,
+            "brier": 0.24226159461887548,
+            "log_loss": 0.6775896420803466,
+            "exact_binomial_95": {
+              "lower": 0.3879839302596818,
+              "upper": 0.7761027086494185,
+              "one_sided_lower": 0.4170686511707596
+            },
+            "calendar_week_clusters": 27,
+            "week_bootstrap_calibration_gap_95": [
+              -0.19876967189923833,
+              0.17204549073885442
+            ],
+            "sparse": true,
+            "supports_95_percent_win_rate": false
+          },
+          {
+            "team": "SEA",
+            "games": 34,
+            "wins": 27,
+            "losses": 7,
+            "mean_probability": 0.5974042602668632,
+            "observed_win_rate": 0.7941176470588235,
+            "calibration_gap": 0.19671338679196027,
+            "brier": 0.19617299600645852,
+            "log_loss": 0.582399928942194,
+            "exact_binomial_95": {
+              "lower": 0.6210222514603168,
+              "upper": 0.9129786945418729,
+              "one_sided_lower": 0.6478387830138159
+            },
+            "calendar_week_clusters": 34,
+            "week_bootstrap_calibration_gap_95": [
+              0.0486373861796564,
+              0.3197560489260176
+            ],
+            "sparse": true,
+            "supports_95_percent_win_rate": false
+          },
+          {
+            "team": "SF",
+            "games": 41,
+            "wins": 26,
+            "losses": 15,
+            "mean_probability": 0.6439486610049562,
+            "observed_win_rate": 0.6341463414634146,
+            "calibration_gap": -0.009802319541541538,
+            "brier": 0.21848001565627578,
+            "log_loss": 0.6265044317502417,
+            "exact_binomial_95": {
+              "lower": 0.46936254803283345,
+              "upper": 0.7787721379389346,
+              "one_sided_lower": 0.49387569038708673
+            },
+            "calendar_week_clusters": 36,
+            "week_bootstrap_calibration_gap_95": [
+              -0.1644606917516228,
+              0.1287321285961155
+            ],
+            "sparse": true,
+            "supports_95_percent_win_rate": false
+          },
+          {
+            "team": "TB",
+            "games": 33,
+            "wins": 20,
+            "losses": 13,
+            "mean_probability": 0.6322168460853617,
+            "observed_win_rate": 0.6060606060606061,
+            "calibration_gap": -0.026156240024755584,
+            "brier": 0.23349345570579852,
+            "log_loss": 0.660246011686314,
+            "exact_binomial_95": {
+              "lower": 0.42139372138825043,
+              "upper": 0.7709337616357992,
+              "one_sided_lower": 0.448227926803226
+            },
+            "calendar_week_clusters": 31,
+            "week_bootstrap_calibration_gap_95": [
+              -0.19870262624248278,
+              0.131224090674073
+            ],
+            "sparse": true,
+            "supports_95_percent_win_rate": false
+          },
+          {
+            "team": "TEN",
+            "games": 11,
+            "wins": 4,
+            "losses": 7,
+            "mean_probability": 0.5513860708598813,
+            "observed_win_rate": 0.36363636363636365,
+            "calibration_gap": -0.1877497072235177,
+            "brier": 0.2590187302776879,
+            "log_loss": 0.7112553513955832,
+            "exact_binomial_95": {
+              "lower": 0.10926344381909811,
+              "upper": 0.6920952849883228,
+              "one_sided_lower": 0.13507547291964123
+            },
+            "calendar_week_clusters": 11,
+            "week_bootstrap_calibration_gap_95": [
+              -0.4576957483747827,
+              0.09072110979587895
+            ],
+            "sparse": true,
+            "supports_95_percent_win_rate": false
+          },
+          {
+            "team": "WAS",
+            "games": 17,
+            "wins": 9,
+            "losses": 8,
+            "mean_probability": 0.6095307057766874,
+            "observed_win_rate": 0.5294117647058824,
+            "calibration_gap": -0.08011894107080508,
+            "brier": 0.24247325037738254,
+            "log_loss": 0.6770109238747251,
+            "exact_binomial_95": {
+              "lower": 0.27811830033110657,
+              "upper": 0.7701673127340096,
+              "one_sided_lower": 0.3108295694782404
+            },
+            "calendar_week_clusters": 16,
+            "week_bootstrap_calibration_gap_95": [
+              -0.3122565777625245,
+              0.16146287085081593
+            ],
+            "sparse": true,
+            "supports_95_percent_win_rate": false
+          }
+        ],
+        "limitations": [
+          "Retrospective availability is conservatively imputed, not archived live feature receipt time",
+          "Exploratory comparisons are not multiple-testing adjusted",
+          "Recurring teams induce dependence; week bootstrap is only a partial correction",
+          "Win labels are not exchange payouts or trading profits"
+        ]
+      },
+      "validation_policy": "Nested chronological family selection; separate calibration/uncertainty/test. Last holdout Brier/log loss beat calibrated home-prior baseline and ECE <=.08; high-confidence gates remain separate.",
+      "full_metadata_sha256": "c345d58c5ee341dd0dc440006f5fa62a33125a4324471e7e72b0d47799dafd43",
+      "pooled_metrics": {
+        "games": 855,
+        "accuracy": 0.6345029239766082,
+        "brier": 0.2252250967197175,
+        "log_loss": 0.641778289247346,
+        "expected_calibration_error": 0.029904004074419743,
+        "week_bootstrap_brier_95": [
+          0.21677562912735576,
+          0.23266458040840082
+        ]
+      },
+      "promotion": {
+        "candidate_promoted": false,
+        "paired_week_bootstrap_brier_difference_95": [
+          -0.00578632542423871,
+          0.00023207196864804045
+        ],
+        "policy": "Retain the established legacy ensemble unless the nested candidate improves log loss and the upper paired-week Brier difference bound is below zero",
+        "interpretation": "Comparison holdouts are used for promotion; they are not a new untouched test of the promoted choice. Future forward observation remains necessary.",
+        "candidate_metrics": {
+          "games": 855,
+          "accuracy": 0.6380116959064327,
+          "brier": 0.22243126700160484,
+          "log_loss": 0.6351328555999006,
+          "expected_calibration_error": 0.025701733355641607,
+          "week_bootstrap_brier_95": [
+            0.2137525558677959,
+            0.22997800628110746
+          ]
+        },
+        "legacy_metrics": {
+          "games": 855,
+          "accuracy": 0.6345029239766082,
+          "brier": 0.2252250967197175,
+          "log_loss": 0.641778289247346,
+          "expected_calibration_error": 0.029904004074419743,
+          "week_bootstrap_brier_95": [
+            0.21677562912735576,
+            0.23266458040840082
+          ]
+        }
+      },
+      "walk_forward": [
+        {
+          "selected_family": "legacy_ensemble",
+          "train_seasons": [
+            1999,
+            2000,
+            2001,
+            2002,
+            2003,
+            2004,
+            2005,
+            2006,
+            2007,
+            2008,
+            2009,
+            2010,
+            2011,
+            2012,
+            2013,
+            2014,
+            2015,
+            2016,
+            2017,
+            2018,
+            2019,
+            2020
+          ],
+          "calibration_seasons": [
+            2021
+          ],
+          "uncertainty_seasons": [
+            2022
+          ],
+          "test_seasons": [
+            2023
+          ],
+          "first_test_date": "2023-09-08T00:20:00+00:00",
+          "last_test_date": "2024-02-11T23:30:00+00:00",
+          "high_confidence": {
+            "qualified_predictions": 0,
+            "wins": 0,
+            "win_rate": null
+          },
+          "games": 285,
+          "accuracy": 0.6157894736842106,
+          "brier": 0.22926672406095916,
+          "log_loss": 0.6505785180655894,
+          "expected_calibration_error": 0.03754761426888417,
+          "week_bootstrap_brier_95": [
+            0.22091683897241046,
+            0.2382527014301199
+          ],
+          "candidates": {
+            "home_prior": {
+              "games": 285,
+              "accuracy": 0.5649122807017544,
+              "brier": 0.24847212483773037,
+              "log_loss": 0.6900907398531797,
+              "expected_calibration_error": 0.052070923962316995,
+              "week_bootstrap_brier_95": [
+                0.247001423641744,
+                0.24993205467771287
+              ]
+            },
+            "elo": {
+              "games": 285,
+              "accuracy": 0.6403508771929824,
+              "brier": 0.23398335300813264,
+              "log_loss": 0.660969403349224,
+              "expected_calibration_error": 0.05629290613794468,
+              "week_bootstrap_brier_95": [
+                0.22552647707005674,
+                0.24375538071868805
+              ]
+            },
+            "logistic": {
+              "games": 285,
+              "accuracy": 0.6280701754385964,
+              "brier": 0.22754800448084953,
+              "log_loss": 0.646364170405967,
+              "expected_calibration_error": 0.02820496160766013,
+              "week_bootstrap_brier_95": [
+                0.21920152155068826,
+                0.2359774918160247
+              ]
+            },
+            "hist_gradient": {
+              "games": 285,
+              "accuracy": 0.6263157894736842,
+              "brier": 0.22913272165554163,
+              "log_loss": 0.6498752963261816,
+              "expected_calibration_error": 0.02569425087743411,
+              "week_bootstrap_brier_95": [
+                0.22100289901988088,
+                0.23750086329723508
+              ]
+            },
+            "xgboost": {
+              "games": 285,
+              "accuracy": 0.6298245614035087,
+              "brier": 0.22858420058655143,
+              "log_loss": 0.6486314231372838,
+              "expected_calibration_error": 0.030077735540502446,
+              "week_bootstrap_brier_95": [
+                0.22031059152260982,
+                0.23712454224095064
+              ]
+            },
+            "legacy_ensemble": {
+              "games": 285,
+              "accuracy": 0.6157894736842106,
+              "brier": 0.22926672406095916,
+              "log_loss": 0.6505785180655894,
+              "expected_calibration_error": 0.03754761426888417,
+              "week_bootstrap_brier_95": [
+                0.22091683897241046,
+                0.2382527014301199
+              ]
+            },
+            "ensemble": {
+              "games": 285,
+              "accuracy": 0.6298245614035087,
+              "brier": 0.2281160656653232,
+              "log_loss": 0.6478584712009784,
+              "expected_calibration_error": 0.03132329817069251,
+              "week_bootstrap_brier_95": [
+                0.21990575089992778,
+                0.237114647497249
+              ]
+            }
+          },
+          "shadow_selected_family": "logistic",
+          "shadow_metrics": {
+            "games": 285,
+            "accuracy": 0.6280701754385964,
+            "brier": 0.22754800448084953,
+            "log_loss": 0.646364170405967,
+            "expected_calibration_error": 0.02820496160766013,
+            "week_bootstrap_brier_95": [
+              0.21920152155068826,
+              0.2359774918160247
+            ]
+          },
+          "inner_selection": {
+            "train_seasons": [
+              1999,
+              2000,
+              2001,
+              2002,
+              2003,
+              2004,
+              2005,
+              2006,
+              2007,
+              2008,
+              2009,
+              2010,
+              2011,
+              2012,
+              2013,
+              2014,
+              2015,
+              2016,
+              2017,
+              2018
+            ],
+            "calibration_seasons": [
+              2019
+            ],
+            "validation_seasons": [
+              2020
+            ],
+            "selected_before_test_labels": true,
+            "candidates": {
+              "home_prior": {
+                "games": 269,
+                "accuracy": 0.5037174721189591,
+                "brier": 0.25028410825340275,
+                "log_loss": 0.6937160216546806,
+                "expected_calibration_error": 0.017261826286650357,
+                "week_bootstrap_brier_95": [
+                  0.24799871588793054,
+                  0.2528768046043827
+                ]
+              },
+              "elo": {
+                "games": 269,
+                "accuracy": 0.6022304832713755,
+                "brier": 0.2305349977002802,
+                "log_loss": 0.6528431756962114,
+                "expected_calibration_error": 0.02039411349433045,
+                "week_bootstrap_brier_95": [
+                  0.22042972540449066,
+                  0.23990639119523857
+                ]
+              },
+              "logistic": {
+                "games": 269,
+                "accuracy": 0.6654275092936803,
+                "brier": 0.22185335515791685,
+                "log_loss": 0.6344343802191185,
+                "expected_calibration_error": 0.0447598168904477,
+                "week_bootstrap_brier_95": [
+                  0.20666121292910686,
+                  0.2350774975843612
+                ]
+              },
+              "hist_gradient": {
+                "games": 269,
+                "accuracy": 0.6617100371747212,
+                "brier": 0.21976344956048247,
+                "log_loss": 0.6302184049748552,
+                "expected_calibration_error": 0.04630141488030966,
+                "week_bootstrap_brier_95": [
+                  0.20399127435062053,
+                  0.23256738892812182
+                ]
+              },
+              "xgboost": {
+                "games": 269,
+                "accuracy": 0.6561338289962825,
+                "brier": 0.22144915442215074,
+                "log_loss": 0.6340117762435733,
+                "expected_calibration_error": 0.05404210647053983,
+                "week_bootstrap_brier_95": [
+                  0.20655459704314036,
+                  0.23346849122676253
+                ]
+              },
+              "legacy_ensemble": {
+                "games": 269,
+                "accuracy": 0.6579925650557621,
+                "brier": 0.22294662248051772,
+                "log_loss": 0.636845658068351,
+                "expected_calibration_error": 0.03764740989844362,
+                "week_bootstrap_brier_95": [
+                  0.20963279657732473,
+                  0.23388289778239
+                ]
+              },
+              "ensemble": {
+                "games": 269,
+                "accuracy": 0.6486988847583643,
+                "brier": 0.22095305899661308,
+                "log_loss": 0.6325990661628338,
+                "expected_calibration_error": 0.025306005151977794,
+                "week_bootstrap_brier_95": [
+                  0.20660033328191704,
+                  0.23314433279523644
+                ]
+              }
+            }
+          }
+        },
+        {
+          "selected_family": "legacy_ensemble",
+          "train_seasons": [
+            1999,
+            2000,
+            2001,
+            2002,
+            2003,
+            2004,
+            2005,
+            2006,
+            2007,
+            2008,
+            2009,
+            2010,
+            2011,
+            2012,
+            2013,
+            2014,
+            2015,
+            2016,
+            2017,
+            2018,
+            2019,
+            2020,
+            2021
+          ],
+          "calibration_seasons": [
+            2022
+          ],
+          "uncertainty_seasons": [
+            2023
+          ],
+          "test_seasons": [
+            2024
+          ],
+          "first_test_date": "2024-09-06T00:20:00+00:00",
+          "last_test_date": "2025-02-09T23:30:00+00:00",
+          "high_confidence": {
+            "qualified_predictions": 0,
+            "wins": 0,
+            "win_rate": null
+          },
+          "games": 285,
+          "accuracy": 0.6614035087719298,
+          "brier": 0.21895442997143658,
+          "log_loss": 0.628231264511546,
+          "expected_calibration_error": 0.04865354334375508,
+          "week_bootstrap_brier_95": [
+            0.20190043007054667,
+            0.23642377167893475
+          ],
+          "candidates": {
+            "home_prior": {
+              "games": 285,
+              "accuracy": 0.5350877192982456,
+              "brier": 0.24973438933712294,
+              "log_loss": 0.6926411947904578,
+              "expected_calibration_error": 0.031050845750131884,
+              "week_bootstrap_brier_95": [
+                0.2417695203661153,
+                0.25737083723662113
+              ]
+            },
+            "elo": {
+              "games": 285,
+              "accuracy": 0.6491228070175439,
+              "brier": 0.22042087417604336,
+              "log_loss": 0.6311926956158106,
+              "expected_calibration_error": 0.05210871836536732,
+              "week_bootstrap_brier_95": [
+                0.2042757401803223,
+                0.23723270651482248
+              ]
+            },
+            "logistic": {
+              "games": 285,
+              "accuracy": 0.6754385964912281,
+              "brier": 0.21897117104012442,
+              "log_loss": 0.6281324599595939,
+              "expected_calibration_error": 0.047931273602482824,
+              "week_bootstrap_brier_95": [
+                0.2004400269341878,
+                0.23854589511305194
+              ]
+            },
+            "hist_gradient": {
+              "games": 285,
+              "accuracy": 0.6631578947368421,
+              "brier": 0.21977406511573927,
+              "log_loss": 0.6294721426032367,
+              "expected_calibration_error": 0.04778216131624953,
+              "week_bootstrap_brier_95": [
+                0.20257125583497143,
+                0.23712698816196318
+              ]
+            },
+            "xgboost": {
+              "games": 285,
+              "accuracy": 0.6649122807017543,
+              "brier": 0.21911016491806104,
+              "log_loss": 0.6280109396035658,
+              "expected_calibration_error": 0.048633745463973005,
+              "week_bootstrap_brier_95": [
+                0.20168514112615865,
+                0.2364473548908275
+              ]
+            },
+            "legacy_ensemble": {
+              "games": 285,
+              "accuracy": 0.6614035087719298,
+              "brier": 0.21895442997143658,
+              "log_loss": 0.628231264511546,
+              "expected_calibration_error": 0.04865354334375508,
+              "week_bootstrap_brier_95": [
+                0.20190043007054667,
+                0.23642377167893475
+              ]
+            },
+            "ensemble": {
+              "games": 285,
+              "accuracy": 0.6631578947368421,
+              "brier": 0.21652882953879085,
+              "log_loss": 0.6226637624923829,
+              "expected_calibration_error": 0.03601531253814079,
+              "week_bootstrap_brier_95": [
+                0.19810052267677458,
+                0.23577012058780433
+              ]
+            }
+          },
+          "shadow_selected_family": "elo",
+          "shadow_metrics": {
+            "games": 285,
+            "accuracy": 0.6491228070175439,
+            "brier": 0.22042087417604336,
+            "log_loss": 0.6311926956158106,
+            "expected_calibration_error": 0.05210871836536732,
+            "week_bootstrap_brier_95": [
+              0.2042757401803223,
+              0.23723270651482248
+            ]
+          },
+          "inner_selection": {
+            "train_seasons": [
+              1999,
+              2000,
+              2001,
+              2002,
+              2003,
+              2004,
+              2005,
+              2006,
+              2007,
+              2008,
+              2009,
+              2010,
+              2011,
+              2012,
+              2013,
+              2014,
+              2015,
+              2016,
+              2017,
+              2018,
+              2019
+            ],
+            "calibration_seasons": [
+              2020
+            ],
+            "validation_seasons": [
+              2021
+            ],
+            "selected_before_test_labels": true,
+            "candidates": {
+              "home_prior": {
+                "games": 285,
+                "accuracy": 0.5140350877192983,
+                "brier": 0.24991124186427172,
+                "log_loss": 0.6929696593720287,
+                "expected_calibration_error": 0.010581006505028284,
+                "week_bootstrap_brier_95": [
+                  0.2495406812006805,
+                  0.2502756136660505
+                ]
+              },
+              "elo": {
+                "games": 285,
+                "accuracy": 0.5982456140350877,
+                "brier": 0.23128673704716604,
+                "log_loss": 0.6546267900103532,
+                "expected_calibration_error": 0.02999910329025137,
+                "week_bootstrap_brier_95": [
+                  0.21984232995670488,
+                  0.24248236881363472
+                ]
+              },
+              "logistic": {
+                "games": 285,
+                "accuracy": 0.5947368421052631,
+                "brier": 0.22999295331463168,
+                "log_loss": 0.6519514578168086,
+                "expected_calibration_error": 0.05250913970575371,
+                "week_bootstrap_brier_95": [
+                  0.21524720030778322,
+                  0.2446620136355463
+                ]
+              },
+              "hist_gradient": {
+                "games": 285,
+                "accuracy": 0.6070175438596491,
+                "brier": 0.23155981184957578,
+                "log_loss": 0.6544751254020413,
+                "expected_calibration_error": 0.04268916154628688,
+                "week_bootstrap_brier_95": [
+                  0.2178119859445474,
+                  0.24603009219845418
+                ]
+              },
+              "xgboost": {
+                "games": 285,
+                "accuracy": 0.5964912280701754,
+                "brier": 0.2304950447586524,
+                "log_loss": 0.6519124510820057,
+                "expected_calibration_error": 0.048397768100514944,
+                "week_bootstrap_brier_95": [
+                  0.2172561803831412,
+                  0.24484090233403027
+                ]
+              },
+              "legacy_ensemble": {
+                "games": 285,
+                "accuracy": 0.5964912280701754,
+                "brier": 0.2290978465790902,
+                "log_loss": 0.6497153305147433,
+                "expected_calibration_error": 0.043213375115159595,
+                "week_bootstrap_brier_95": [
+                  0.21643177723328227,
+                  0.2423393827854702
+                ]
+              },
+              "ensemble": {
+                "games": 285,
+                "accuracy": 0.6035087719298246,
+                "brier": 0.22883922353986055,
+                "log_loss": 0.6492789097575853,
+                "expected_calibration_error": 0.055133081950269204,
+                "week_bootstrap_brier_95": [
+                  0.21497977584212122,
+                  0.24292098325063277
+                ]
+              }
+            }
+          }
+        },
+        {
+          "selected_family": "legacy_ensemble",
+          "train_seasons": [
+            1999,
+            2000,
+            2001,
+            2002,
+            2003,
+            2004,
+            2005,
+            2006,
+            2007,
+            2008,
+            2009,
+            2010,
+            2011,
+            2012,
+            2013,
+            2014,
+            2015,
+            2016,
+            2017,
+            2018,
+            2019,
+            2020,
+            2021,
+            2022
+          ],
+          "calibration_seasons": [
+            2023
+          ],
+          "uncertainty_seasons": [
+            2024
+          ],
+          "test_seasons": [
+            2025
+          ],
+          "first_test_date": "2025-09-05T00:20:00+00:00",
+          "last_test_date": "2026-02-08T23:30:00+00:00",
+          "high_confidence": {
+            "qualified_predictions": 0,
+            "wins": 0,
+            "win_rate": null
+          },
+          "games": 285,
+          "accuracy": 0.6263157894736842,
+          "brier": 0.2274541361267567,
+          "log_loss": 0.6465250851649028,
+          "expected_calibration_error": 0.03557724748146538,
+          "week_bootstrap_brier_95": [
+            0.2130917882367103,
+            0.24118282511140668
+          ],
+          "candidates": {
+            "home_prior": {
+              "games": 285,
+              "accuracy": 0.5350877192982456,
+              "brier": 0.24931362873869867,
+              "log_loss": 0.6917852805766812,
+              "expected_calibration_error": 0.02377583691670678,
+              "week_bootstrap_brier_95": [
+                0.24265096639807152,
+                0.2570939066810759
+              ]
+            },
+            "elo": {
+              "games": 285,
+              "accuracy": 0.6192982456140351,
+              "brier": 0.2339103782072643,
+              "log_loss": 0.6604740160676273,
+              "expected_calibration_error": 0.029555496522921443,
+              "week_bootstrap_brier_95": [
+                0.22079418169249512,
+                0.24735669598578383
+              ]
+            },
+            "logistic": {
+              "games": 285,
+              "accuracy": 0.6368421052631579,
+              "brier": 0.21932492234792167,
+              "log_loss": 0.6278417007779248,
+              "expected_calibration_error": 0.017134057553690976,
+              "week_bootstrap_brier_95": [
+                0.20469953404401714,
+                0.23319743449494598
+              ]
+            },
+            "hist_gradient": {
+              "games": 285,
+              "accuracy": 0.6385964912280702,
+              "brier": 0.2185436467151007,
+              "log_loss": 0.6263945863828242,
+              "expected_calibration_error": 0.014075231865647282,
+              "week_bootstrap_brier_95": [
+                0.20407555610601888,
+                0.2324882589646034
+              ]
+            },
+            "xgboost": {
+              "games": 285,
+              "accuracy": 0.6456140350877193,
+              "brier": 0.21793772108323986,
+              "log_loss": 0.6245442721893596,
+              "expected_calibration_error": 0.01843266034436316,
+              "week_bootstrap_brier_95": [
+                0.2028413953109645,
+                0.23223431892439883
+              ]
+            },
+            "legacy_ensemble": {
+              "games": 285,
+              "accuracy": 0.6263157894736842,
+              "brier": 0.2274541361267567,
+              "log_loss": 0.6465250851649028,
+              "expected_calibration_error": 0.03557724748146538,
+              "week_bootstrap_brier_95": [
+                0.2130917882367103,
+                0.24118282511140668
+              ]
+            },
+            "ensemble": {
+              "games": 285,
+              "accuracy": 0.6350877192982456,
+              "brier": 0.2210559738277131,
+              "log_loss": 0.631945542846487,
+              "expected_calibration_error": 0.020256730746400782,
+              "week_bootstrap_brier_95": [
+                0.2068014144448103,
+                0.23482139831570173
+              ]
+            }
+          },
+          "shadow_selected_family": "logistic",
+          "shadow_metrics": {
+            "games": 285,
+            "accuracy": 0.6368421052631579,
+            "brier": 0.21932492234792167,
+            "log_loss": 0.6278417007779248,
+            "expected_calibration_error": 0.017134057553690976,
+            "week_bootstrap_brier_95": [
+              0.20469953404401714,
+              0.23319743449494598
+            ]
+          },
+          "inner_selection": {
+            "train_seasons": [
+              1999,
+              2000,
+              2001,
+              2002,
+              2003,
+              2004,
+              2005,
+              2006,
+              2007,
+              2008,
+              2009,
+              2010,
+              2011,
+              2012,
+              2013,
+              2014,
+              2015,
+              2016,
+              2017,
+              2018,
+              2019,
+              2020
+            ],
+            "calibration_seasons": [
+              2021
+            ],
+            "validation_seasons": [
+              2022
+            ],
+            "selected_before_test_labels": true,
+            "candidates": {
+              "home_prior": {
+                "games": 284,
+                "accuracy": 0.5721830985915493,
+                "brier": 0.24826888047359824,
+                "log_loss": 0.6896841420129335,
+                "expected_calibration_error": 0.059383039504201485,
+                "week_bootstrap_brier_95": [
+                  0.24734070550122905,
+                  0.24923505047276945
+                ]
+              },
+              "elo": {
+                "games": 284,
+                "accuracy": 0.6161971830985915,
+                "brier": 0.23495078655615892,
+                "log_loss": 0.662544714071159,
+                "expected_calibration_error": 0.022925608311172702,
+                "week_bootstrap_brier_95": [
+                  0.22682954298495808,
+                  0.2423951598058127
+                ]
+              },
+              "logistic": {
+                "games": 284,
+                "accuracy": 0.6443661971830986,
+                "brier": 0.2251098299130618,
+                "log_loss": 0.6415484623261802,
+                "expected_calibration_error": 0.03822844795500234,
+                "week_bootstrap_brier_95": [
+                  0.21515137158578335,
+                  0.2353832898170583
+                ]
+              },
+              "hist_gradient": {
+                "games": 284,
+                "accuracy": 0.6338028169014085,
+                "brier": 0.22635040182435506,
+                "log_loss": 0.6440444343548475,
+                "expected_calibration_error": 0.03197227662151573,
+                "week_bootstrap_brier_95": [
+                  0.21597343153642207,
+                  0.2367290068610384
+                ]
+              },
+              "xgboost": {
+                "games": 284,
+                "accuracy": 0.6373239436619719,
+                "brier": 0.22700767597084276,
+                "log_loss": 0.645273605425326,
+                "expected_calibration_error": 0.027992313178314514,
+                "week_bootstrap_brier_95": [
+                  0.21728606430644337,
+                  0.23715770261947142
+                ]
+              },
+              "legacy_ensemble": {
+                "games": 284,
+                "accuracy": 0.6338028169014085,
+                "brier": 0.22714206880537507,
+                "log_loss": 0.6459463867150871,
+                "expected_calibration_error": 0.034668823050401615,
+                "week_bootstrap_brier_95": [
+                  0.21882801427750162,
+                  0.23543025624449648
+                ]
+              },
+              "ensemble": {
+                "games": 284,
+                "accuracy": 0.6320422535211268,
+                "brier": 0.22631312703203346,
+                "log_loss": 0.6439929752756051,
+                "expected_calibration_error": 0.022079842809877768,
+                "week_bootstrap_brier_95": [
+                  0.2170204625905476,
+                  0.2354717818628121
+                ]
+              }
+            }
+          }
+        }
+      ],
+      "pooled_probability_stages": {
+        "raw": {
+          "maximum_probability": 0.880744591776005,
+          "unique_games": 855,
+          "thresholds": [
+            {
+              "minimum_probability": 0.9,
+              "games": 0,
+              "wins": 0,
+              "losses": 0,
+              "mean_probability": null,
+              "observed_win_rate": null,
+              "calibration_gap": null,
+              "brier": null,
+              "log_loss": null,
+              "exact_binomial_95": {
+                "lower": 0.0,
+                "upper": 1.0,
+                "one_sided_lower": 0.0
+              },
+              "calendar_week_clusters": 0,
+              "week_bootstrap_calibration_gap_95": null,
+              "sparse": true,
+              "supports_95_percent_win_rate": false
+            },
+            {
+              "minimum_probability": 0.95,
+              "games": 0,
+              "wins": 0,
+              "losses": 0,
+              "mean_probability": null,
+              "observed_win_rate": null,
+              "calibration_gap": null,
+              "brier": null,
+              "log_loss": null,
+              "exact_binomial_95": {
+                "lower": 0.0,
+                "upper": 1.0,
+                "one_sided_lower": 0.0
+              },
+              "calendar_week_clusters": 0,
+              "week_bootstrap_calibration_gap_95": null,
+              "sparse": true,
+              "supports_95_percent_win_rate": false
+            },
+            {
+              "minimum_probability": 0.97,
+              "games": 0,
+              "wins": 0,
+              "losses": 0,
+              "mean_probability": null,
+              "observed_win_rate": null,
+              "calibration_gap": null,
+              "brier": null,
+              "log_loss": null,
+              "exact_binomial_95": {
+                "lower": 0.0,
+                "upper": 1.0,
+                "one_sided_lower": 0.0
+              },
+              "calendar_week_clusters": 0,
+              "week_bootstrap_calibration_gap_95": null,
+              "sparse": true,
+              "supports_95_percent_win_rate": false
+            },
+            {
+              "minimum_probability": 0.99,
+              "games": 0,
+              "wins": 0,
+              "losses": 0,
+              "mean_probability": null,
+              "observed_win_rate": null,
+              "calibration_gap": null,
+              "brier": null,
+              "log_loss": null,
+              "exact_binomial_95": {
+                "lower": 0.0,
+                "upper": 1.0,
+                "one_sided_lower": 0.0
+              },
+              "calendar_week_clusters": 0,
+              "week_bootstrap_calibration_gap_95": null,
+              "sparse": true,
+              "supports_95_percent_win_rate": false
+            },
+            {
+              "minimum_probability": 1.0,
+              "games": 0,
+              "wins": 0,
+              "losses": 0,
+              "mean_probability": null,
+              "observed_win_rate": null,
+              "calibration_gap": null,
+              "brier": null,
+              "log_loss": null,
+              "exact_binomial_95": {
+                "lower": 0.0,
+                "upper": 1.0,
+                "one_sided_lower": 0.0
+              },
+              "calendar_week_clusters": 0,
+              "week_bootstrap_calibration_gap_95": null,
+              "sparse": true,
+              "supports_95_percent_win_rate": false
+            }
+          ]
+        },
+        "calibrated": {
+          "maximum_probability": 0.8599676776192214,
+          "unique_games": 855,
+          "thresholds": [
+            {
+              "minimum_probability": 0.9,
+              "games": 0,
+              "wins": 0,
+              "losses": 0,
+              "mean_probability": null,
+              "observed_win_rate": null,
+              "calibration_gap": null,
+              "brier": null,
+              "log_loss": null,
+              "exact_binomial_95": {
+                "lower": 0.0,
+                "upper": 1.0,
+                "one_sided_lower": 0.0
+              },
+              "calendar_week_clusters": 0,
+              "week_bootstrap_calibration_gap_95": null,
+              "sparse": true,
+              "supports_95_percent_win_rate": false
+            },
+            {
+              "minimum_probability": 0.95,
+              "games": 0,
+              "wins": 0,
+              "losses": 0,
+              "mean_probability": null,
+              "observed_win_rate": null,
+              "calibration_gap": null,
+              "brier": null,
+              "log_loss": null,
+              "exact_binomial_95": {
+                "lower": 0.0,
+                "upper": 1.0,
+                "one_sided_lower": 0.0
+              },
+              "calendar_week_clusters": 0,
+              "week_bootstrap_calibration_gap_95": null,
+              "sparse": true,
+              "supports_95_percent_win_rate": false
+            },
+            {
+              "minimum_probability": 0.97,
+              "games": 0,
+              "wins": 0,
+              "losses": 0,
+              "mean_probability": null,
+              "observed_win_rate": null,
+              "calibration_gap": null,
+              "brier": null,
+              "log_loss": null,
+              "exact_binomial_95": {
+                "lower": 0.0,
+                "upper": 1.0,
+                "one_sided_lower": 0.0
+              },
+              "calendar_week_clusters": 0,
+              "week_bootstrap_calibration_gap_95": null,
+              "sparse": true,
+              "supports_95_percent_win_rate": false
+            },
+            {
+              "minimum_probability": 0.99,
+              "games": 0,
+              "wins": 0,
+              "losses": 0,
+              "mean_probability": null,
+              "observed_win_rate": null,
+              "calibration_gap": null,
+              "brier": null,
+              "log_loss": null,
+              "exact_binomial_95": {
+                "lower": 0.0,
+                "upper": 1.0,
+                "one_sided_lower": 0.0
+              },
+              "calendar_week_clusters": 0,
+              "week_bootstrap_calibration_gap_95": null,
+              "sparse": true,
+              "supports_95_percent_win_rate": false
+            },
+            {
+              "minimum_probability": 1.0,
+              "games": 0,
+              "wins": 0,
+              "losses": 0,
+              "mean_probability": null,
+              "observed_win_rate": null,
+              "calibration_gap": null,
+              "brier": null,
+              "log_loss": null,
+              "exact_binomial_95": {
+                "lower": 0.0,
+                "upper": 1.0,
+                "one_sided_lower": 0.0
+              },
+              "calendar_week_clusters": 0,
+              "week_bootstrap_calibration_gap_95": null,
+              "sparse": true,
+              "supports_95_percent_win_rate": false
+            }
+          ]
+        },
+        "conservative": {
+          "maximum_probability": 0.45764215008362535,
+          "unique_games": 855,
+          "thresholds": [
+            {
+              "minimum_probability": 0.9,
+              "games": 0,
+              "wins": 0,
+              "losses": 0,
+              "mean_probability": null,
+              "observed_win_rate": null,
+              "calibration_gap": null,
+              "brier": null,
+              "log_loss": null,
+              "exact_binomial_95": {
+                "lower": 0.0,
+                "upper": 1.0,
+                "one_sided_lower": 0.0
+              },
+              "calendar_week_clusters": 0,
+              "week_bootstrap_calibration_gap_95": null,
+              "sparse": true,
+              "supports_95_percent_win_rate": false
+            },
+            {
+              "minimum_probability": 0.95,
+              "games": 0,
+              "wins": 0,
+              "losses": 0,
+              "mean_probability": null,
+              "observed_win_rate": null,
+              "calibration_gap": null,
+              "brier": null,
+              "log_loss": null,
+              "exact_binomial_95": {
+                "lower": 0.0,
+                "upper": 1.0,
+                "one_sided_lower": 0.0
+              },
+              "calendar_week_clusters": 0,
+              "week_bootstrap_calibration_gap_95": null,
+              "sparse": true,
+              "supports_95_percent_win_rate": false
+            },
+            {
+              "minimum_probability": 0.97,
+              "games": 0,
+              "wins": 0,
+              "losses": 0,
+              "mean_probability": null,
+              "observed_win_rate": null,
+              "calibration_gap": null,
+              "brier": null,
+              "log_loss": null,
+              "exact_binomial_95": {
+                "lower": 0.0,
+                "upper": 1.0,
+                "one_sided_lower": 0.0
+              },
+              "calendar_week_clusters": 0,
+              "week_bootstrap_calibration_gap_95": null,
+              "sparse": true,
+              "supports_95_percent_win_rate": false
+            },
+            {
+              "minimum_probability": 0.99,
+              "games": 0,
+              "wins": 0,
+              "losses": 0,
+              "mean_probability": null,
+              "observed_win_rate": null,
+              "calibration_gap": null,
+              "brier": null,
+              "log_loss": null,
+              "exact_binomial_95": {
+                "lower": 0.0,
+                "upper": 1.0,
+                "one_sided_lower": 0.0
+              },
+              "calendar_week_clusters": 0,
+              "week_bootstrap_calibration_gap_95": null,
+              "sparse": true,
+              "supports_95_percent_win_rate": false
+            },
+            {
+              "minimum_probability": 1.0,
+              "games": 0,
+              "wins": 0,
+              "losses": 0,
+              "mean_probability": null,
+              "observed_win_rate": null,
+              "calibration_gap": null,
+              "brier": null,
+              "log_loss": null,
+              "exact_binomial_95": {
+                "lower": 0.0,
+                "upper": 1.0,
+                "one_sided_lower": 0.0
+              },
+              "calendar_week_clusters": 0,
+              "week_bootstrap_calibration_gap_95": null,
+              "sparse": true,
+              "supports_95_percent_win_rate": false
+            }
+          ]
+        }
+      }
+    },
+    "NBA": {
+      "league": "NBA",
+      "model_version": "nba-sports-results-v3-20261027T181506-4b018d30e8-805fa526",
+      "feature_version": "sports-results-v3",
+      "selected_family": "legacy_ensemble",
+      "active_features": [
+        "elo_difference",
+        "recent_margin_difference",
+        "recent_scoring_difference",
+        "recent_defense_difference",
+        "recent_win_rate_difference",
+        "rest_difference",
+        "home_advantage",
+        "experience",
+        "bayesian_strength_difference"
+      ],
+      "validated": true,
+      "trained_at": "2026-10-27T18:15:06.853253+00:00",
+      "labels_available_through": "2025-06-23T04:00:00+00:00",
+      "dataset_sha256": "4b018d30e8efe00f31213572bac82ea3ff0dc734fb08df1e4334760e225bcb39",
+      "configuration_sha256": "805fa52687f4b1d3744824c9535dc92645c72c63bc4901bcdbd520161855e341",
+      "configuration": {
+        "training_version": "nested-walk-forward-v1",
+        "feature_version": "sports-results-v3",
+        "features": [
+          "elo_difference",
+          "recent_margin_difference",
+          "recent_scoring_difference",
+          "recent_defense_difference",
+          "recent_win_rate_difference",
+          "rest_difference",
+          "home_advantage",
+          "experience",
+          "bayesian_strength_difference",
+          "recent_5_margin_difference",
+          "back_to_back_difference",
+          "opponent_rating_difference",
+          "schedule_games_7d_difference"
+        ],
+        "families": [
+          "home_prior",
+          "elo",
+          "logistic",
+          "hist_gradient",
+          "xgboost",
+          "legacy_ensemble",
+          "ensemble"
+        ],
+        "seed": 42,
+        "folds": 3,
+        "minimum_season_games": 800,
+        "as_of": "2026-10-27T18:15:02.969913+00:00",
+        "selection": "Inner chronological calibration + validation; one-standard-error Brier rule, fixed complexity order",
+        "promotion": "Require paired-week Brier improvement at 95% and lower log loss versus the established legacy ensemble; otherwise retain legacy",
+        "uncertainty": "Separate later season; one target/game/bin, >=100 games and >=10 week clusters; 13-bin Bonferroni exact bounds widened by week bootstrap",
+        "hyperparameters": {
+          "logistic_C": 0.5,
+          "xgboost_estimators": 90,
+          "xgboost_depth": 3,
+          "xgboost_learning_rate": 0.05,
+          "hist_iter": 100,
+          "hist_leaf_nodes": 7,
+          "hist_l2": 10,
+          "calibrator_C": 1
+        }
+      },
+      "implementation_sha256": "00f3df76759b60e1b445e1f36340133915abd139eb6578d28d9c73021d1c0d76",
+      "artifact_sha256": "be021ffda032e177dea1d522eb671aef2b0426549e47152b7913946a94583454",
+      "environment": {
+        "python": "3.12.14",
+        "numpy": "2.5.4",
+        "scipy": "1.18.1",
+        "scikit-learn": "1.9.1",
+        "xgboost": "3.4.1",
+        "joblib": "1.6.0"
+      },
+      "dataset_provenance": {
+        "source": "Normalized public SportsRecord games; frozen inputs are included in the model bundle",
+        "feeds": []
+      },
+      "training_input": {
+        "file": "nba-sports-results-v3-20261027T181506-4b018d30e8-805fa526.games.jsonl",
+        "sha256": "4b018d30e8efe00f31213572bac82ea3ff0dc734fb08df1e4334760e225bcb39",
+        "games": 19135
+      },
+      "oos_predictions": {
+        "file": "nba-sports-results-v3-20261027T181506-4b018d30e8-805fa526.oos.jsonl",
+        "sha256": "d7f9e4c6caac7abaf2bd4c8a8833a89e1377bfd650b541750830c0b06ce73f89",
+        "rows": 7888,
+        "provenance": "Retrospective nested chronological evaluation; no execution prices"
+      },
+      "known_limits": [
+        "Retrospective archives; label availability imputed, not historical live receipt times",
+        "No point-in-time injury, lineup, quarterback, efficiency, travel or weather feature history is available; these inputs are not fabricated",
+        "Current-data completeness still gates every forecast",
+        "Held-out seasons use distinct expanding models; pooled scores evaluate the procedure, not one fixed model",
+        "No transaction-cost profitability is inferable without actual executable quotes, fees, liquidity and forward model versions"
+      ],
+      "probability_ranges": {
+        "selection": "One highest-probability team per game, selected without outcome labels",
+        "unique_games": 3944,
+        "bins": [
+          {
+            "low": 0.5,
+            "high": 0.6,
+            "games": 1415,
+            "wins": 763,
+            "losses": 652,
+            "mean_probability": 0.5497150706023252,
+            "observed_win_rate": 0.5392226148409894,
+            "calibration_gap": -0.010492455761335728,
+            "brier": 0.24768751169501266,
+            "log_loss": 0.6885225800478489,
+            "exact_binomial_95": {
+              "lower": 0.5128388800612201,
+              "upper": 0.5654431850675694,
+              "one_sided_lower": 0.5170275148406516
+            },
+            "calendar_week_clusters": 101,
+            "week_bootstrap_calibration_gap_95": [
+              -0.037747498921565266,
+              0.014232958701306515
+            ],
+            "sparse": false,
+            "supports_95_percent_win_rate": false
+          },
+          {
+            "low": 0.6,
+            "high": 0.7,
+            "games": 1228,
+            "wins": 800,
+            "losses": 428,
+            "mean_probability": 0.6484209116334236,
+            "observed_win_rate": 0.6514657980456026,
+            "calibration_gap": 0.0030448864121789265,
+            "brier": 0.2255655117855858,
+            "log_loss": 0.6433132702346196,
+            "exact_binomial_95": {
+              "lower": 0.6240694394697317,
+              "upper": 0.6781346716774422,
+              "one_sided_lower": 0.6284394375595765
+            },
+            "calendar_week_clusters": 101,
+            "week_bootstrap_calibration_gap_95": [
+              -0.02400210880612198,
+              0.03128909985628959
+            ],
+            "sparse": false,
+            "supports_95_percent_win_rate": false
+          },
+          {
+            "low": 0.7,
+            "high": 0.8,
+            "games": 884,
+            "wins": 683,
+            "losses": 201,
+            "mean_probability": 0.7466628274550708,
+            "observed_win_rate": 0.7726244343891403,
+            "calibration_gap": 0.02596160693406946,
+            "brier": 0.17562390806726286,
+            "log_loss": 0.5357229013964347,
+            "exact_binomial_95": {
+              "lower": 0.7435450256893321,
+              "upper": 0.7998737115600875,
+              "one_sided_lower": 0.7482126218504463
+            },
+            "calendar_week_clusters": 94,
+            "week_bootstrap_calibration_gap_95": [
+              -0.0032652280791873513,
+              0.05459707520505544
+            ],
+            "sparse": false,
+            "supports_95_percent_win_rate": false
+          },
+          {
+            "low": 0.8,
+            "high": 0.85,
+            "games": 257,
+            "wins": 213,
+            "losses": 44,
+            "mean_probability": 0.8226219995971689,
+            "observed_win_rate": 0.8287937743190662,
+            "calibration_gap": 0.0061717747218973384,
+            "brier": 0.14225770196733065,
+            "log_loss": 0.45915406328578434,
+            "exact_binomial_95": {
+              "lower": 0.777062098040691,
+              "upper": 0.8727598539137542,
+              "one_sided_lower": 0.7854022646648665
+            },
+            "calendar_week_clusters": 78,
+            "week_bootstrap_calibration_gap_95": [
+              -0.038061072018065974,
+              0.04611845910473365
+            ],
+            "sparse": false,
+            "supports_95_percent_win_rate": false
+          },
+          {
+            "low": 0.85,
+            "high": 0.9,
+            "games": 123,
+            "wins": 111,
+            "losses": 12,
+            "mean_probability": 0.8724972998161773,
+            "observed_win_rate": 0.9024390243902439,
+            "calibration_gap": 0.02994172457406663,
+            "brier": 0.08841849712781362,
+            "log_loss": 0.3216111168549209,
+            "exact_binomial_95": {
+              "lower": 0.8357814565494646,
+              "upper": 0.9485654102087216,
+              "one_sided_lower": 0.8467250877430256
+            },
+            "calendar_week_clusters": 57,
+            "week_bootstrap_calibration_gap_95": [
+              -0.017725387446308218,
+              0.07499293916176476
+            ],
+            "sparse": false,
+            "supports_95_percent_win_rate": false
+          },
+          {
+            "low": 0.9,
+            "high": 0.95,
+            "games": 33,
+            "wins": 28,
+            "losses": 5,
+            "mean_probability": 0.9153913760415469,
+            "observed_win_rate": 0.8484848484848485,
+            "calibration_gap": -0.06690652755669835,
+            "brier": 0.13061399550359004,
+            "log_loss": 0.43391060366302064,
+            "exact_binomial_95": {
+              "lower": 0.6810101802895636,
+              "upper": 0.9489113006439188,
+              "one_sided_lower": 0.7074771333187712
+            },
+            "calendar_week_clusters": 24,
+            "week_bootstrap_calibration_gap_95": [
+              -0.19759245204194878,
+              0.03311809810691555
+            ],
+            "sparse": true,
+            "supports_95_percent_win_rate": false
+          },
+          {
+            "low": 0.95,
+            "high": 1.0,
+            "games": 0,
+            "wins": 0,
+            "losses": 0,
+            "mean_probability": null,
+            "observed_win_rate": null,
+            "calibration_gap": null,
+            "brier": null,
+            "log_loss": null,
+            "exact_binomial_95": {
+              "lower": 0.0,
+              "upper": 1.0,
+              "one_sided_lower": 0.0
+            },
+            "calendar_week_clusters": 0,
+            "week_bootstrap_calibration_gap_95": null,
+            "sparse": true,
+            "supports_95_percent_win_rate": false
+          }
+        ],
+        "below_50": 4,
+        "thresholds": [
+          {
+            "minimum_probability": 0.85,
+            "games": 156,
+            "wins": 139,
+            "losses": 17,
+            "mean_probability": 0.8815710467100055,
+            "observed_win_rate": 0.8910256410256411,
+            "calibration_gap": 0.009454594315635556,
+            "brier": 0.09734446793807401,
+            "log_loss": 0.34536677752586514,
+            "exact_binomial_95": {
+              "lower": 0.8312608920534096,
+              "upper": 0.935223318055188,
+              "one_sided_lower": 0.8410306149537857
+            },
+            "calendar_week_clusters": 62,
+            "week_bootstrap_calibration_gap_95": [
+              -0.03903294240700286,
+              0.05375925512771893
+            ],
+            "sparse": false,
+            "supports_95_percent_win_rate": false
+          },
+          {
+            "minimum_probability": 0.9,
+            "games": 33,
+            "wins": 28,
+            "losses": 5,
+            "mean_probability": 0.9153913760415469,
+            "observed_win_rate": 0.8484848484848485,
+            "calibration_gap": -0.06690652755669835,
+            "brier": 0.13061399550359004,
+            "log_loss": 0.43391060366302064,
+            "exact_binomial_95": {
+              "lower": 0.6810101802895636,
+              "upper": 0.9489113006439188,
+              "one_sided_lower": 0.7074771333187712
+            },
+            "calendar_week_clusters": 24,
+            "week_bootstrap_calibration_gap_95": [
+              -0.19759245204194878,
+              0.03311809810691555
+            ],
+            "sparse": true,
+            "supports_95_percent_win_rate": false
+          },
+          {
+            "minimum_probability": 0.95,
+            "games": 0,
+            "wins": 0,
+            "losses": 0,
+            "mean_probability": null,
+            "observed_win_rate": null,
+            "calibration_gap": null,
+            "brier": null,
+            "log_loss": null,
+            "exact_binomial_95": {
+              "lower": 0.0,
+              "upper": 1.0,
+              "one_sided_lower": 0.0
+            },
+            "calendar_week_clusters": 0,
+            "week_bootstrap_calibration_gap_95": null,
+            "sparse": true,
+            "supports_95_percent_win_rate": false
+          }
+        ],
+        "by_season": [
+          {
+            "season": 2024,
+            "games": 1313,
+            "wins": 847,
+            "losses": 466,
+            "mean_probability": 0.6452284280337484,
+            "observed_win_rate": 0.645087585681645,
+            "calibration_gap": -0.00014084235210332086,
+            "brier": 0.21278825026450088,
+            "log_loss": 0.6129015435032592,
+            "exact_binomial_95": {
+              "lower": 0.6185233527570371,
+              "upper": 0.6710005003223721,
+              "one_sided_lower": 0.6227605222061328
+            },
+            "calendar_week_clusters": 35,
+            "week_bootstrap_calibration_gap_95": [
+              -0.022432845721266602,
+              0.02249342036311727
+            ],
+            "sparse": false,
+            "supports_95_percent_win_rate": false
+          },
+          {
+            "season": 2025,
+            "games": 1315,
+            "wins": 868,
+            "losses": 447,
+            "mean_probability": 0.6509110302402296,
+            "observed_win_rate": 0.6600760456273764,
+            "calibration_gap": 0.009165015387146869,
+            "brier": 0.21260832580261652,
+            "log_loss": 0.6132289728699444,
+            "exact_binomial_95": {
+              "lower": 0.6337579923005501,
+              "upper": 0.6856764606269248,
+              "one_sided_lower": 0.6379590442161511
+            },
+            "calendar_week_clusters": 36,
+            "week_bootstrap_calibration_gap_95": [
+              -0.011239675106570007,
+              0.02944062168594687
+            ],
+            "sparse": false,
+            "supports_95_percent_win_rate": false
+          },
+          {
+            "season": 2026,
+            "games": 1316,
+            "wins": 884,
+            "losses": 432,
+            "mean_probability": 0.6701828439502531,
+            "observed_win_rate": 0.6717325227963525,
+            "calibration_gap": 0.001549678846099467,
+            "brier": 0.21010381382300386,
+            "log_loss": 0.6089204319952456,
+            "exact_binomial_95": {
+              "lower": 0.6456196626455382,
+              "upper": 0.6970759498428772,
+              "one_sided_lower": 0.6497904042236233
+            },
+            "calendar_week_clusters": 34,
+            "week_bootstrap_calibration_gap_95": [
+              -0.031927240659398295,
+              0.036355521477139593
+            ],
+            "sparse": false,
+            "supports_95_percent_win_rate": false
+          }
+        ],
+        "by_team": [
+          {
+            "team": "ATL",
+            "games": 121,
+            "wins": 72,
+            "losses": 49,
+            "mean_probability": 0.6286633985478874,
+            "observed_win_rate": 0.5950413223140496,
+            "calibration_gap": -0.03362207623383784,
+            "brier": 0.22219574599773256,
+            "log_loss": 0.6325359477275995,
+            "exact_binomial_95": {
+              "lower": 0.5020109415177424,
+              "upper": 0.6833062317658778,
+              "one_sided_lower": 0.5163478577065259
+            },
+            "calendar_week_clusters": 65,
+            "week_bootstrap_calibration_gap_95": [
+              -0.13118836041882967,
+              0.06815539034174502
+            ],
+            "sparse": false,
+            "supports_95_percent_win_rate": false
+          },
+          {
+            "team": "BKN",
+            "games": 52,
+            "wins": 26,
+            "losses": 26,
+            "mean_probability": 0.5945411035159311,
+            "observed_win_rate": 0.5,
+            "calibration_gap": -0.09454110351593115,
+            "brier": 0.25278499739046884,
+            "log_loss": 0.6983173083872164,
+            "exact_binomial_95": {
+              "lower": 0.3581204745925295,
+              "upper": 0.6418795254074705,
+              "one_sided_lower": 0.378736559222367
+            },
+            "calendar_week_clusters": 38,
+            "week_bootstrap_calibration_gap_95": [
+              -0.232469716484259,
+              0.04262494962212566
+            ],
+            "sparse": true,
+            "supports_95_percent_win_rate": false
+          },
+          {
+            "team": "BOS",
+            "games": 266,
+            "wins": 198,
+            "losses": 68,
+            "mean_probability": 0.7143583610542897,
+            "observed_win_rate": 0.7443609022556391,
+            "calibration_gap": 0.030002541201349375,
+            "brier": 0.18569135748335935,
+            "log_loss": 0.5556399761667322,
+            "exact_binomial_95": {
+              "lower": 0.6875102941278101,
+              "upper": 0.7956766510345856,
+              "one_sided_lower": 0.6965694347701012
+            },
+            "calendar_week_clusters": 93,
+            "week_bootstrap_calibration_gap_95": [
+              -0.0215262265698537,
+              0.0792168725319187
+            ],
+            "sparse": false,
+            "supports_95_percent_win_rate": false
+          },
+          {
+            "team": "CHA",
+            "games": 44,
+            "wins": 27,
+            "losses": 17,
+            "mean_probability": 0.6264084208934747,
+            "observed_win_rate": 0.6136363636363636,
+            "calibration_gap": -0.012772057257111058,
+            "brier": 0.21460420194972227,
+            "log_loss": 0.6156932200793753,
+            "exact_binomial_95": {
+              "lower": 0.4549553046634418,
+              "upper": 0.756428357559279,
+              "one_sided_lower": 0.4785200642615825
+            },
+            "calendar_week_clusters": 32,
+            "week_bootstrap_calibration_gap_95": [
+              -0.16266715123818334,
+              0.11711882050006836
+            ],
+            "sparse": true,
+            "supports_95_percent_win_rate": false
+          },
+          {
+            "team": "CHI",
+            "games": 109,
+            "wins": 60,
+            "losses": 49,
+            "mean_probability": 0.6242159278134767,
+            "observed_win_rate": 0.5504587155963303,
+            "calibration_gap": -0.07375721221714637,
+            "brier": 0.25268734015639005,
+            "log_loss": 0.7006454132629446,
+            "exact_binomial_95": {
+              "lower": 0.4522240262216125,
+              "upper": 0.6458824101718217,
+              "one_sided_lower": 0.4671982685976803
+            },
+            "calendar_week_clusters": 58,
+            "week_bootstrap_calibration_gap_95": [
+              -0.16569376338596734,
+              0.021132643078599873
+            ],
+            "sparse": false,
+            "supports_95_percent_win_rate": false
+          },
+          {
+            "team": "CLE",
+            "games": 212,
+            "wins": 151,
+            "losses": 61,
+            "mean_probability": 0.681782818386102,
+            "observed_win_rate": 0.7122641509433962,
+            "calibration_gap": 0.03048133255729424,
+            "brier": 0.19779501688580176,
+            "log_loss": 0.5822251041811685,
+            "exact_binomial_95": {
+              "lower": 0.6462820204820632,
+              "upper": 0.7722015337387705,
+              "one_sided_lower": 0.6567324639658698
+            },
+            "calendar_week_clusters": 85,
+            "week_bootstrap_calibration_gap_95": [
+              -0.034492091202597795,
+              0.09759698222655565
+            ],
+            "sparse": false,
+            "supports_95_percent_win_rate": false
+          },
+          {
+            "team": "DAL",
+            "games": 126,
+            "wins": 75,
+            "losses": 51,
+            "mean_probability": 0.627412799896093,
+            "observed_win_rate": 0.5952380952380952,
+            "calibration_gap": -0.032174704657997766,
+            "brier": 0.22992262866582103,
+            "log_loss": 0.6529469678222821,
+            "exact_binomial_95": {
+              "lower": 0.5041648923415134,
+              "upper": 0.68172831365699,
+              "one_sided_lower": 0.5182159992619583
+            },
+            "calendar_week_clusters": 64,
+            "week_bootstrap_calibration_gap_95": [
+              -0.11220081886505262,
+              0.04632780891816536
+            ],
+            "sparse": false,
+            "supports_95_percent_win_rate": false
+          },
+          {
+            "team": "DEN",
+            "games": 214,
+            "wins": 146,
+            "losses": 68,
+            "mean_probability": 0.668833148985444,
+            "observed_win_rate": 0.6822429906542056,
+            "calibration_gap": 0.01340984166876158,
+            "brier": 0.20718194397731043,
+            "log_loss": 0.6008409329858552,
+            "exact_binomial_95": {
+              "lower": 0.6153119530812444,
+              "upper": 0.7440400555224678,
+              "one_sided_lower": 0.6258730448337081
+            },
+            "calendar_week_clusters": 83,
+            "week_bootstrap_calibration_gap_95": [
+              -0.04647314084333104,
+              0.07129531769434932
+            ],
+            "sparse": false,
+            "supports_95_percent_win_rate": false
+          },
+          {
+            "team": "DET",
+            "games": 111,
+            "wins": 74,
+            "losses": 37,
+            "mean_probability": 0.66470910819688,
+            "observed_win_rate": 0.6666666666666666,
+            "calibration_gap": 0.0019575584697866244,
+            "brier": 0.2073868062233347,
+            "log_loss": 0.6076255079528421,
+            "exact_binomial_95": {
+              "lower": 0.5708970230700949,
+              "upper": 0.7532930357843437,
+              "one_sided_lower": 0.5858040231975155
+            },
+            "calendar_week_clusters": 53,
+            "week_bootstrap_calibration_gap_95": [
+              -0.07728702762293907,
+              0.07350961066889403
+            ],
+            "sparse": false,
+            "supports_95_percent_win_rate": false
+          },
+          {
+            "team": "GSW",
+            "games": 156,
+            "wins": 96,
+            "losses": 60,
+            "mean_probability": 0.6394868092172702,
+            "observed_win_rate": 0.6153846153846154,
+            "calibration_gap": -0.024102193832654772,
+            "brier": 0.21216568513623835,
+            "log_loss": 0.6117230958514356,
+            "exact_binomial_95": {
+              "lower": 0.5342306283136876,
+              "upper": 0.6920667262218236,
+              "one_sided_lower": 0.5468542739145901
+            },
+            "calendar_week_clusters": 71,
+            "week_bootstrap_calibration_gap_95": [
+              -0.10015164917817286,
+              0.051078735676106206
+            ],
+            "sparse": false,
+            "supports_95_percent_win_rate": false
+          },
+          {
+            "team": "HOU",
+            "games": 156,
+            "wins": 105,
+            "losses": 51,
+            "mean_probability": 0.6521662301165676,
+            "observed_win_rate": 0.6730769230769231,
+            "calibration_gap": 0.020910692960355526,
+            "brier": 0.21275515758777538,
+            "log_loss": 0.613175852237907,
+            "exact_binomial_95": {
+              "lower": 0.5934871179613709,
+              "upper": 0.7459465775847314,
+              "one_sided_lower": 0.6059719086682587
+            },
+            "calendar_week_clusters": 70,
+            "week_bootstrap_calibration_gap_95": [
+              -0.0425802137717464,
+              0.08566264195093248
+            ],
+            "sparse": false,
+            "supports_95_percent_win_rate": false
+          },
+          {
+            "team": "IND",
+            "games": 138,
+            "wins": 82,
+            "losses": 56,
+            "mean_probability": 0.63523301147749,
+            "observed_win_rate": 0.5942028985507246,
+            "calibration_gap": -0.041030112926765394,
+            "brier": 0.23328687830689404,
+            "log_loss": 0.6590339891767135,
+            "exact_binomial_95": {
+              "lower": 0.507361239888009,
+              "upper": 0.6769114901525096,
+              "one_sided_lower": 0.5207887019312782
+            },
+            "calendar_week_clusters": 71,
+            "week_bootstrap_calibration_gap_95": [
+              -0.1145997053414374,
+              0.03321133584928269
+            ],
+            "sparse": false,
+            "supports_95_percent_win_rate": false
+          },
+          {
+            "team": "LAC",
+            "games": 166,
+            "wins": 112,
+            "losses": 54,
+            "mean_probability": 0.6523292155383518,
+            "observed_win_rate": 0.6746987951807228,
+            "calibration_gap": 0.022369579642371074,
+            "brier": 0.20425900019780224,
+            "log_loss": 0.5965739753840038,
+            "exact_binomial_95": {
+              "lower": 0.5977659964706191,
+              "upper": 0.7452631252185208,
+              "one_sided_lower": 0.6098491744079038
+            },
+            "calendar_week_clusters": 74,
+            "week_bootstrap_calibration_gap_95": [
+              -0.05234266757156719,
+              0.09549036556509485
+            ],
+            "sparse": false,
+            "supports_95_percent_win_rate": false
+          },
+          {
+            "team": "LAL",
+            "games": 156,
+            "wins": 111,
+            "losses": 45,
+            "mean_probability": 0.6560576785624236,
+            "observed_win_rate": 0.7115384615384616,
+            "calibration_gap": 0.05548078297603798,
+            "brier": 0.19739399262806098,
+            "log_loss": 0.5793987765068355,
+            "exact_binomial_95": {
+              "lower": 0.6336700318598374,
+              "upper": 0.7811785019703347,
+              "one_sided_lower": 0.6459552026012549
+            },
+            "calendar_week_clusters": 74,
+            "week_bootstrap_calibration_gap_95": [
+              -0.013053591788565988,
+              0.12294317490834943
+            ],
+            "sparse": false,
+            "supports_95_percent_win_rate": false
+          },
+          {
+            "team": "MEM",
+            "games": 100,
+            "wins": 61,
+            "losses": 39,
+            "mean_probability": 0.6245922831648814,
+            "observed_win_rate": 0.61,
+            "calibration_gap": -0.01459228316488137,
+            "brier": 0.2347231215797052,
+            "log_loss": 0.6642106026889408,
+            "exact_binomial_95": {
+              "lower": 0.5073144796323634,
+              "upper": 0.7059895851465829,
+              "one_sided_lower": 0.5230939214468382
+            },
+            "calendar_week_clusters": 58,
+            "week_bootstrap_calibration_gap_95": [
+              -0.1233153731560378,
+              0.09124499326522677
+            ],
+            "sparse": false,
+            "supports_95_percent_win_rate": false
+          },
+          {
+            "team": "MIA",
+            "games": 126,
+            "wins": 76,
+            "losses": 50,
+            "mean_probability": 0.651779828556156,
+            "observed_win_rate": 0.6031746031746031,
+            "calibration_gap": -0.048605225381552875,
+            "brier": 0.22202798449046274,
+            "log_loss": 0.6325575890876622,
+            "exact_binomial_95": {
+              "lower": 0.5121849728848442,
+              "upper": 0.689198453932071,
+              "one_sided_lower": 0.5262413503398837
+            },
+            "calendar_week_clusters": 65,
+            "week_bootstrap_calibration_gap_95": [
+              -0.11511383933800784,
+              0.023960531113666975
+            ],
+            "sparse": false,
+            "supports_95_percent_win_rate": false
+          },
+          {
+            "team": "MIL",
+            "games": 153,
+            "wins": 95,
+            "losses": 58,
+            "mean_probability": 0.6434195570013039,
+            "observed_win_rate": 0.6209150326797386,
+            "calibration_gap": -0.022504524321565356,
+            "brier": 0.23270299273114098,
+            "log_loss": 0.6569506174009122,
+            "exact_binomial_95": {
+              "lower": 0.5390279678575575,
+              "upper": 0.6980218909895743,
+              "one_sided_lower": 0.5517706922844892
+            },
+            "calendar_week_clusters": 69,
+            "week_bootstrap_calibration_gap_95": [
+              -0.10658720501928255,
+              0.06178692012735008
+            ],
+            "sparse": false,
+            "supports_95_percent_win_rate": false
+          },
+          {
+            "team": "MIN",
+            "games": 204,
+            "wins": 136,
+            "losses": 68,
+            "mean_probability": 0.6647448215873994,
+            "observed_win_rate": 0.6666666666666666,
+            "calibration_gap": 0.0019218450792671815,
+            "brier": 0.21833757488991454,
+            "log_loss": 0.6262090435774073,
+            "exact_binomial_95": {
+              "lower": 0.5974555325270456,
+              "upper": 0.73095153786441,
+              "one_sided_lower": 0.6083478277975171
+            },
+            "calendar_week_clusters": 87,
+            "week_bootstrap_calibration_gap_95": [
+              -0.05633707741630432,
+              0.05894367989994723
+            ],
+            "sparse": false,
+            "supports_95_percent_win_rate": false
+          },
+          {
+            "team": "NOP",
+            "games": 83,
+            "wins": 51,
+            "losses": 32,
+            "mean_probability": 0.6286114725006914,
+            "observed_win_rate": 0.6144578313253012,
+            "calibration_gap": -0.014153641175390197,
+            "brier": 0.227425574716281,
+            "log_loss": 0.6442101872331857,
+            "exact_binomial_95": {
+              "lower": 0.5011881702971472,
+              "upper": 0.7193083386972492,
+              "one_sided_lower": 0.5185043418530495
+            },
+            "calendar_week_clusters": 44,
+            "week_bootstrap_calibration_gap_95": [
+              -0.12330051087708951,
+              0.09206296006765925
+            ],
+            "sparse": true,
+            "supports_95_percent_win_rate": false
+          },
+          {
+            "team": "NYK",
+            "games": 207,
+            "wins": 146,
+            "losses": 61,
+            "mean_probability": 0.6679829302481595,
+            "observed_win_rate": 0.7053140096618358,
+            "calibration_gap": 0.037331079413676305,
+            "brier": 0.1962041745088989,
+            "log_loss": 0.5759919202092819,
+            "exact_binomial_95": {
+              "lower": 0.6381545600164367,
+              "upper": 0.7664850331559244,
+              "one_sided_lower": 0.6487789534762254
+            },
+            "calendar_week_clusters": 89,
+            "week_bootstrap_calibration_gap_95": [
+              -0.020845978770994887,
+              0.09511029687600481
+            ],
+            "sparse": false,
+            "supports_95_percent_win_rate": false
+          },
+          {
+            "team": "OKC",
+            "games": 262,
+            "wins": 201,
+            "losses": 61,
+            "mean_probability": 0.7188260578440145,
+            "observed_win_rate": 0.767175572519084,
+            "calibration_gap": 0.04834951467506943,
+            "brier": 0.16950594578351094,
+            "log_loss": 0.5166541860959979,
+            "exact_binomial_95": {
+              "lower": 0.711221480183157,
+              "upper": 0.8169755618298884,
+              "one_sided_lower": 0.7201627598833651
+            },
+            "calendar_week_clusters": 95,
+            "week_bootstrap_calibration_gap_95": [
+              0.0031615516087524194,
+              0.09749225822480362
+            ],
+            "sparse": false,
+            "supports_95_percent_win_rate": false
+          },
+          {
+            "team": "ORL",
+            "games": 133,
+            "wins": 93,
+            "losses": 40,
+            "mean_probability": 0.6340152676846278,
+            "observed_win_rate": 0.6992481203007519,
+            "calibration_gap": 0.0652328526161241,
+            "brier": 0.20334607816890848,
+            "log_loss": 0.594947323606848,
+            "exact_binomial_95": {
+              "lower": 0.6137127655619941,
+              "upper": 0.7756740643966482,
+              "one_sided_lower": 0.6271481170070355
+            },
+            "calendar_week_clusters": 67,
+            "week_bootstrap_calibration_gap_95": [
+              -0.006746766619392416,
+              0.13596677953171976
+            ],
+            "sparse": false,
+            "supports_95_percent_win_rate": false
+          },
+          {
+            "team": "PHI",
+            "games": 115,
+            "wins": 71,
+            "losses": 44,
+            "mean_probability": 0.6475585729117357,
+            "observed_win_rate": 0.6173913043478261,
+            "calibration_gap": -0.03016726856390961,
+            "brier": 0.22649146243574486,
+            "log_loss": 0.6428868034236213,
+            "exact_binomial_95": {
+              "lower": 0.5221211356367187,
+              "upper": 0.7064598998739272,
+              "one_sided_lower": 0.5368383484031158
+            },
+            "calendar_week_clusters": 62,
+            "week_bootstrap_calibration_gap_95": [
+              -0.1363628171238693,
+              0.06957682232778158
+            ],
+            "sparse": false,
+            "supports_95_percent_win_rate": false
+          },
+          {
+            "team": "PHX",
+            "games": 135,
+            "wins": 88,
+            "losses": 47,
+            "mean_probability": 0.6314807001001087,
+            "observed_win_rate": 0.6518518518518519,
+            "calibration_gap": 0.0203711517517432,
+            "brier": 0.22019350081198177,
+            "log_loss": 0.6297286913479148,
+            "exact_binomial_95": {
+              "lower": 0.5651329491267376,
+              "upper": 0.7317470561249318,
+              "one_sided_lower": 0.5786555580755692
+            },
+            "calendar_week_clusters": 66,
+            "week_bootstrap_calibration_gap_95": [
+              -0.05191826422207905,
+              0.09151077504035753
+            ],
+            "sparse": false,
+            "supports_95_percent_win_rate": false
+          },
+          {
+            "team": "POR",
+            "games": 59,
+            "wins": 39,
+            "losses": 20,
+            "mean_probability": 0.6221033120564786,
+            "observed_win_rate": 0.6610169491525424,
+            "calibration_gap": 0.03891363709606377,
+            "brier": 0.21842705526508438,
+            "log_loss": 0.6266340313865664,
+            "exact_binomial_95": {
+              "lower": 0.5260708855480756,
+              "upper": 0.7791883013655799,
+              "one_sided_lower": 0.5466514933618003
+            },
+            "calendar_week_clusters": 41,
+            "week_bootstrap_calibration_gap_95": [
+              -0.09520004342190591,
+              0.16336651763851678
+            ],
+            "sparse": true,
+            "supports_95_percent_win_rate": false
+          },
+          {
+            "team": "SAC",
+            "games": 103,
+            "wins": 61,
+            "losses": 42,
+            "mean_probability": 0.6262242813075799,
+            "observed_win_rate": 0.5922330097087378,
+            "calibration_gap": -0.03399127159884208,
+            "brier": 0.23964714465639636,
+            "log_loss": 0.6719737496576597,
+            "exact_binomial_95": {
+              "lower": 0.4909727471700204,
+              "upper": 0.6880472663369654,
+              "one_sided_lower": 0.5064969395641488
+            },
+            "calendar_week_clusters": 54,
+            "week_bootstrap_calibration_gap_95": [
+              -0.12130378802225478,
+              0.051553730745897586
+            ],
+            "sparse": false,
+            "supports_95_percent_win_rate": false
+          },
+          {
+            "team": "SAS",
+            "games": 99,
+            "wins": 72,
+            "losses": 27,
+            "mean_probability": 0.6616157021552463,
+            "observed_win_rate": 0.7272727272727273,
+            "calibration_gap": 0.06565702511748095,
+            "brier": 0.19167576357751473,
+            "log_loss": 0.5694717832858783,
+            "exact_binomial_95": {
+              "lower": 0.6285285398069604,
+              "upper": 0.8119610063013488,
+              "one_sided_lower": 0.6440326578082256
+            },
+            "calendar_week_clusters": 54,
+            "week_bootstrap_calibration_gap_95": [
+              -0.016559447137258373,
+              0.15488018508424264
+            ],
+            "sparse": true,
+            "supports_95_percent_win_rate": false
+          },
+          {
+            "team": "TOR",
+            "games": 90,
+            "wins": 56,
+            "losses": 34,
+            "mean_probability": 0.6142097257936808,
+            "observed_win_rate": 0.6222222222222222,
+            "calibration_gap": 0.008012496428541405,
+            "brier": 0.22356900216981374,
+            "log_loss": 0.6398339654862538,
+            "exact_binomial_95": {
+              "lower": 0.5138259892077652,
+              "upper": 0.722335461397739,
+              "one_sided_lower": 0.5304670131122137
+            },
+            "calendar_week_clusters": 54,
+            "week_bootstrap_calibration_gap_95": [
+              -0.08577219218972194,
+              0.10253284369362646
+            ],
+            "sparse": true,
+            "supports_95_percent_win_rate": false
+          },
+          {
+            "team": "UTA",
+            "games": 36,
+            "wins": 17,
+            "losses": 19,
+            "mean_probability": 0.6047259690335038,
+            "observed_win_rate": 0.4722222222222222,
+            "calibration_gap": -0.13250374681128163,
+            "brier": 0.2396515569165725,
+            "log_loss": 0.6703579977574358,
+            "exact_binomial_95": {
+              "lower": 0.3040505887162663,
+              "upper": 0.64513620146269,
+              "one_sided_lower": 0.3275407373755651
+            },
+            "calendar_week_clusters": 27,
+            "week_bootstrap_calibration_gap_95": [
+              -0.28804774121195675,
+              0.042622594137182494
+            ],
+            "sparse": true,
+            "supports_95_percent_win_rate": false
+          },
+          {
+            "team": "WAS",
+            "games": 12,
+            "wins": 1,
+            "losses": 11,
+            "mean_probability": 0.5816725834611302,
+            "observed_win_rate": 0.08333333333333333,
+            "calibration_gap": -0.49833925012779684,
+            "brier": 0.3341475677910351,
+            "log_loss": 0.8655460000633184,
+            "exact_binomial_95": {
+              "lower": 0.0021075932318602264,
+              "upper": 0.38479616515094406,
+              "one_sided_lower": 0.004265318777560666
+            },
+            "calendar_week_clusters": 11,
+            "week_bootstrap_calibration_gap_95": [
+              -0.6073217752062813,
+              -0.29906402708820845
+            ],
+            "sparse": true,
+            "supports_95_percent_win_rate": false
+          }
+        ],
+        "limitations": [
+          "Retrospective availability is conservatively imputed, not archived live feature receipt time",
+          "Exploratory comparisons are not multiple-testing adjusted",
+          "Recurring teams induce dependence; week bootstrap is only a partial correction",
+          "Win labels are not exchange payouts or trading profits"
+        ]
+      },
+      "validation_policy": "Nested chronological family selection; separate calibration/uncertainty/test. Last holdout Brier/log loss beat calibrated home-prior baseline and ECE <=.08; high-confidence gates remain separate.",
+      "full_metadata_sha256": "2053ad51ea4f8d7c353564a1e889fcdd543aff0345b6cde69d14c430159c45f8",
+      "pooled_metrics": {
+        "games": 3944,
+        "accuracy": 0.6598630831643002,
+        "brier": 0.21182378592370618,
+        "log_loss": 0.6116575295642572,
+        "expected_calibration_error": 0.011780273753608045,
+        "week_bootstrap_brier_95": [
+          0.20628465657788833,
+          0.21729768855919424
+        ]
+      },
+      "promotion": {
+        "candidate_promoted": false,
+        "paired_week_bootstrap_brier_difference_95": [
+          0.0018480821889430767,
+          0.0040205566319252515
+        ],
+        "policy": "Retain the established legacy ensemble unless the nested candidate improves log loss and the upper paired-week Brier difference bound is below zero",
+        "interpretation": "Comparison holdouts are used for promotion; they are not a new untouched test of the promoted choice. Future forward observation remains necessary.",
+        "candidate_metrics": {
+          "games": 3944,
+          "accuracy": 0.6579614604462475,
+          "brier": 0.21475550972539129,
+          "log_loss": 0.6182254320393047,
+          "expected_calibration_error": 0.009148068951880053,
+          "week_bootstrap_brier_95": [
+            0.20933290200463964,
+            0.2201420287767201
+          ]
+        },
+        "legacy_metrics": {
+          "games": 3944,
+          "accuracy": 0.6598630831643002,
+          "brier": 0.21182378592370618,
+          "log_loss": 0.6116575295642572,
+          "expected_calibration_error": 0.011780273753608045,
+          "week_bootstrap_brier_95": [
+            0.20628465657788833,
+            0.21729768855919424
+          ]
+        }
+      },
+      "walk_forward": [
+        {
+          "selected_family": "legacy_ensemble",
+          "train_seasons": [
+            2012,
+            2013,
+            2014,
+            2015,
+            2016,
+            2017,
+            2018,
+            2019,
+            2020,
+            2021
+          ],
+          "calibration_seasons": [
+            2022
+          ],
+          "uncertainty_seasons": [
+            2023
+          ],
+          "test_seasons": [
+            2024
+          ],
+          "first_test_date": "2023-10-24T23:30:00+00:00",
+          "last_test_date": "2024-06-18T00:30:00+00:00",
+          "high_confidence": {
+            "qualified_predictions": 0,
+            "wins": 0,
+            "win_rate": null
+          },
+          "games": 1313,
+          "accuracy": 0.646991622239147,
+          "brier": 0.21280932124461388,
+          "log_loss": 0.6129640742355129,
+          "expected_calibration_error": 0.03188463696840762,
+          "week_bootstrap_brier_95": [
+            0.20409358442023778,
+            0.22107459107853183
+          ],
+          "candidates": {
+            "home_prior": {
+              "games": 1313,
+              "accuracy": 0.5456968773800457,
+              "brier": 0.24790869662233325,
+              "log_loss": 0.6889587294875621,
+              "expected_calibration_error": 0.0012959654010911684,
+              "week_bootstrap_brier_95": [
+                0.2454229861974554,
+                0.25055317013865536
+              ]
+            },
+            "elo": {
+              "games": 1313,
+              "accuracy": 0.6443259710586443,
+              "brier": 0.21437143031570063,
+              "log_loss": 0.6164079999286278,
+              "expected_calibration_error": 0.027689684393335728,
+              "week_bootstrap_brier_95": [
+                0.20579909927320728,
+                0.22296166459655797
+              ]
+            },
+            "logistic": {
+              "games": 1313,
+              "accuracy": 0.6542269611576542,
+              "brier": 0.21175050746624832,
+              "log_loss": 0.6111070714950537,
+              "expected_calibration_error": 0.017409409213933084,
+              "week_bootstrap_brier_95": [
+                0.20298610328284172,
+                0.22030585586777393
+              ]
+            },
+            "hist_gradient": {
+              "games": 1313,
+              "accuracy": 0.6523229246001523,
+              "brier": 0.21261878395754677,
+              "log_loss": 0.6130463292991136,
+              "expected_calibration_error": 0.02348538384136962,
+              "week_bootstrap_brier_95": [
+                0.20430091563851885,
+                0.2206797467602073
+              ]
+            },
+            "xgboost": {
+              "games": 1313,
+              "accuracy": 0.6519421172886519,
+              "brier": 0.21315212180489787,
+              "log_loss": 0.614168045418784,
+              "expected_calibration_error": 0.02436103110063853,
+              "week_bootstrap_brier_95": [
+                0.20457648335481063,
+                0.221111284101356
+              ]
+            },
+            "legacy_ensemble": {
+              "games": 1313,
+              "accuracy": 0.646991622239147,
+              "brier": 0.21280932124461388,
+              "log_loss": 0.6129640742355129,
+              "expected_calibration_error": 0.03188463696840762,
+              "week_bootstrap_brier_95": [
+                0.20409358442023778,
+                0.22107459107853183
+              ]
+            },
+            "ensemble": {
+              "games": 1313,
+              "accuracy": 0.6496572734196496,
+              "brier": 0.21231236376069587,
+              "log_loss": 0.6120622554714592,
+              "expected_calibration_error": 0.028262959452975342,
+              "week_bootstrap_brier_95": [
+                0.20354693470262983,
+                0.22074831079399276
+              ]
+            }
+          },
+          "shadow_selected_family": "elo",
+          "shadow_metrics": {
+            "games": 1313,
+            "accuracy": 0.6443259710586443,
+            "brier": 0.21437143031570063,
+            "log_loss": 0.6164079999286278,
+            "expected_calibration_error": 0.027689684393335728,
+            "week_bootstrap_brier_95": [
+              0.20579909927320728,
+              0.22296166459655797
+            ]
+          },
+          "inner_selection": {
+            "train_seasons": [
+              2012,
+              2013,
+              2014,
+              2015,
+              2016,
+              2017,
+              2018,
+              2019
+            ],
+            "calibration_seasons": [
+              2020
+            ],
+            "validation_seasons": [
+              2021
+            ],
+            "selected_before_test_labels": true,
+            "candidates": {
+              "home_prior": {
+                "games": 1165,
+                "accuracy": 0.5450643776824035,
+                "brier": 0.24797391050801487,
+                "log_loss": 0.6890895669861045,
+                "expected_calibration_error": 0.002169940993934555,
+                "week_bootstrap_brier_95": [
+                  0.24518075049882246,
+                  0.2507565051352869
+                ]
+              },
+              "elo": {
+                "games": 1165,
+                "accuracy": 0.6,
+                "brier": 0.23100528071865517,
+                "log_loss": 0.6537168381129793,
+                "expected_calibration_error": 0.029096673758596966,
+                "week_bootstrap_brier_95": [
+                  0.22210371068136484,
+                  0.23944145346294674
+                ]
+              },
+              "logistic": {
+                "games": 1165,
+                "accuracy": 0.615450643776824,
+                "brier": 0.2279846676576753,
+                "log_loss": 0.6469859795548026,
+                "expected_calibration_error": 0.01775588226748914,
+                "week_bootstrap_brier_95": [
+                  0.21861733477938763,
+                  0.23696336451759595
+                ]
+              },
+              "hist_gradient": {
+                "games": 1165,
+                "accuracy": 0.613304721030043,
+                "brier": 0.22947196335793435,
+                "log_loss": 0.6503029832651535,
+                "expected_calibration_error": 0.02073455510306905,
+                "week_bootstrap_brier_95": [
+                  0.21953504642402158,
+                  0.2386073740535231
+                ]
+              },
+              "xgboost": {
+                "games": 1165,
+                "accuracy": 0.6145922746781116,
+                "brier": 0.22838291756281476,
+                "log_loss": 0.6478712258626682,
+                "expected_calibration_error": 0.017652219275787653,
+                "week_bootstrap_brier_95": [
+                  0.21875301563947466,
+                  0.23745471759105408
+                ]
+              },
+              "legacy_ensemble": {
+                "games": 1165,
+                "accuracy": 0.6098712446351932,
+                "brier": 0.22817036398353616,
+                "log_loss": 0.6475030126604784,
+                "expected_calibration_error": 0.027531537459675633,
+                "week_bootstrap_brier_95": [
+                  0.2182673957927692,
+                  0.23729375136399947
+                ]
+              },
+              "ensemble": {
+                "games": 1165,
+                "accuracy": 0.6158798283261803,
+                "brier": 0.22807988616500702,
+                "log_loss": 0.6473020475566315,
+                "expected_calibration_error": 0.02053761534685647,
+                "week_bootstrap_brier_95": [
+                  0.21853492317225026,
+                  0.2370681687652722
+                ]
+              }
+            }
+          }
+        },
+        {
+          "selected_family": "legacy_ensemble",
+          "train_seasons": [
+            2012,
+            2013,
+            2014,
+            2015,
+            2016,
+            2017,
+            2018,
+            2019,
+            2020,
+            2021,
+            2022
+          ],
+          "calibration_seasons": [
+            2023
+          ],
+          "uncertainty_seasons": [
+            2024
+          ],
+          "test_seasons": [
+            2025
+          ],
+          "first_test_date": "2024-10-22T23:30:00+00:00",
+          "last_test_date": "2025-06-23T00:00:00+00:00",
+          "high_confidence": {
+            "qualified_predictions": 0,
+            "wins": 0,
+            "win_rate": null
+          },
+          "games": 1315,
+          "accuracy": 0.6604562737642585,
+          "brier": 0.2126011752004559,
+          "log_loss": 0.613211748766129,
+          "expected_calibration_error": 0.01043551208918751,
+          "week_bootstrap_brier_95": [
+            0.20553557988588878,
+            0.2194357795711929
+          ],
+          "candidates": {
+            "home_prior": {
+              "games": 1315,
+              "accuracy": 0.5460076045627377,
+              "brier": 0.2490524166906017,
+              "log_loss": 0.6912926163503121,
+              "expected_calibration_error": 0.03425550966250913,
+              "week_bootstrap_brier_95": [
+                0.24406410775572362,
+                0.25384433764772085
+              ]
+            },
+            "elo": {
+              "games": 1315,
+              "accuracy": 0.6608365019011407,
+              "brier": 0.21598305649740854,
+              "log_loss": 0.6204643972414431,
+              "expected_calibration_error": 0.022585806231567692,
+              "week_bootstrap_brier_95": [
+                0.2095578830837766,
+                0.22189214718570804
+              ]
+            },
+            "logistic": {
+              "games": 1315,
+              "accuracy": 0.6653992395437263,
+              "brier": 0.21085155834472785,
+              "log_loss": 0.6091518602931146,
+              "expected_calibration_error": 0.009374624352072666,
+              "week_bootstrap_brier_95": [
+                0.20332736527548673,
+                0.21803585481840135
+              ]
+            },
+            "hist_gradient": {
+              "games": 1315,
+              "accuracy": 0.6661596958174905,
+              "brier": 0.21138325378221492,
+              "log_loss": 0.610851308877314,
+              "expected_calibration_error": 0.017519116036147534,
+              "week_bootstrap_brier_95": [
+                0.20444921619122466,
+                0.21820926954311629
+              ]
+            },
+            "xgboost": {
+              "games": 1315,
+              "accuracy": 0.6673003802281369,
+              "brier": 0.21168243980746204,
+              "log_loss": 0.6114955419465916,
+              "expected_calibration_error": 0.0170170296538692,
+              "week_bootstrap_brier_95": [
+                0.20475309804341849,
+                0.2185753976031103
+              ]
+            },
+            "legacy_ensemble": {
+              "games": 1315,
+              "accuracy": 0.6604562737642585,
+              "brier": 0.2126011752004559,
+              "log_loss": 0.613211748766129,
+              "expected_calibration_error": 0.01043551208918751,
+              "week_bootstrap_brier_95": [
+                0.20553557988588878,
+                0.2194357795711929
+              ]
+            },
+            "ensemble": {
+              "games": 1315,
+              "accuracy": 0.6665399239543727,
+              "brier": 0.21169131700352636,
+              "log_loss": 0.6111149011004715,
+              "expected_calibration_error": 0.017321323729486336,
+              "week_bootstrap_brier_95": [
+                0.20462312389509213,
+                0.21847873977034568
+              ]
+            }
+          },
+          "shadow_selected_family": "elo",
+          "shadow_metrics": {
+            "games": 1315,
+            "accuracy": 0.6608365019011407,
+            "brier": 0.21598305649740854,
+            "log_loss": 0.6204643972414431,
+            "expected_calibration_error": 0.022585806231567692,
+            "week_bootstrap_brier_95": [
+              0.2095578830837766,
+              0.22189214718570804
+            ]
+          },
+          "inner_selection": {
+            "train_seasons": [
+              2012,
+              2013,
+              2014,
+              2015,
+              2016,
+              2017,
+              2018,
+              2019,
+              2020
+            ],
+            "calibration_seasons": [
+              2021
+            ],
+            "validation_seasons": [
+              2022
+            ],
+            "selected_before_test_labels": true,
+            "candidates": {
+              "home_prior": {
+                "games": 1317,
+                "accuracy": 0.5474563401670464,
+                "brier": 0.24775700524887193,
+                "log_loss": 0.6886545557336367,
+                "expected_calibration_error": 0.0030181900076641233,
+                "week_bootstrap_brier_95": [
+                  0.24541591265152132,
+                  0.24999328774957888
+                ]
+              },
+              "elo": {
+                "games": 1317,
+                "accuracy": 0.642369020501139,
+                "brier": 0.22416948491656358,
+                "log_loss": 0.6395745566736637,
+                "expected_calibration_error": 0.024881673976129778,
+                "week_bootstrap_brier_95": [
+                  0.21576516795101697,
+                  0.23333145446674294
+                ]
+              },
+              "logistic": {
+                "games": 1317,
+                "accuracy": 0.6484434320425209,
+                "brier": 0.2206889196556821,
+                "log_loss": 0.6321467620200139,
+                "expected_calibration_error": 0.027885709271374844,
+                "week_bootstrap_brier_95": [
+                  0.21158098455031513,
+                  0.23004122525521553
+                ]
+              },
+              "hist_gradient": {
+                "games": 1317,
+                "accuracy": 0.6507213363705391,
+                "brier": 0.22228408407336223,
+                "log_loss": 0.6355140623114691,
+                "expected_calibration_error": 0.02327928229775001,
+                "week_bootstrap_brier_95": [
+                  0.2135612520651334,
+                  0.23124636832127923
+                ]
+              },
+              "xgboost": {
+                "games": 1317,
+                "accuracy": 0.6529992406985573,
+                "brier": 0.22178424685463022,
+                "log_loss": 0.6344463890765996,
+                "expected_calibration_error": 0.02107926051332271,
+                "week_bootstrap_brier_95": [
+                  0.2129643734739239,
+                  0.23082506679602893
+                ]
+              },
+              "legacy_ensemble": {
+                "games": 1317,
+                "accuracy": 0.6567957479119211,
+                "brier": 0.22157106576024538,
+                "log_loss": 0.6342502483834302,
+                "expected_calibration_error": 0.0374763110466994,
+                "week_bootstrap_brier_95": [
+                  0.21236772590188405,
+                  0.2311240025609909
+                ]
+              },
+              "ensemble": {
+                "games": 1317,
+                "accuracy": 0.6541381928625665,
+                "brier": 0.22123650511142612,
+                "log_loss": 0.6333292093515964,
+                "expected_calibration_error": 0.02677018828314675,
+                "week_bootstrap_brier_95": [
+                  0.21213067788418108,
+                  0.23058151133757063
+                ]
+              }
+            }
+          }
+        },
+        {
+          "selected_family": "legacy_ensemble",
+          "train_seasons": [
+            2012,
+            2013,
+            2014,
+            2015,
+            2016,
+            2017,
+            2018,
+            2019,
+            2020,
+            2021,
+            2022,
+            2023
+          ],
+          "calibration_seasons": [
+            2024
+          ],
+          "uncertainty_seasons": [
+            2025
+          ],
+          "test_seasons": [
+            2026
+          ],
+          "first_test_date": "2025-10-21T23:30:00+00:00",
+          "last_test_date": "2026-06-14T00:30:00+00:00",
+          "high_confidence": {
+            "qualified_predictions": 0,
+            "wins": 0,
+            "win_rate": null
+          },
+          "games": 1316,
+          "accuracy": 0.672112462006079,
+          "brier": 0.21006369870844951,
+          "log_loss": 0.6088009251540594,
+          "expected_calibration_error": 0.006072827566065834,
+          "week_bootstrap_brier_95": [
+            0.19554529042749713,
+            0.22330264226185248
+          ],
+          "candidates": {
+            "home_prior": {
+              "games": 1316,
+              "accuracy": 0.5539513677811551,
+              "brier": 0.24715327148603772,
+              "log_loss": 0.6874436782098025,
+              "expected_calibration_error": 0.008774997258005358,
+              "week_bootstrap_brier_95": [
+                0.24412106046258908,
+                0.2499957647705589
+              ]
+            },
+            "elo": {
+              "games": 1316,
+              "accuracy": 0.668693009118541,
+              "brier": 0.2139120995884013,
+              "log_loss": 0.6178014572068634,
+              "expected_calibration_error": 0.015712739824906563,
+              "week_bootstrap_brier_95": [
+                0.1999020627596184,
+                0.22669973527941167
+              ]
+            },
+            "logistic": {
+              "games": 1316,
+              "accuracy": 0.6762917933130699,
+              "brier": 0.20851581740723035,
+              "log_loss": 0.6057271800945739,
+              "expected_calibration_error": 0.012704613887187494,
+              "week_bootstrap_brier_95": [
+                0.19364253413279575,
+                0.22157112491258235
+              ]
+            },
+            "hist_gradient": {
+              "games": 1316,
+              "accuracy": 0.6705927051671733,
+              "brier": 0.20942911496440755,
+              "log_loss": 0.6072905629874348,
+              "expected_calibration_error": 0.014003098232861493,
+              "week_bootstrap_brier_95": [
+                0.19462687870712458,
+                0.22269297493552137
+              ]
+            },
+            "xgboost": {
+              "games": 1316,
+              "accuracy": 0.6736322188449848,
+              "brier": 0.2094477501047553,
+              "log_loss": 0.6074801584793954,
+              "expected_calibration_error": 0.012152734485351762,
+              "week_bootstrap_brier_95": [
+                0.19479577291838673,
+                0.22255517942108516
+              ]
+            },
+            "legacy_ensemble": {
+              "games": 1316,
+              "accuracy": 0.672112462006079,
+              "brier": 0.21006369870844951,
+              "log_loss": 0.6088009251540594,
+              "expected_calibration_error": 0.006072827566065834,
+              "week_bootstrap_brier_95": [
+                0.19554529042749713,
+                0.22330264226185248
+              ]
+            },
+            "ensemble": {
+              "games": 1316,
+              "accuracy": 0.6743920972644377,
+              "brier": 0.20938757207590028,
+              "log_loss": 0.6073195852879799,
+              "expected_calibration_error": 0.00796802840419836,
+              "week_bootstrap_brier_95": [
+                0.1944677054489272,
+                0.2227097311607883
+              ]
+            }
+          },
+          "shadow_selected_family": "elo",
+          "shadow_metrics": {
+            "games": 1316,
+            "accuracy": 0.668693009118541,
+            "brier": 0.2139120995884013,
+            "log_loss": 0.6178014572068634,
+            "expected_calibration_error": 0.015712739824906563,
+            "week_bootstrap_brier_95": [
+              0.1999020627596184,
+              0.22669973527941167
+            ]
+          },
+          "inner_selection": {
+            "train_seasons": [
+              2012,
+              2013,
+              2014,
+              2015,
+              2016,
+              2017,
+              2018,
+              2019,
+              2020,
+              2021
+            ],
+            "calibration_seasons": [
+              2022
+            ],
+            "validation_seasons": [
+              2023
+            ],
+            "selected_before_test_labels": true,
+            "candidates": {
+              "home_prior": {
+                "games": 1314,
+                "accuracy": 0.5818112633181126,
+                "brier": 0.24451006874213943,
+                "log_loss": 0.682141270205775,
+                "expected_calibration_error": 0.03474664843868502,
+                "week_bootstrap_brier_95": [
+                  0.2423428704055271,
+                  0.24674836686492382
+                ]
+              },
+              "elo": {
+                "games": 1314,
+                "accuracy": 0.6202435312024354,
+                "brier": 0.22882863168502193,
+                "log_loss": 0.6499095983051717,
+                "expected_calibration_error": 0.014607142858582006,
+                "week_bootstrap_brier_95": [
+                  0.22315285668942095,
+                  0.23538532247589553
+                ]
+              },
+              "logistic": {
+                "games": 1314,
+                "accuracy": 0.636986301369863,
+                "brier": 0.22664379605176366,
+                "log_loss": 0.6451301500129549,
+                "expected_calibration_error": 0.014043327297038742,
+                "week_bootstrap_brier_95": [
+                  0.2205679877748252,
+                  0.23362632383049797
+                ]
+              },
+              "hist_gradient": {
+                "games": 1314,
+                "accuracy": 0.6312785388127854,
+                "brier": 0.22775005226439207,
+                "log_loss": 0.6476399529645087,
+                "expected_calibration_error": 0.015886847449667875,
+                "week_bootstrap_brier_95": [
+                  0.22212287666129074,
+                  0.23399625604238408
+                ]
+              },
+              "xgboost": {
+                "games": 1314,
+                "accuracy": 0.6335616438356164,
+                "brier": 0.2277021804770104,
+                "log_loss": 0.6474672537644198,
+                "expected_calibration_error": 0.018858215618185455,
+                "week_bootstrap_brier_95": [
+                  0.22195727390670536,
+                  0.23421470727528124
+                ]
+              },
+              "legacy_ensemble": {
+                "games": 1314,
+                "accuracy": 0.6293759512937596,
+                "brier": 0.22776268343568712,
+                "log_loss": 0.6477846430844366,
+                "expected_calibration_error": 0.014066902016775257,
+                "week_bootstrap_brier_95": [
+                  0.22212233566775283,
+                  0.2345766440608059
+                ]
+              },
+              "ensemble": {
+                "games": 1314,
+                "accuracy": 0.6274733637747336,
+                "brier": 0.22740079375016856,
+                "log_loss": 0.6467923047922156,
+                "expected_calibration_error": 0.011089652921649729,
+                "week_bootstrap_brier_95": [
+                  0.22146375615831687,
+                  0.23426102511545469
+                ]
+              }
+            }
+          }
+        }
+      ],
+      "pooled_probability_stages": {
+        "raw": {
+          "maximum_probability": 0.9538296164705584,
+          "unique_games": 3944,
+          "thresholds": [
+            {
+              "minimum_probability": 0.9,
+              "games": 61,
+              "wins": 55,
+              "losses": 6,
+              "mean_probability": 0.9186820455400156,
+              "observed_win_rate": 0.9016393442622951,
+              "calibration_gap": -0.017042701277720562,
+              "brier": 0.08789323509901592,
+              "log_loss": 0.3161104739043993,
+              "exact_binomial_95": {
+                "lower": 0.7981038081456299,
+                "upper": 0.9630400051221482,
+                "one_sided_lower": 0.8150702008822153
+              },
+              "calendar_week_clusters": 42,
+              "week_bootstrap_calibration_gap_95": [
+                -0.09841268745966301,
+                0.04760995768035352
+              ],
+              "sparse": true,
+              "supports_95_percent_win_rate": false
+            },
+            {
+              "minimum_probability": 0.95,
+              "games": 1,
+              "wins": 1,
+              "losses": 0,
+              "mean_probability": 0.9538296164705584,
+              "observed_win_rate": 1.0,
+              "calibration_gap": 0.04617038352944158,
+              "brier": 0.0021317043152557307,
+              "log_loss": 0.047270222572031735,
+              "exact_binomial_95": {
+                "lower": 0.025,
+                "upper": 1.0,
+                "one_sided_lower": 0.05
+              },
+              "calendar_week_clusters": 1,
+              "week_bootstrap_calibration_gap_95": null,
+              "sparse": true,
+              "supports_95_percent_win_rate": false
+            },
+            {
+              "minimum_probability": 0.97,
+              "games": 0,
+              "wins": 0,
+              "losses": 0,
+              "mean_probability": null,
+              "observed_win_rate": null,
+              "calibration_gap": null,
+              "brier": null,
+              "log_loss": null,
+              "exact_binomial_95": {
+                "lower": 0.0,
+                "upper": 1.0,
+                "one_sided_lower": 0.0
+              },
+              "calendar_week_clusters": 0,
+              "week_bootstrap_calibration_gap_95": null,
+              "sparse": true,
+              "supports_95_percent_win_rate": false
+            },
+            {
+              "minimum_probability": 0.99,
+              "games": 0,
+              "wins": 0,
+              "losses": 0,
+              "mean_probability": null,
+              "observed_win_rate": null,
+              "calibration_gap": null,
+              "brier": null,
+              "log_loss": null,
+              "exact_binomial_95": {
+                "lower": 0.0,
+                "upper": 1.0,
+                "one_sided_lower": 0.0
+              },
+              "calendar_week_clusters": 0,
+              "week_bootstrap_calibration_gap_95": null,
+              "sparse": true,
+              "supports_95_percent_win_rate": false
+            },
+            {
+              "minimum_probability": 1.0,
+              "games": 0,
+              "wins": 0,
+              "losses": 0,
+              "mean_probability": null,
+              "observed_win_rate": null,
+              "calibration_gap": null,
+              "brier": null,
+              "log_loss": null,
+              "exact_binomial_95": {
+                "lower": 0.0,
+                "upper": 1.0,
+                "one_sided_lower": 0.0
+              },
+              "calendar_week_clusters": 0,
+              "week_bootstrap_calibration_gap_95": null,
+              "sparse": true,
+              "supports_95_percent_win_rate": false
+            }
+          ]
+        },
+        "calibrated": {
+          "maximum_probability": 0.9413694430019516,
+          "unique_games": 3944,
+          "thresholds": [
+            {
+              "minimum_probability": 0.9,
+              "games": 33,
+              "wins": 28,
+              "losses": 5,
+              "mean_probability": 0.9153913760415469,
+              "observed_win_rate": 0.8484848484848485,
+              "calibration_gap": -0.06690652755669835,
+              "brier": 0.13061399550359004,
+              "log_loss": 0.43391060366302064,
+              "exact_binomial_95": {
+                "lower": 0.6810101802895636,
+                "upper": 0.9489113006439188,
+                "one_sided_lower": 0.7074771333187712
+              },
+              "calendar_week_clusters": 24,
+              "week_bootstrap_calibration_gap_95": [
+                -0.19759245204194878,
+                0.03311809810691555
+              ],
+              "sparse": true,
+              "supports_95_percent_win_rate": false
+            },
+            {
+              "minimum_probability": 0.95,
+              "games": 0,
+              "wins": 0,
+              "losses": 0,
+              "mean_probability": null,
+              "observed_win_rate": null,
+              "calibration_gap": null,
+              "brier": null,
+              "log_loss": null,
+              "exact_binomial_95": {
+                "lower": 0.0,
+                "upper": 1.0,
+                "one_sided_lower": 0.0
+              },
+              "calendar_week_clusters": 0,
+              "week_bootstrap_calibration_gap_95": null,
+              "sparse": true,
+              "supports_95_percent_win_rate": false
+            },
+            {
+              "minimum_probability": 0.97,
+              "games": 0,
+              "wins": 0,
+              "losses": 0,
+              "mean_probability": null,
+              "observed_win_rate": null,
+              "calibration_gap": null,
+              "brier": null,
+              "log_loss": null,
+              "exact_binomial_95": {
+                "lower": 0.0,
+                "upper": 1.0,
+                "one_sided_lower": 0.0
+              },
+              "calendar_week_clusters": 0,
+              "week_bootstrap_calibration_gap_95": null,
+              "sparse": true,
+              "supports_95_percent_win_rate": false
+            },
+            {
+              "minimum_probability": 0.99,
+              "games": 0,
+              "wins": 0,
+              "losses": 0,
+              "mean_probability": null,
+              "observed_win_rate": null,
+              "calibration_gap": null,
+              "brier": null,
+              "log_loss": null,
+              "exact_binomial_95": {
+                "lower": 0.0,
+                "upper": 1.0,
+                "one_sided_lower": 0.0
+              },
+              "calendar_week_clusters": 0,
+              "week_bootstrap_calibration_gap_95": null,
+              "sparse": true,
+              "supports_95_percent_win_rate": false
+            },
+            {
+              "minimum_probability": 1.0,
+              "games": 0,
+              "wins": 0,
+              "losses": 0,
+              "mean_probability": null,
+              "observed_win_rate": null,
+              "calibration_gap": null,
+              "brier": null,
+              "log_loss": null,
+              "exact_binomial_95": {
+                "lower": 0.0,
+                "upper": 1.0,
+                "one_sided_lower": 0.0
+              },
+              "calendar_week_clusters": 0,
+              "week_bootstrap_calibration_gap_95": null,
+              "sparse": true,
+              "supports_95_percent_win_rate": false
+            }
+          ]
+        },
+        "conservative": {
+          "maximum_probability": 0.7325586100041237,
+          "unique_games": 3944,
+          "thresholds": [
+            {
+              "minimum_probability": 0.9,
+              "games": 0,
+              "wins": 0,
+              "losses": 0,
+              "mean_probability": null,
+              "observed_win_rate": null,
+              "calibration_gap": null,
+              "brier": null,
+              "log_loss": null,
+              "exact_binomial_95": {
+                "lower": 0.0,
+                "upper": 1.0,
+                "one_sided_lower": 0.0
+              },
+              "calendar_week_clusters": 0,
+              "week_bootstrap_calibration_gap_95": null,
+              "sparse": true,
+              "supports_95_percent_win_rate": false
+            },
+            {
+              "minimum_probability": 0.95,
+              "games": 0,
+              "wins": 0,
+              "losses": 0,
+              "mean_probability": null,
+              "observed_win_rate": null,
+              "calibration_gap": null,
+              "brier": null,
+              "log_loss": null,
+              "exact_binomial_95": {
+                "lower": 0.0,
+                "upper": 1.0,
+                "one_sided_lower": 0.0
+              },
+              "calendar_week_clusters": 0,
+              "week_bootstrap_calibration_gap_95": null,
+              "sparse": true,
+              "supports_95_percent_win_rate": false
+            },
+            {
+              "minimum_probability": 0.97,
+              "games": 0,
+              "wins": 0,
+              "losses": 0,
+              "mean_probability": null,
+              "observed_win_rate": null,
+              "calibration_gap": null,
+              "brier": null,
+              "log_loss": null,
+              "exact_binomial_95": {
+                "lower": 0.0,
+                "upper": 1.0,
+                "one_sided_lower": 0.0
+              },
+              "calendar_week_clusters": 0,
+              "week_bootstrap_calibration_gap_95": null,
+              "sparse": true,
+              "supports_95_percent_win_rate": false
+            },
+            {
+              "minimum_probability": 0.99,
+              "games": 0,
+              "wins": 0,
+              "losses": 0,
+              "mean_probability": null,
+              "observed_win_rate": null,
+              "calibration_gap": null,
+              "brier": null,
+              "log_loss": null,
+              "exact_binomial_95": {
+                "lower": 0.0,
+                "upper": 1.0,
+                "one_sided_lower": 0.0
+              },
+              "calendar_week_clusters": 0,
+              "week_bootstrap_calibration_gap_95": null,
+              "sparse": true,
+              "supports_95_percent_win_rate": false
+            },
+            {
+              "minimum_probability": 1.0,
+              "games": 0,
+              "wins": 0,
+              "losses": 0,
+              "mean_probability": null,
+              "observed_win_rate": null,
+              "calibration_gap": null,
+              "brier": null,
+              "log_loss": null,
+              "exact_binomial_95": {
+                "lower": 0.0,
+                "upper": 1.0,
+                "one_sided_lower": 0.0
+              },
+              "calendar_week_clusters": 0,
+              "week_bootstrap_calibration_gap_95": null,
+              "sparse": true,
+              "supports_95_percent_win_rate": false
+            }
+          ]
+        }
+      }
+    }
+  },
+  "model_binaries_committed": false,
+  "original_lost_binary_recovered": false,
+  "note": "Established independent ensembles reproduced from available normalized results; not recovery of unavailable original binaries. Full versioned metadata and frozen inputs accompany the trusted bundle."
+}

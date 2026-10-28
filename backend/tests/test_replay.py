@@ -194,6 +194,9 @@ def test_pre_phase4_archives_remain_readable_with_new_nullable_fields(dataset, t
     # Synthetic archive compatibility fixture, never actual-market evidence.
     archive = EvidenceArchive(tmp_path)
     b, d, s = dataset.books[0], dataset.decisions[0], dataset.settlements[0]
+    # Actual replay requires finalized identity/rules, independent of schema defaults.
+    s.row.update(event_ticker=b.market.event_ticker, rules_primary=b.market.rules, rules_secondary="")
+    b.market.rules += "\n"
     market = b.market.model_dump(mode="json")
     market.pop("fee_document_verified_at")
     market.pop("fee_document_sha256")
@@ -241,3 +244,97 @@ def test_replay_daily_drawdown_includes_unrealized_liquidation_losses(dataset):
     assert r["fills"] == 8 and r["settled_trades"] == 0
     assert r["portfolio"]["halted"] and D(r["portfolio"]["daily_drawdown_fraction"]) >= D(".05")
     assert D(r["portfolio"]["realized_pnl"]) == 0 and D(r["portfolio"]["unrealized_pnl"]) < -50
+
+
+def test_depth_stress_reduces_available_quantity_without_changing_recorded_book(dataset):
+    original = dataset.model_dump_json()
+    result = replay(dataset, require_actual=False, depth_fraction=D(".1"))
+    assert result["trades"][0]["quantity"] == 5
+    assert dataset.model_dump_json() == original
+    assert replay(dataset, require_actual=False, depth_fraction=D(".001"))["fills"] == 0
+    with pytest.raises(ValueError):
+        replay(dataset, depth_fraction=D("1.1"))
+
+
+def test_latency_uses_actual_new_price_and_preserves_slippage_and_roi_gates(dataset):
+    moved = dataset.books[0].model_copy(deep=True)
+    moved.market.observed_at += timedelta(milliseconds=500)
+    moved.market.yes_ask, moved.market.no_bid = D(".92"), D(".08")
+    moved.market.yes_asks = [Level(price=D(".92"), quantity=50)]
+    moved.market.yes_bid, moved.market.no_ask = D(".90"), D(".10")
+    moved.market.no_asks = [Level(price=D(".10"), quantity=50)]
+    moved.evidence_sha256 = "d" * 64
+    dataset.books.append(moved)
+    rejected = replay(dataset, require_actual=False, latency_ms=1000)
+    assert rejected["fills"] == 0 and any(
+        "slippage" in s for r in rejected["rejections"] for s in r["reasons"]
+    )
+    filled = replay(dataset, require_actual=False, latency_ms=1000, max_slippage=D(".03"))
+    assert filled["fills"] == 1 and D(filled["trades"][0]["fills"][0]["price"]) == D(".92")
+    assert D(replay(dataset, require_actual=False, latency_ms=0)["trades"][0]["fills"][0]["price"]) == D(
+        ".90"
+    )
+    moved.market.yes_ask, moved.market.no_bid = D(".93"), D(".07")
+    moved.market.yes_asks = [Level(price=D(".93"), quantity=50)]
+    moved.market.yes_bid, moved.market.no_ask = D(".91"), D(".09")
+    moved.market.no_asks = [Level(price=D(".09"), quantity=50)]
+    dataset.decisions[0].forecast.conservative_probability = D(".95")
+    result = replay(dataset, require_actual=False, max_slippage=D(".03"))
+    assert result["fills"] == 0 and any(
+        "Net expected ROI below 2%" in s for r in result["rejections"] for s in r["reasons"]
+    )
+
+
+def test_archive_loader_counts_missing_model_provenance_without_backfilling(dataset, tmp_path):
+    from app.research.dataset import load_recorded_archive
+
+    archive = EvidenceArchive(tmp_path)
+    b, d = dataset.books[0], dataset.decisions[0]
+    archive.save("books", b.market.model_dump(mode="json"), "SYNTHETIC-TEST-ONLY", TIME)
+    archive.save(
+        "decisions",
+        {
+            "ticker": d.ticker,
+            "forecast": d.forecast.model_dump(mode="json"),
+            "provenance": "recorded-pregame",
+        },
+        "SYNTHETIC-TEST-ONLY",
+        TIME,
+    )
+    result, coverage = load_recorded_archive(archive)
+    assert not result.decisions and coverage["gaps"]["decisions_without_model_or_feature_provenance"] == 1
+    assert not result.books[0].fee.schedule_verified and not coverage["candle_depth_imputed"]
+    assert not coverage["model_probabilities_imputed"]
+
+
+def test_archive_loader_keeps_both_sides_and_original_recorded_probabilities(dataset, tmp_path):
+    from app.research.dataset import load_recorded_archive
+    from app.research.fees import FEE_DOCUMENT
+
+    archive = EvidenceArchive(tmp_path)
+    b, d = dataset.books[0], dataset.decisions[0]
+    b.market.quote_source, b.market.fee_type = "kalshi-public-rest", "quadratic"
+    b.market.fee_document_verified_at, b.market.fee_document_sha256 = TIME, FEE_DOCUMENT["sha256"]
+    book = archive.save("books", b.market.model_dump(mode="json"), "SYNTHETIC-TEST-ONLY", TIME)
+    archive.save(
+        "decisions",
+        {
+            "ticker": d.ticker,
+            "forecast": d.forecast.model_dump(mode="json"),
+            "provenance": "recorded-pregame",
+            "book_sha256": book["sha256"],
+            "features_available_at": d.features_available_at.isoformat(),
+            "model_trained_at": d.model_trained_at.isoformat(),
+            "training_results_through": d.training_results_through.isoformat(),
+        },
+        "SYNTHETIC-TEST-ONLY",
+        TIME,
+    )
+    result, coverage = load_recorded_archive(archive)
+    assert {d.side for d in result.decisions} == {"yes", "no"} and not coverage["gaps"]
+    assert all(q.forecast.model_dump() == d.forecast.model_dump() for q in result.decisions)
+    assert result.books[0].fee.schedule_verified
+    path = next((archive.directory / "books").glob("*.json"))
+    path.write_text("{}")
+    with pytest.raises(ValueError, match="checksum"):
+        load_recorded_archive(archive)
