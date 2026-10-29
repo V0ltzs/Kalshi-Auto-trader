@@ -1,0 +1,269 @@
+{
+  "revision": "0002_forward",
+  "description": "Immutable prospective ledger/protocols and additive operational metadata",
+  "columns": {
+    "forward_events": [
+      {
+        "name": "key",
+        "nullable": false,
+        "primary_key": true
+      },
+      {
+        "name": "prediction_id",
+        "nullable": false,
+        "primary_key": false
+      },
+      {
+        "name": "at",
+        "nullable": false,
+        "primary_key": false
+      },
+      {
+        "name": "kind",
+        "nullable": false,
+        "primary_key": false
+      },
+      {
+        "name": "payload",
+        "nullable": false,
+        "primary_key": false
+      }
+    ],
+    "forward_predictions": [
+      {
+        "name": "key",
+        "nullable": false,
+        "primary_key": true
+      },
+      {
+        "name": "league",
+        "nullable": false,
+        "primary_key": false
+      },
+      {
+        "name": "event_id",
+        "nullable": false,
+        "primary_key": false
+      },
+      {
+        "name": "ticker",
+        "nullable": false,
+        "primary_key": false
+      },
+      {
+        "name": "target_team",
+        "nullable": false,
+        "primary_key": false
+      },
+      {
+        "name": "model_version",
+        "nullable": false,
+        "primary_key": false
+      },
+      {
+        "name": "role",
+        "nullable": false,
+        "primary_key": false
+      },
+      {
+        "name": "issued_at",
+        "nullable": false,
+        "primary_key": false
+      },
+      {
+        "name": "starts_at",
+        "nullable": false,
+        "primary_key": false
+      },
+      {
+        "name": "data_cutoff",
+        "nullable": false,
+        "primary_key": false
+      },
+      {
+        "name": "validity",
+        "nullable": false,
+        "primary_key": false
+      },
+      {
+        "name": "payload_sha256",
+        "nullable": false,
+        "primary_key": false
+      },
+      {
+        "name": "payload",
+        "nullable": false,
+        "primary_key": false
+      }
+    ],
+    "forward_protocols": [
+      {
+        "name": "key",
+        "nullable": false,
+        "primary_key": true
+      },
+      {
+        "name": "league",
+        "nullable": false,
+        "primary_key": false
+      },
+      {
+        "name": "challenger",
+        "nullable": false,
+        "primary_key": false
+      },
+      {
+        "name": "champion",
+        "nullable": false,
+        "primary_key": false
+      },
+      {
+        "name": "generation",
+        "nullable": false,
+        "primary_key": false
+      },
+      {
+        "name": "registered_at",
+        "nullable": false,
+        "primary_key": false
+      },
+      {
+        "name": "payload",
+        "nullable": false,
+        "primary_key": false
+      }
+    ],
+    "forward_reviews": [
+      {
+        "name": "protocol_id",
+        "nullable": false,
+        "primary_key": true
+      },
+      {
+        "name": "at",
+        "nullable": false,
+        "primary_key": false
+      },
+      {
+        "name": "payload",
+        "nullable": false,
+        "primary_key": false
+      }
+    ],
+    "learning_training_control": [
+      {
+        "name": "id",
+        "nullable": false,
+        "primary_key": true
+      },
+      {
+        "name": "enabled",
+        "nullable": false,
+        "primary_key": false
+      }
+    ],
+    "maintenance_runs": [
+      {
+        "name": "key",
+        "nullable": false,
+        "primary_key": true
+      },
+      {
+        "name": "kind",
+        "nullable": false,
+        "primary_key": false
+      },
+      {
+        "name": "at",
+        "nullable": false,
+        "primary_key": false
+      },
+      {
+        "name": "status",
+        "nullable": false,
+        "primary_key": false
+      },
+      {
+        "name": "payload",
+        "nullable": false,
+        "primary_key": false
+      }
+    ],
+    "resource_measurements": [
+      {
+        "name": "key",
+        "nullable": false,
+        "primary_key": true
+      },
+      {
+        "name": "kind",
+        "nullable": false,
+        "primary_key": false
+      },
+      {
+        "name": "at",
+        "nullable": false,
+        "primary_key": false
+      },
+      {
+        "name": "payload",
+        "nullable": false,
+        "primary_key": false
+      }
+    ]
+  },
+  "sqlite": [
+    "\nCREATE TABLE IF NOT EXISTS forward_events (\n\t\"key\" VARCHAR(64) NOT NULL, \n\tprediction_id VARCHAR(64) NOT NULL, \n\tat DATETIME NOT NULL, \n\tkind VARCHAR(30) NOT NULL, \n\tpayload TEXT NOT NULL, \n\tPRIMARY KEY (\"key\")\n)\n\n",
+    "\nCREATE TABLE IF NOT EXISTS forward_predictions (\n\t\"key\" VARCHAR(64) NOT NULL, \n\tleague VARCHAR(3) NOT NULL, \n\tevent_id VARCHAR(250) NOT NULL, \n\tticker VARCHAR(200) NOT NULL, \n\ttarget_team VARCHAR(20) NOT NULL, \n\tmodel_version VARCHAR(200) NOT NULL, \n\trole VARCHAR(20) NOT NULL, \n\tissued_at DATETIME NOT NULL, \n\tstarts_at DATETIME NOT NULL, \n\tdata_cutoff DATETIME NOT NULL, \n\tvalidity VARCHAR(40) NOT NULL, \n\tpayload_sha256 VARCHAR(64) NOT NULL, \n\tpayload TEXT NOT NULL, \n\tPRIMARY KEY (\"key\")\n)\n\n",
+    "\nCREATE TABLE IF NOT EXISTS forward_protocols (\n\t\"key\" VARCHAR(64) NOT NULL, \n\tleague VARCHAR(3) NOT NULL, \n\tchallenger VARCHAR(200) NOT NULL, \n\tchampion VARCHAR(200) NOT NULL, \n\tgeneration INTEGER NOT NULL, \n\tregistered_at DATETIME NOT NULL, \n\tpayload TEXT NOT NULL, \n\tPRIMARY KEY (\"key\"), \n\tUNIQUE (challenger)\n)\n\n",
+    "\nCREATE TABLE IF NOT EXISTS forward_reviews (\n\tprotocol_id VARCHAR(64) NOT NULL, \n\tat DATETIME NOT NULL, \n\tpayload TEXT NOT NULL, \n\tPRIMARY KEY (protocol_id)\n)\n\n",
+    "\nCREATE TABLE IF NOT EXISTS learning_training_control (\n\tid INTEGER NOT NULL, \n\tenabled BOOLEAN NOT NULL, \n\tPRIMARY KEY (id)\n)\n\n",
+    "\nCREATE TABLE IF NOT EXISTS maintenance_runs (\n\t\"key\" VARCHAR(64) NOT NULL, \n\tkind VARCHAR(20) NOT NULL, \n\tat DATETIME NOT NULL, \n\tstatus VARCHAR(20) NOT NULL, \n\tpayload TEXT NOT NULL, \n\tPRIMARY KEY (\"key\")\n)\n\n",
+    "\nCREATE TABLE IF NOT EXISTS resource_measurements (\n\t\"key\" VARCHAR(64) NOT NULL, \n\tkind VARCHAR(30) NOT NULL, \n\tat DATETIME NOT NULL, \n\tpayload TEXT NOT NULL, \n\tPRIMARY KEY (\"key\")\n)\n\n",
+    "CREATE INDEX IF NOT EXISTS ix_forward_events_at ON forward_events (at)",
+    "CREATE INDEX IF NOT EXISTS ix_forward_events_prediction_id ON forward_events (prediction_id)",
+    "CREATE INDEX IF NOT EXISTS ix_forward_predictions_event_id ON forward_predictions (event_id)",
+    "CREATE INDEX IF NOT EXISTS ix_forward_predictions_issued_at ON forward_predictions (issued_at)",
+    "CREATE INDEX IF NOT EXISTS ix_forward_predictions_league ON forward_predictions (league)",
+    "CREATE INDEX IF NOT EXISTS ix_forward_predictions_model_version ON forward_predictions (model_version)",
+    "CREATE INDEX IF NOT EXISTS ix_forward_predictions_ticker ON forward_predictions (ticker)",
+    "CREATE INDEX IF NOT EXISTS ix_forward_protocols_league ON forward_protocols (league)",
+    "CREATE INDEX IF NOT EXISTS ix_maintenance_runs_kind ON maintenance_runs (kind)",
+    "CREATE INDEX IF NOT EXISTS ix_resource_measurements_kind ON resource_measurements (kind)",
+    "CREATE TRIGGER IF NOT EXISTS forward_predictions_update_immutable BEFORE UPDATE ON forward_predictions BEGIN SELECT RAISE(ABORT, 'Immutable prospective evidence: append an auditable correction'); END",
+    "CREATE TRIGGER IF NOT EXISTS forward_predictions_delete_immutable BEFORE DELETE ON forward_predictions BEGIN SELECT RAISE(ABORT, 'Immutable prospective evidence: append an auditable correction'); END",
+    "CREATE TRIGGER IF NOT EXISTS forward_events_update_immutable BEFORE UPDATE ON forward_events BEGIN SELECT RAISE(ABORT, 'Immutable prospective evidence: append an auditable correction'); END",
+    "CREATE TRIGGER IF NOT EXISTS forward_events_delete_immutable BEFORE DELETE ON forward_events BEGIN SELECT RAISE(ABORT, 'Immutable prospective evidence: append an auditable correction'); END",
+    "CREATE TRIGGER IF NOT EXISTS forward_protocols_update_immutable BEFORE UPDATE ON forward_protocols BEGIN SELECT RAISE(ABORT, 'Immutable prospective evidence: append an auditable correction'); END",
+    "CREATE TRIGGER IF NOT EXISTS forward_protocols_delete_immutable BEFORE DELETE ON forward_protocols BEGIN SELECT RAISE(ABORT, 'Immutable prospective evidence: append an auditable correction'); END",
+    "CREATE TRIGGER IF NOT EXISTS forward_reviews_update_immutable BEFORE UPDATE ON forward_reviews BEGIN SELECT RAISE(ABORT, 'Immutable prospective evidence: append an auditable correction'); END",
+    "CREATE TRIGGER IF NOT EXISTS forward_reviews_delete_immutable BEFORE DELETE ON forward_reviews BEGIN SELECT RAISE(ABORT, 'Immutable prospective evidence: append an auditable correction'); END",
+    "CREATE TRIGGER IF NOT EXISTS maintenance_runs_update_immutable BEFORE UPDATE ON maintenance_runs BEGIN SELECT RAISE(ABORT, 'Immutable prospective evidence: append an auditable correction'); END",
+    "CREATE TRIGGER IF NOT EXISTS maintenance_runs_delete_immutable BEFORE DELETE ON maintenance_runs BEGIN SELECT RAISE(ABORT, 'Immutable prospective evidence: append an auditable correction'); END"
+  ],
+  "postgresql": [
+    "\nCREATE TABLE IF NOT EXISTS forward_events (\n\tkey VARCHAR(64) NOT NULL, \n\tprediction_id VARCHAR(64) NOT NULL, \n\tat TIMESTAMP WITH TIME ZONE NOT NULL, \n\tkind VARCHAR(30) NOT NULL, \n\tpayload TEXT NOT NULL, \n\tPRIMARY KEY (key)\n)\n\n",
+    "\nCREATE TABLE IF NOT EXISTS forward_predictions (\n\tkey VARCHAR(64) NOT NULL, \n\tleague VARCHAR(3) NOT NULL, \n\tevent_id VARCHAR(250) NOT NULL, \n\tticker VARCHAR(200) NOT NULL, \n\ttarget_team VARCHAR(20) NOT NULL, \n\tmodel_version VARCHAR(200) NOT NULL, \n\trole VARCHAR(20) NOT NULL, \n\tissued_at TIMESTAMP WITH TIME ZONE NOT NULL, \n\tstarts_at TIMESTAMP WITH TIME ZONE NOT NULL, \n\tdata_cutoff TIMESTAMP WITH TIME ZONE NOT NULL, \n\tvalidity VARCHAR(40) NOT NULL, \n\tpayload_sha256 VARCHAR(64) NOT NULL, \n\tpayload TEXT NOT NULL, \n\tPRIMARY KEY (key)\n)\n\n",
+    "\nCREATE TABLE IF NOT EXISTS forward_protocols (\n\tkey VARCHAR(64) NOT NULL, \n\tleague VARCHAR(3) NOT NULL, \n\tchallenger VARCHAR(200) NOT NULL, \n\tchampion VARCHAR(200) NOT NULL, \n\tgeneration INTEGER NOT NULL, \n\tregistered_at TIMESTAMP WITH TIME ZONE NOT NULL, \n\tpayload TEXT NOT NULL, \n\tPRIMARY KEY (key), \n\tUNIQUE (challenger)\n)\n\n",
+    "\nCREATE TABLE IF NOT EXISTS forward_reviews (\n\tprotocol_id VARCHAR(64) NOT NULL, \n\tat TIMESTAMP WITH TIME ZONE NOT NULL, \n\tpayload TEXT NOT NULL, \n\tPRIMARY KEY (protocol_id)\n)\n\n",
+    "\nCREATE TABLE IF NOT EXISTS learning_training_control (\n\tid SERIAL NOT NULL, \n\tenabled BOOLEAN NOT NULL, \n\tPRIMARY KEY (id)\n)\n\n",
+    "\nCREATE TABLE IF NOT EXISTS maintenance_runs (\n\tkey VARCHAR(64) NOT NULL, \n\tkind VARCHAR(20) NOT NULL, \n\tat TIMESTAMP WITH TIME ZONE NOT NULL, \n\tstatus VARCHAR(20) NOT NULL, \n\tpayload TEXT NOT NULL, \n\tPRIMARY KEY (key)\n)\n\n",
+    "\nCREATE TABLE IF NOT EXISTS resource_measurements (\n\tkey VARCHAR(64) NOT NULL, \n\tkind VARCHAR(30) NOT NULL, \n\tat TIMESTAMP WITH TIME ZONE NOT NULL, \n\tpayload TEXT NOT NULL, \n\tPRIMARY KEY (key)\n)\n\n",
+    "CREATE INDEX IF NOT EXISTS ix_forward_events_at ON forward_events (at)",
+    "CREATE INDEX IF NOT EXISTS ix_forward_events_prediction_id ON forward_events (prediction_id)",
+    "CREATE INDEX IF NOT EXISTS ix_forward_predictions_event_id ON forward_predictions (event_id)",
+    "CREATE INDEX IF NOT EXISTS ix_forward_predictions_issued_at ON forward_predictions (issued_at)",
+    "CREATE INDEX IF NOT EXISTS ix_forward_predictions_league ON forward_predictions (league)",
+    "CREATE INDEX IF NOT EXISTS ix_forward_predictions_model_version ON forward_predictions (model_version)",
+    "CREATE INDEX IF NOT EXISTS ix_forward_predictions_ticker ON forward_predictions (ticker)",
+    "CREATE INDEX IF NOT EXISTS ix_forward_protocols_league ON forward_protocols (league)",
+    "CREATE INDEX IF NOT EXISTS ix_maintenance_runs_kind ON maintenance_runs (kind)",
+    "CREATE INDEX IF NOT EXISTS ix_resource_measurements_kind ON resource_measurements (kind)",
+    "CREATE OR REPLACE FUNCTION phase7_immutable() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN RAISE EXCEPTION 'Immutable prospective evidence: append an auditable correction'; END $$",
+    "CREATE TRIGGER forward_predictions_immutable BEFORE UPDATE OR DELETE ON forward_predictions FOR EACH ROW EXECUTE FUNCTION phase7_immutable()",
+    "CREATE TRIGGER forward_events_immutable BEFORE UPDATE OR DELETE ON forward_events FOR EACH ROW EXECUTE FUNCTION phase7_immutable()",
+    "CREATE TRIGGER forward_protocols_immutable BEFORE UPDATE OR DELETE ON forward_protocols FOR EACH ROW EXECUTE FUNCTION phase7_immutable()",
+    "CREATE TRIGGER forward_reviews_immutable BEFORE UPDATE OR DELETE ON forward_reviews FOR EACH ROW EXECUTE FUNCTION phase7_immutable()",
+    "CREATE TRIGGER maintenance_runs_immutable BEFORE UPDATE OR DELETE ON maintenance_runs FOR EACH ROW EXECUTE FUNCTION phase7_immutable()"
+  ]
+}

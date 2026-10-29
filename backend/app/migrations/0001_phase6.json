@@ -1,0 +1,1162 @@
+{
+  "revision": "0001_phase6",
+  "description": "Add/adopt the verified Phase 6 schema without editing existing records",
+  "columns": {
+    "audit_log": [
+      {
+        "name": "id",
+        "nullable": false,
+        "primary_key": true
+      },
+      {
+        "name": "timestamp",
+        "nullable": false,
+        "primary_key": false
+      },
+      {
+        "name": "action",
+        "nullable": false,
+        "primary_key": false
+      },
+      {
+        "name": "detail",
+        "nullable": false,
+        "primary_key": false
+      }
+    ],
+    "equity_days": [
+      {
+        "name": "day",
+        "nullable": false,
+        "primary_key": true
+      },
+      {
+        "name": "baseline_equity",
+        "nullable": false,
+        "primary_key": false
+      },
+      {
+        "name": "high_water",
+        "nullable": false,
+        "primary_key": false
+      }
+    ],
+    "feed_runs": [
+      {
+        "name": "id",
+        "nullable": false,
+        "primary_key": true
+      },
+      {
+        "name": "source",
+        "nullable": false,
+        "primary_key": false
+      },
+      {
+        "name": "observed_at",
+        "nullable": false,
+        "primary_key": false
+      },
+      {
+        "name": "metadata_json",
+        "nullable": false,
+        "primary_key": false
+      }
+    ],
+    "learning_champions": [
+      {
+        "name": "league",
+        "nullable": false,
+        "primary_key": true
+      },
+      {
+        "name": "version",
+        "nullable": false,
+        "primary_key": false
+      },
+      {
+        "name": "generation",
+        "nullable": false,
+        "primary_key": false
+      },
+      {
+        "name": "changed_at",
+        "nullable": false,
+        "primary_key": false
+      }
+    ],
+    "learning_checkpoints": [
+      {
+        "name": "league",
+        "nullable": false,
+        "primary_key": true
+      },
+      {
+        "name": "dataset_version",
+        "nullable": false,
+        "primary_key": false
+      },
+      {
+        "name": "available_games",
+        "nullable": false,
+        "primary_key": false
+      },
+      {
+        "name": "new_games",
+        "nullable": false,
+        "primary_key": false
+      },
+      {
+        "name": "last_scheduled_version",
+        "nullable": true,
+        "primary_key": false
+      },
+      {
+        "name": "trained_game_ids",
+        "nullable": false,
+        "primary_key": false
+      },
+      {
+        "name": "collected_at",
+        "nullable": false,
+        "primary_key": false
+      },
+      {
+        "name": "payload",
+        "nullable": false,
+        "primary_key": false
+      }
+    ],
+    "learning_data_observations": [
+      {
+        "name": "key",
+        "nullable": false,
+        "primary_key": true
+      },
+      {
+        "name": "kind",
+        "nullable": false,
+        "primary_key": false
+      },
+      {
+        "name": "league",
+        "nullable": false,
+        "primary_key": false
+      },
+      {
+        "name": "event_id",
+        "nullable": false,
+        "primary_key": false
+      },
+      {
+        "name": "source",
+        "nullable": false,
+        "primary_key": false
+      },
+      {
+        "name": "retrieved_at",
+        "nullable": false,
+        "primary_key": false
+      },
+      {
+        "name": "event_at",
+        "nullable": true,
+        "primary_key": false
+      },
+      {
+        "name": "available_at",
+        "nullable": false,
+        "primary_key": false
+      },
+      {
+        "name": "source_available_at",
+        "nullable": true,
+        "primary_key": false
+      },
+      {
+        "name": "data_version",
+        "nullable": false,
+        "primary_key": false
+      },
+      {
+        "name": "quality",
+        "nullable": false,
+        "primary_key": false
+      },
+      {
+        "name": "payload",
+        "nullable": false,
+        "primary_key": false
+      }
+    ],
+    "learning_events": [
+      {
+        "name": "id",
+        "nullable": false,
+        "primary_key": true
+      },
+      {
+        "name": "at",
+        "nullable": false,
+        "primary_key": false
+      },
+      {
+        "name": "action",
+        "nullable": false,
+        "primary_key": false
+      },
+      {
+        "name": "league",
+        "nullable": true,
+        "primary_key": false
+      },
+      {
+        "name": "version",
+        "nullable": true,
+        "primary_key": false
+      },
+      {
+        "name": "actor",
+        "nullable": false,
+        "primary_key": false
+      },
+      {
+        "name": "payload",
+        "nullable": false,
+        "primary_key": false
+      }
+    ],
+    "learning_jobs": [
+      {
+        "name": "id",
+        "nullable": false,
+        "primary_key": true
+      },
+      {
+        "name": "league",
+        "nullable": false,
+        "primary_key": false
+      },
+      {
+        "name": "created_at",
+        "nullable": false,
+        "primary_key": false
+      },
+      {
+        "name": "status",
+        "nullable": false,
+        "primary_key": false
+      },
+      {
+        "name": "not_before",
+        "nullable": false,
+        "primary_key": false
+      },
+      {
+        "name": "attempts",
+        "nullable": false,
+        "primary_key": false
+      },
+      {
+        "name": "owner",
+        "nullable": true,
+        "primary_key": false
+      },
+      {
+        "name": "token",
+        "nullable": true,
+        "primary_key": false
+      },
+      {
+        "name": "lease_until",
+        "nullable": true,
+        "primary_key": false
+      },
+      {
+        "name": "started_at",
+        "nullable": true,
+        "primary_key": false
+      },
+      {
+        "name": "completed_at",
+        "nullable": true,
+        "primary_key": false
+      },
+      {
+        "name": "error",
+        "nullable": true,
+        "primary_key": false
+      },
+      {
+        "name": "payload",
+        "nullable": false,
+        "primary_key": false
+      },
+      {
+        "name": "result",
+        "nullable": true,
+        "primary_key": false
+      }
+    ],
+    "learning_models": [
+      {
+        "name": "version",
+        "nullable": false,
+        "primary_key": true
+      },
+      {
+        "name": "league",
+        "nullable": false,
+        "primary_key": false
+      },
+      {
+        "name": "job_id",
+        "nullable": true,
+        "primary_key": false
+      },
+      {
+        "name": "created_at",
+        "nullable": false,
+        "primary_key": false
+      },
+      {
+        "name": "status",
+        "nullable": false,
+        "primary_key": false
+      },
+      {
+        "name": "metadata_sha256",
+        "nullable": false,
+        "primary_key": false
+      },
+      {
+        "name": "metadata_json",
+        "nullable": false,
+        "primary_key": false
+      },
+      {
+        "name": "evidence",
+        "nullable": false,
+        "primary_key": false
+      }
+    ],
+    "learning_reports": [
+      {
+        "name": "id",
+        "nullable": false,
+        "primary_key": true
+      },
+      {
+        "name": "created_at",
+        "nullable": false,
+        "primary_key": false
+      },
+      {
+        "name": "league",
+        "nullable": false,
+        "primary_key": false
+      },
+      {
+        "name": "kind",
+        "nullable": false,
+        "primary_key": false
+      },
+      {
+        "name": "payload",
+        "nullable": false,
+        "primary_key": false
+      }
+    ],
+    "learning_shadow_observations": [
+      {
+        "name": "key",
+        "nullable": false,
+        "primary_key": true
+      },
+      {
+        "name": "league",
+        "nullable": false,
+        "primary_key": false
+      },
+      {
+        "name": "game_id",
+        "nullable": false,
+        "primary_key": false
+      },
+      {
+        "name": "ticker",
+        "nullable": false,
+        "primary_key": false
+      },
+      {
+        "name": "observed_at",
+        "nullable": false,
+        "primary_key": false
+      },
+      {
+        "name": "champion_version",
+        "nullable": false,
+        "primary_key": false
+      },
+      {
+        "name": "challenger_version",
+        "nullable": false,
+        "primary_key": false
+      },
+      {
+        "name": "payload",
+        "nullable": false,
+        "primary_key": false
+      }
+    ],
+    "learning_state": [
+      {
+        "name": "id",
+        "nullable": false,
+        "primary_key": true
+      },
+      {
+        "name": "enabled",
+        "nullable": false,
+        "primary_key": false
+      },
+      {
+        "name": "owner",
+        "nullable": true,
+        "primary_key": false
+      },
+      {
+        "name": "lease_until",
+        "nullable": true,
+        "primary_key": false
+      },
+      {
+        "name": "heartbeat",
+        "nullable": true,
+        "primary_key": false
+      },
+      {
+        "name": "collected_at",
+        "nullable": true,
+        "primary_key": false
+      },
+      {
+        "name": "researched_at",
+        "nullable": true,
+        "primary_key": false
+      },
+      {
+        "name": "evaluated_at",
+        "nullable": true,
+        "primary_key": false
+      },
+      {
+        "name": "error",
+        "nullable": true,
+        "primary_key": false
+      }
+    ],
+    "paper_account": [
+      {
+        "name": "id",
+        "nullable": false,
+        "primary_key": true
+      },
+      {
+        "name": "initial_cash",
+        "nullable": false,
+        "primary_key": false
+      },
+      {
+        "name": "cash",
+        "nullable": false,
+        "primary_key": false
+      },
+      {
+        "name": "allocation",
+        "nullable": false,
+        "primary_key": false
+      },
+      {
+        "name": "reserve",
+        "nullable": false,
+        "primary_key": false
+      },
+      {
+        "name": "realized_pnl",
+        "nullable": false,
+        "primary_key": false
+      },
+      {
+        "name": "day_pnl",
+        "nullable": false,
+        "primary_key": false
+      },
+      {
+        "name": "day",
+        "nullable": false,
+        "primary_key": false
+      },
+      {
+        "name": "day_equity",
+        "nullable": false,
+        "primary_key": false
+      },
+      {
+        "name": "halted",
+        "nullable": false,
+        "primary_key": false
+      }
+    ],
+    "paper_book_consumption": [
+      {
+        "name": "key",
+        "nullable": false,
+        "primary_key": true
+      },
+      {
+        "name": "quantity",
+        "nullable": false,
+        "primary_key": false
+      }
+    ],
+    "paper_bot_state": [
+      {
+        "name": "id",
+        "nullable": false,
+        "primary_key": true
+      },
+      {
+        "name": "enabled",
+        "nullable": false,
+        "primary_key": false
+      },
+      {
+        "name": "generation",
+        "nullable": false,
+        "primary_key": false
+      },
+      {
+        "name": "owner",
+        "nullable": true,
+        "primary_key": false
+      },
+      {
+        "name": "lease_until",
+        "nullable": true,
+        "primary_key": false
+      },
+      {
+        "name": "heartbeat",
+        "nullable": true,
+        "primary_key": false
+      },
+      {
+        "name": "reason",
+        "nullable": false,
+        "primary_key": false
+      },
+      {
+        "name": "interval",
+        "nullable": false,
+        "primary_key": false
+      }
+    ],
+    "paper_forecast_outcomes": [
+      {
+        "name": "request_id",
+        "nullable": false,
+        "primary_key": true
+      },
+      {
+        "name": "payload",
+        "nullable": false,
+        "primary_key": false
+      }
+    ],
+    "paper_market_observations": [
+      {
+        "name": "id",
+        "nullable": false,
+        "primary_key": true
+      },
+      {
+        "name": "ticker",
+        "nullable": false,
+        "primary_key": false
+      },
+      {
+        "name": "observed_at",
+        "nullable": false,
+        "primary_key": false
+      },
+      {
+        "name": "payload",
+        "nullable": false,
+        "primary_key": false
+      }
+    ],
+    "paper_order_attempts": [
+      {
+        "name": "request_id",
+        "nullable": false,
+        "primary_key": true
+      },
+      {
+        "name": "payload",
+        "nullable": false,
+        "primary_key": false
+      },
+      {
+        "name": "owner",
+        "nullable": true,
+        "primary_key": false
+      },
+      {
+        "name": "generation",
+        "nullable": true,
+        "primary_key": false
+      },
+      {
+        "name": "created_at",
+        "nullable": false,
+        "primary_key": false
+      },
+      {
+        "name": "completed_at",
+        "nullable": true,
+        "primary_key": false
+      },
+      {
+        "name": "status",
+        "nullable": false,
+        "primary_key": false
+      },
+      {
+        "name": "reason",
+        "nullable": true,
+        "primary_key": false
+      }
+    ],
+    "paper_performance": [
+      {
+        "name": "id",
+        "nullable": false,
+        "primary_key": true
+      },
+      {
+        "name": "timestamp",
+        "nullable": false,
+        "primary_key": false
+      },
+      {
+        "name": "equity",
+        "nullable": false,
+        "primary_key": false
+      },
+      {
+        "name": "cash",
+        "nullable": false,
+        "primary_key": false
+      },
+      {
+        "name": "realized",
+        "nullable": false,
+        "primary_key": false
+      },
+      {
+        "name": "unrealized",
+        "nullable": false,
+        "primary_key": false
+      },
+      {
+        "name": "marks_complete",
+        "nullable": false,
+        "primary_key": false
+      },
+      {
+        "name": "source",
+        "nullable": false,
+        "primary_key": false
+      }
+    ],
+    "paper_trade_context": [
+      {
+        "name": "request_id",
+        "nullable": false,
+        "primary_key": true
+      },
+      {
+        "name": "payload",
+        "nullable": false,
+        "primary_key": false
+      }
+    ],
+    "paper_trades": [
+      {
+        "name": "request_id",
+        "nullable": false,
+        "primary_key": true
+      },
+      {
+        "name": "fingerprint",
+        "nullable": false,
+        "primary_key": false
+      },
+      {
+        "name": "ticker",
+        "nullable": false,
+        "primary_key": false
+      },
+      {
+        "name": "event_ticker",
+        "nullable": false,
+        "primary_key": false
+      },
+      {
+        "name": "side",
+        "nullable": false,
+        "primary_key": false
+      },
+      {
+        "name": "quantity",
+        "nullable": false,
+        "primary_key": false
+      },
+      {
+        "name": "requested_quantity",
+        "nullable": false,
+        "primary_key": false
+      },
+      {
+        "name": "cost",
+        "nullable": false,
+        "primary_key": false
+      },
+      {
+        "name": "fees",
+        "nullable": false,
+        "primary_key": false
+      },
+      {
+        "name": "status",
+        "nullable": false,
+        "primary_key": false
+      },
+      {
+        "name": "payout",
+        "nullable": false,
+        "primary_key": false
+      },
+      {
+        "name": "created_at",
+        "nullable": false,
+        "primary_key": false
+      },
+      {
+        "name": "settled_at",
+        "nullable": true,
+        "primary_key": false
+      },
+      {
+        "name": "forecast",
+        "nullable": false,
+        "primary_key": false
+      },
+      {
+        "name": "fills",
+        "nullable": false,
+        "primary_key": false
+      }
+    ],
+    "paper_worker_health": [
+      {
+        "name": "name",
+        "nullable": false,
+        "primary_key": true
+      },
+      {
+        "name": "owner",
+        "nullable": false,
+        "primary_key": false
+      },
+      {
+        "name": "heartbeat",
+        "nullable": false,
+        "primary_key": false
+      },
+      {
+        "name": "last_success",
+        "nullable": true,
+        "primary_key": false
+      },
+      {
+        "name": "failures",
+        "nullable": false,
+        "primary_key": false
+      },
+      {
+        "name": "phase",
+        "nullable": false,
+        "primary_key": false
+      },
+      {
+        "name": "error",
+        "nullable": true,
+        "primary_key": false
+      }
+    ],
+    "position_groups": [
+      {
+        "name": "request_id",
+        "nullable": false,
+        "primary_key": true
+      },
+      {
+        "name": "groups",
+        "nullable": false,
+        "primary_key": false
+      }
+    ],
+    "position_marks": [
+      {
+        "name": "request_id",
+        "nullable": false,
+        "primary_key": true
+      },
+      {
+        "name": "liquidation_value",
+        "nullable": false,
+        "primary_key": false
+      },
+      {
+        "name": "observed_at",
+        "nullable": false,
+        "primary_key": false
+      },
+      {
+        "name": "verified",
+        "nullable": false,
+        "primary_key": false
+      }
+    ],
+    "predictions": [
+      {
+        "name": "id",
+        "nullable": false,
+        "primary_key": true
+      },
+      {
+        "name": "ticker",
+        "nullable": false,
+        "primary_key": false
+      },
+      {
+        "name": "observed_at",
+        "nullable": false,
+        "primary_key": false
+      },
+      {
+        "name": "payload",
+        "nullable": false,
+        "primary_key": false
+      }
+    ],
+    "research_decisions": [
+      {
+        "name": "key",
+        "nullable": false,
+        "primary_key": true
+      },
+      {
+        "name": "ticker",
+        "nullable": false,
+        "primary_key": false
+      },
+      {
+        "name": "side",
+        "nullable": false,
+        "primary_key": false
+      },
+      {
+        "name": "game_id",
+        "nullable": true,
+        "primary_key": false
+      },
+      {
+        "name": "target_team",
+        "nullable": true,
+        "primary_key": false
+      },
+      {
+        "name": "game_starts_at",
+        "nullable": true,
+        "primary_key": false
+      },
+      {
+        "name": "league",
+        "nullable": false,
+        "primary_key": false
+      },
+      {
+        "name": "observed_at",
+        "nullable": false,
+        "primary_key": false
+      },
+      {
+        "name": "closes_at",
+        "nullable": false,
+        "primary_key": false
+      },
+      {
+        "name": "model_version",
+        "nullable": false,
+        "primary_key": false
+      },
+      {
+        "name": "model_probability",
+        "nullable": true,
+        "primary_key": false
+      },
+      {
+        "name": "conservative_probability",
+        "nullable": false,
+        "primary_key": false
+      },
+      {
+        "name": "expected_roi",
+        "nullable": true,
+        "primary_key": false
+      },
+      {
+        "name": "price",
+        "nullable": true,
+        "primary_key": false
+      },
+      {
+        "name": "fee",
+        "nullable": true,
+        "primary_key": false
+      },
+      {
+        "name": "liquidity",
+        "nullable": false,
+        "primary_key": false
+      },
+      {
+        "name": "eligible",
+        "nullable": false,
+        "primary_key": false
+      },
+      {
+        "name": "rejection_category",
+        "nullable": false,
+        "primary_key": false
+      },
+      {
+        "name": "payload",
+        "nullable": false,
+        "primary_key": false
+      }
+    ],
+    "research_observation_settlements": [
+      {
+        "name": "ticker",
+        "nullable": false,
+        "primary_key": true
+      },
+      {
+        "name": "observed_at",
+        "nullable": false,
+        "primary_key": false
+      },
+      {
+        "name": "status",
+        "nullable": false,
+        "primary_key": false
+      },
+      {
+        "name": "payload",
+        "nullable": false,
+        "primary_key": false
+      }
+    ],
+    "risk_policy": [
+      {
+        "name": "id",
+        "nullable": false,
+        "primary_key": true
+      },
+      {
+        "name": "trade_fraction",
+        "nullable": false,
+        "primary_key": false
+      },
+      {
+        "name": "event_fraction",
+        "nullable": false,
+        "primary_key": false
+      },
+      {
+        "name": "drawdown_fraction",
+        "nullable": false,
+        "primary_key": false
+      },
+      {
+        "name": "probability_threshold",
+        "nullable": false,
+        "primary_key": false
+      },
+      {
+        "name": "minimum_roi",
+        "nullable": false,
+        "primary_key": false
+      }
+    ],
+    "sports_records": [
+      {
+        "name": "key",
+        "nullable": false,
+        "primary_key": true
+      },
+      {
+        "name": "kind",
+        "nullable": false,
+        "primary_key": false
+      },
+      {
+        "name": "league",
+        "nullable": false,
+        "primary_key": false
+      },
+      {
+        "name": "observed_at",
+        "nullable": false,
+        "primary_key": false
+      },
+      {
+        "name": "payload",
+        "nullable": false,
+        "primary_key": false
+      }
+    ]
+  },
+  "sqlite": [
+    "\nCREATE TABLE IF NOT EXISTS audit_log (\n\tid INTEGER NOT NULL, \n\ttimestamp DATETIME NOT NULL, \n\taction VARCHAR(50) NOT NULL, \n\tdetail TEXT NOT NULL, \n\tPRIMARY KEY (id)\n)\n\n",
+    "\nCREATE TABLE IF NOT EXISTS equity_days (\n\tday VARCHAR(10) NOT NULL, \n\tbaseline_equity NUMERIC(20, 4) NOT NULL, \n\thigh_water NUMERIC(20, 4) NOT NULL, \n\tPRIMARY KEY (day)\n)\n\n",
+    "\nCREATE TABLE IF NOT EXISTS feed_runs (\n\tid INTEGER NOT NULL, \n\tsource VARCHAR(100) NOT NULL, \n\tobserved_at DATETIME NOT NULL, \n\tmetadata_json TEXT NOT NULL, \n\tPRIMARY KEY (id)\n)\n\n",
+    "\nCREATE TABLE IF NOT EXISTS learning_champions (\n\tleague VARCHAR(3) NOT NULL, \n\tversion VARCHAR(200) NOT NULL, \n\tgeneration INTEGER NOT NULL, \n\tchanged_at DATETIME NOT NULL, \n\tPRIMARY KEY (league)\n)\n\n",
+    "\nCREATE TABLE IF NOT EXISTS learning_checkpoints (\n\tleague VARCHAR(3) NOT NULL, \n\tdataset_version VARCHAR(64) NOT NULL, \n\tavailable_games INTEGER NOT NULL, \n\tnew_games INTEGER NOT NULL, \n\tlast_scheduled_version VARCHAR(64), \n\ttrained_game_ids TEXT NOT NULL, \n\tcollected_at DATETIME NOT NULL, \n\tpayload TEXT NOT NULL, \n\tPRIMARY KEY (league)\n)\n\n",
+    "\nCREATE TABLE IF NOT EXISTS learning_data_observations (\n\t\"key\" VARCHAR(64) NOT NULL, \n\tkind VARCHAR(20) NOT NULL, \n\tleague VARCHAR(3) NOT NULL, \n\tevent_id VARCHAR(250) NOT NULL, \n\tsource VARCHAR(100) NOT NULL, \n\tretrieved_at DATETIME NOT NULL, \n\tevent_at DATETIME, \n\tavailable_at DATETIME NOT NULL, \n\tsource_available_at DATETIME, \n\tdata_version VARCHAR(64) NOT NULL, \n\tquality VARCHAR(40) NOT NULL, \n\tpayload TEXT NOT NULL, \n\tPRIMARY KEY (\"key\")\n)\n\n",
+    "\nCREATE TABLE IF NOT EXISTS learning_events (\n\tid INTEGER NOT NULL, \n\tat DATETIME NOT NULL, \n\taction VARCHAR(40) NOT NULL, \n\tleague VARCHAR(3), \n\tversion VARCHAR(200), \n\tactor VARCHAR(80) NOT NULL, \n\tpayload TEXT NOT NULL, \n\tPRIMARY KEY (id)\n)\n\n",
+    "\nCREATE TABLE IF NOT EXISTS learning_jobs (\n\tid VARCHAR(64) NOT NULL, \n\tleague VARCHAR(3) NOT NULL, \n\tcreated_at DATETIME NOT NULL, \n\tstatus VARCHAR(20) NOT NULL, \n\tnot_before DATETIME NOT NULL, \n\tattempts INTEGER NOT NULL, \n\towner VARCHAR(40), \n\ttoken VARCHAR(40), \n\tlease_until DATETIME, \n\tstarted_at DATETIME, \n\tcompleted_at DATETIME, \n\terror TEXT, \n\tpayload TEXT NOT NULL, \n\tresult TEXT, \n\tPRIMARY KEY (id)\n)\n\n",
+    "\nCREATE TABLE IF NOT EXISTS learning_models (\n\tversion VARCHAR(200) NOT NULL, \n\tleague VARCHAR(3) NOT NULL, \n\tjob_id VARCHAR(64), \n\tcreated_at DATETIME NOT NULL, \n\tstatus VARCHAR(30) NOT NULL, \n\tmetadata_sha256 VARCHAR(64) NOT NULL, \n\tmetadata_json TEXT NOT NULL, \n\tevidence TEXT NOT NULL, \n\tPRIMARY KEY (version)\n)\n\n",
+    "\nCREATE TABLE IF NOT EXISTS learning_reports (\n\tid VARCHAR(64) NOT NULL, \n\tcreated_at DATETIME NOT NULL, \n\tleague VARCHAR(3) NOT NULL, \n\tkind VARCHAR(30) NOT NULL, \n\tpayload TEXT NOT NULL, \n\tPRIMARY KEY (id)\n)\n\n",
+    "\nCREATE TABLE IF NOT EXISTS learning_shadow_observations (\n\t\"key\" VARCHAR(64) NOT NULL, \n\tleague VARCHAR(3) NOT NULL, \n\tgame_id VARCHAR(200) NOT NULL, \n\tticker VARCHAR(200) NOT NULL, \n\tobserved_at DATETIME NOT NULL, \n\tchampion_version VARCHAR(200) NOT NULL, \n\tchallenger_version VARCHAR(200) NOT NULL, \n\tpayload TEXT NOT NULL, \n\tPRIMARY KEY (\"key\")\n)\n\n",
+    "\nCREATE TABLE IF NOT EXISTS learning_state (\n\tid INTEGER NOT NULL, \n\tenabled BOOLEAN NOT NULL, \n\towner VARCHAR(40), \n\tlease_until DATETIME, \n\theartbeat DATETIME, \n\tcollected_at DATETIME, \n\tresearched_at DATETIME, \n\tevaluated_at DATETIME, \n\terror TEXT, \n\tPRIMARY KEY (id)\n)\n\n",
+    "\nCREATE TABLE IF NOT EXISTS paper_account (\n\tid INTEGER NOT NULL, \n\tinitial_cash NUMERIC(20, 4) NOT NULL, \n\tcash NUMERIC(20, 4) NOT NULL, \n\tallocation NUMERIC(20, 4) NOT NULL, \n\treserve NUMERIC(20, 4) NOT NULL, \n\trealized_pnl NUMERIC(20, 4) NOT NULL, \n\tday_pnl NUMERIC(20, 4) NOT NULL, \n\tday VARCHAR(10) NOT NULL, \n\tday_equity NUMERIC(20, 4) NOT NULL, \n\thalted BOOLEAN NOT NULL, \n\tPRIMARY KEY (id)\n)\n\n",
+    "\nCREATE TABLE IF NOT EXISTS paper_book_consumption (\n\t\"key\" VARCHAR(64) NOT NULL, \n\tquantity INTEGER NOT NULL, \n\tPRIMARY KEY (\"key\")\n)\n\n",
+    "\nCREATE TABLE IF NOT EXISTS paper_bot_state (\n\tid INTEGER NOT NULL, \n\tenabled BOOLEAN NOT NULL, \n\tgeneration INTEGER NOT NULL, \n\towner VARCHAR(40), \n\tlease_until DATETIME, \n\theartbeat DATETIME, \n\treason TEXT NOT NULL, \n\tinterval INTEGER NOT NULL, \n\tPRIMARY KEY (id)\n)\n\n",
+    "\nCREATE TABLE IF NOT EXISTS paper_forecast_outcomes (\n\trequest_id VARCHAR(100) NOT NULL, \n\tpayload TEXT NOT NULL, \n\tPRIMARY KEY (request_id)\n)\n\n",
+    "\nCREATE TABLE IF NOT EXISTS paper_market_observations (\n\tid INTEGER NOT NULL, \n\tticker VARCHAR(200) NOT NULL, \n\tobserved_at DATETIME NOT NULL, \n\tpayload TEXT NOT NULL, \n\tPRIMARY KEY (id)\n)\n\n",
+    "\nCREATE TABLE IF NOT EXISTS paper_order_attempts (\n\trequest_id VARCHAR(100) NOT NULL, \n\tpayload TEXT NOT NULL, \n\towner VARCHAR(40), \n\tgeneration INTEGER, \n\tcreated_at DATETIME NOT NULL, \n\tcompleted_at DATETIME, \n\tstatus VARCHAR(20) NOT NULL, \n\treason TEXT, \n\tPRIMARY KEY (request_id)\n)\n\n",
+    "\nCREATE TABLE IF NOT EXISTS paper_performance (\n\tid INTEGER NOT NULL, \n\ttimestamp DATETIME NOT NULL, \n\tequity NUMERIC(20, 4) NOT NULL, \n\tcash NUMERIC(20, 4) NOT NULL, \n\trealized NUMERIC(20, 4) NOT NULL, \n\tunrealized NUMERIC(20, 4) NOT NULL, \n\tmarks_complete BOOLEAN NOT NULL, \n\tsource VARCHAR(40) NOT NULL, \n\tPRIMARY KEY (id)\n)\n\n",
+    "\nCREATE TABLE IF NOT EXISTS paper_trade_context (\n\trequest_id VARCHAR(100) NOT NULL, \n\tpayload TEXT NOT NULL, \n\tPRIMARY KEY (request_id)\n)\n\n",
+    "\nCREATE TABLE IF NOT EXISTS paper_trades (\n\trequest_id VARCHAR(100) NOT NULL, \n\tfingerprint VARCHAR(64) NOT NULL, \n\tticker VARCHAR(200) NOT NULL, \n\tevent_ticker VARCHAR(200) NOT NULL, \n\tside VARCHAR(3) NOT NULL, \n\tquantity INTEGER NOT NULL, \n\trequested_quantity INTEGER NOT NULL, \n\tcost NUMERIC(20, 4) NOT NULL, \n\tfees NUMERIC(20, 4) NOT NULL, \n\tstatus VARCHAR(20) NOT NULL, \n\tpayout NUMERIC(20, 4) NOT NULL, \n\tcreated_at DATETIME NOT NULL, \n\tsettled_at DATETIME, \n\tforecast TEXT NOT NULL, \n\tfills TEXT NOT NULL, \n\tPRIMARY KEY (request_id)\n)\n\n",
+    "\nCREATE TABLE IF NOT EXISTS paper_worker_health (\n\tname VARCHAR(40) NOT NULL, \n\towner VARCHAR(40) NOT NULL, \n\theartbeat DATETIME NOT NULL, \n\tlast_success DATETIME, \n\tfailures INTEGER NOT NULL, \n\tphase VARCHAR(20) NOT NULL, \n\terror TEXT, \n\tPRIMARY KEY (name)\n)\n\n",
+    "\nCREATE TABLE IF NOT EXISTS position_groups (\n\trequest_id VARCHAR(100) NOT NULL, \n\tgroups TEXT NOT NULL, \n\tPRIMARY KEY (request_id)\n)\n\n",
+    "\nCREATE TABLE IF NOT EXISTS position_marks (\n\trequest_id VARCHAR(100) NOT NULL, \n\tliquidation_value NUMERIC(20, 4) NOT NULL, \n\tobserved_at DATETIME NOT NULL, \n\tverified BOOLEAN NOT NULL, \n\tPRIMARY KEY (request_id)\n)\n\n",
+    "\nCREATE TABLE IF NOT EXISTS predictions (\n\tid INTEGER NOT NULL, \n\tticker VARCHAR(200) NOT NULL, \n\tobserved_at DATETIME NOT NULL, \n\tpayload TEXT NOT NULL, \n\tPRIMARY KEY (id)\n)\n\n",
+    "\nCREATE TABLE IF NOT EXISTS research_decisions (\n\t\"key\" VARCHAR(64) NOT NULL, \n\tticker VARCHAR(200) NOT NULL, \n\tside VARCHAR(3) NOT NULL, \n\tgame_id VARCHAR(200), \n\ttarget_team VARCHAR(20), \n\tgame_starts_at DATETIME, \n\tleague VARCHAR(10) NOT NULL, \n\tobserved_at DATETIME NOT NULL, \n\tcloses_at DATETIME NOT NULL, \n\tmodel_version VARCHAR(200) NOT NULL, \n\tmodel_probability NUMERIC(20, 12), \n\tconservative_probability NUMERIC(20, 12) NOT NULL, \n\texpected_roi NUMERIC(20, 12), \n\tprice NUMERIC(20, 8), \n\tfee NUMERIC(20, 8), \n\tliquidity INTEGER NOT NULL, \n\teligible BOOLEAN NOT NULL, \n\trejection_category VARCHAR(40) NOT NULL, \n\tpayload TEXT NOT NULL, \n\tPRIMARY KEY (\"key\")\n)\n\n",
+    "\nCREATE TABLE IF NOT EXISTS research_observation_settlements (\n\tticker VARCHAR(200) NOT NULL, \n\tobserved_at DATETIME NOT NULL, \n\tstatus VARCHAR(30) NOT NULL, \n\tpayload TEXT NOT NULL, \n\tPRIMARY KEY (ticker)\n)\n\n",
+    "\nCREATE TABLE IF NOT EXISTS risk_policy (\n\tid INTEGER NOT NULL, \n\ttrade_fraction NUMERIC(12, 6) NOT NULL, \n\tevent_fraction NUMERIC(12, 6) NOT NULL, \n\tdrawdown_fraction NUMERIC(12, 6) NOT NULL, \n\tprobability_threshold NUMERIC(12, 6) NOT NULL, \n\tminimum_roi NUMERIC(12, 6) NOT NULL, \n\tPRIMARY KEY (id)\n)\n\n",
+    "\nCREATE TABLE IF NOT EXISTS sports_records (\n\t\"key\" VARCHAR(250) NOT NULL, \n\tkind VARCHAR(20) NOT NULL, \n\tleague VARCHAR(10) NOT NULL, \n\tobserved_at DATETIME NOT NULL, \n\tpayload TEXT NOT NULL, \n\tPRIMARY KEY (\"key\")\n)\n\n",
+    "CREATE INDEX IF NOT EXISTS ix_learning_data_observations_available_at ON learning_data_observations (available_at)",
+    "CREATE INDEX IF NOT EXISTS ix_learning_data_observations_event_id ON learning_data_observations (event_id)",
+    "CREATE INDEX IF NOT EXISTS ix_learning_data_observations_kind ON learning_data_observations (kind)",
+    "CREATE INDEX IF NOT EXISTS ix_learning_data_observations_league ON learning_data_observations (league)",
+    "CREATE INDEX IF NOT EXISTS ix_learning_data_observations_retrieved_at ON learning_data_observations (retrieved_at)",
+    "CREATE INDEX IF NOT EXISTS ix_learning_events_action ON learning_events (action)",
+    "CREATE INDEX IF NOT EXISTS ix_learning_events_at ON learning_events (at)",
+    "CREATE INDEX IF NOT EXISTS ix_learning_jobs_league ON learning_jobs (league)",
+    "CREATE INDEX IF NOT EXISTS ix_learning_jobs_status ON learning_jobs (status)",
+    "CREATE INDEX IF NOT EXISTS ix_learning_models_created_at ON learning_models (created_at)",
+    "CREATE INDEX IF NOT EXISTS ix_learning_models_league ON learning_models (league)",
+    "CREATE INDEX IF NOT EXISTS ix_learning_shadow_observations_challenger_version ON learning_shadow_observations (challenger_version)",
+    "CREATE INDEX IF NOT EXISTS ix_learning_shadow_observations_champion_version ON learning_shadow_observations (champion_version)",
+    "CREATE INDEX IF NOT EXISTS ix_learning_shadow_observations_game_id ON learning_shadow_observations (game_id)",
+    "CREATE INDEX IF NOT EXISTS ix_learning_shadow_observations_league ON learning_shadow_observations (league)",
+    "CREATE INDEX IF NOT EXISTS ix_learning_shadow_observations_observed_at ON learning_shadow_observations (observed_at)",
+    "CREATE INDEX IF NOT EXISTS ix_learning_shadow_observations_ticker ON learning_shadow_observations (ticker)",
+    "CREATE INDEX IF NOT EXISTS ix_paper_market_observations_observed_at ON paper_market_observations (observed_at)",
+    "CREATE INDEX IF NOT EXISTS ix_paper_market_observations_ticker ON paper_market_observations (ticker)",
+    "CREATE INDEX IF NOT EXISTS ix_paper_performance_timestamp ON paper_performance (timestamp)",
+    "CREATE INDEX IF NOT EXISTS ix_research_decisions_closes_at ON research_decisions (closes_at)",
+    "CREATE INDEX IF NOT EXISTS ix_research_decisions_game_id ON research_decisions (game_id)",
+    "CREATE INDEX IF NOT EXISTS ix_research_decisions_league ON research_decisions (league)",
+    "CREATE INDEX IF NOT EXISTS ix_research_decisions_model_version ON research_decisions (model_version)",
+    "CREATE INDEX IF NOT EXISTS ix_research_decisions_observed_at ON research_decisions (observed_at)",
+    "CREATE INDEX IF NOT EXISTS ix_research_decisions_ticker ON research_decisions (ticker)",
+    "CREATE INDEX IF NOT EXISTS ix_sports_records_kind ON sports_records (kind)",
+    "CREATE INDEX IF NOT EXISTS ix_sports_records_league ON sports_records (league)"
+  ],
+  "postgresql": [
+    "\nCREATE TABLE IF NOT EXISTS audit_log (\n\tid SERIAL NOT NULL, \n\ttimestamp TIMESTAMP WITH TIME ZONE NOT NULL, \n\taction VARCHAR(50) NOT NULL, \n\tdetail TEXT NOT NULL, \n\tPRIMARY KEY (id)\n)\n\n",
+    "\nCREATE TABLE IF NOT EXISTS equity_days (\n\tday VARCHAR(10) NOT NULL, \n\tbaseline_equity NUMERIC(20, 4) NOT NULL, \n\thigh_water NUMERIC(20, 4) NOT NULL, \n\tPRIMARY KEY (day)\n)\n\n",
+    "\nCREATE TABLE IF NOT EXISTS feed_runs (\n\tid SERIAL NOT NULL, \n\tsource VARCHAR(100) NOT NULL, \n\tobserved_at TIMESTAMP WITH TIME ZONE NOT NULL, \n\tmetadata_json TEXT NOT NULL, \n\tPRIMARY KEY (id)\n)\n\n",
+    "\nCREATE TABLE IF NOT EXISTS learning_champions (\n\tleague VARCHAR(3) NOT NULL, \n\tversion VARCHAR(200) NOT NULL, \n\tgeneration INTEGER NOT NULL, \n\tchanged_at TIMESTAMP WITH TIME ZONE NOT NULL, \n\tPRIMARY KEY (league)\n)\n\n",
+    "\nCREATE TABLE IF NOT EXISTS learning_checkpoints (\n\tleague VARCHAR(3) NOT NULL, \n\tdataset_version VARCHAR(64) NOT NULL, \n\tavailable_games INTEGER NOT NULL, \n\tnew_games INTEGER NOT NULL, \n\tlast_scheduled_version VARCHAR(64), \n\ttrained_game_ids TEXT NOT NULL, \n\tcollected_at TIMESTAMP WITH TIME ZONE NOT NULL, \n\tpayload TEXT NOT NULL, \n\tPRIMARY KEY (league)\n)\n\n",
+    "\nCREATE TABLE IF NOT EXISTS learning_data_observations (\n\tkey VARCHAR(64) NOT NULL, \n\tkind VARCHAR(20) NOT NULL, \n\tleague VARCHAR(3) NOT NULL, \n\tevent_id VARCHAR(250) NOT NULL, \n\tsource VARCHAR(100) NOT NULL, \n\tretrieved_at TIMESTAMP WITH TIME ZONE NOT NULL, \n\tevent_at TIMESTAMP WITH TIME ZONE, \n\tavailable_at TIMESTAMP WITH TIME ZONE NOT NULL, \n\tsource_available_at TIMESTAMP WITH TIME ZONE, \n\tdata_version VARCHAR(64) NOT NULL, \n\tquality VARCHAR(40) NOT NULL, \n\tpayload TEXT NOT NULL, \n\tPRIMARY KEY (key)\n)\n\n",
+    "\nCREATE TABLE IF NOT EXISTS learning_events (\n\tid SERIAL NOT NULL, \n\tat TIMESTAMP WITH TIME ZONE NOT NULL, \n\taction VARCHAR(40) NOT NULL, \n\tleague VARCHAR(3), \n\tversion VARCHAR(200), \n\tactor VARCHAR(80) NOT NULL, \n\tpayload TEXT NOT NULL, \n\tPRIMARY KEY (id)\n)\n\n",
+    "\nCREATE TABLE IF NOT EXISTS learning_jobs (\n\tid VARCHAR(64) NOT NULL, \n\tleague VARCHAR(3) NOT NULL, \n\tcreated_at TIMESTAMP WITH TIME ZONE NOT NULL, \n\tstatus VARCHAR(20) NOT NULL, \n\tnot_before TIMESTAMP WITH TIME ZONE NOT NULL, \n\tattempts INTEGER NOT NULL, \n\towner VARCHAR(40), \n\ttoken VARCHAR(40), \n\tlease_until TIMESTAMP WITH TIME ZONE, \n\tstarted_at TIMESTAMP WITH TIME ZONE, \n\tcompleted_at TIMESTAMP WITH TIME ZONE, \n\terror TEXT, \n\tpayload TEXT NOT NULL, \n\tresult TEXT, \n\tPRIMARY KEY (id)\n)\n\n",
+    "\nCREATE TABLE IF NOT EXISTS learning_models (\n\tversion VARCHAR(200) NOT NULL, \n\tleague VARCHAR(3) NOT NULL, \n\tjob_id VARCHAR(64), \n\tcreated_at TIMESTAMP WITH TIME ZONE NOT NULL, \n\tstatus VARCHAR(30) NOT NULL, \n\tmetadata_sha256 VARCHAR(64) NOT NULL, \n\tmetadata_json TEXT NOT NULL, \n\tevidence TEXT NOT NULL, \n\tPRIMARY KEY (version)\n)\n\n",
+    "\nCREATE TABLE IF NOT EXISTS learning_reports (\n\tid VARCHAR(64) NOT NULL, \n\tcreated_at TIMESTAMP WITH TIME ZONE NOT NULL, \n\tleague VARCHAR(3) NOT NULL, \n\tkind VARCHAR(30) NOT NULL, \n\tpayload TEXT NOT NULL, \n\tPRIMARY KEY (id)\n)\n\n",
+    "\nCREATE TABLE IF NOT EXISTS learning_shadow_observations (\n\tkey VARCHAR(64) NOT NULL, \n\tleague VARCHAR(3) NOT NULL, \n\tgame_id VARCHAR(200) NOT NULL, \n\tticker VARCHAR(200) NOT NULL, \n\tobserved_at TIMESTAMP WITH TIME ZONE NOT NULL, \n\tchampion_version VARCHAR(200) NOT NULL, \n\tchallenger_version VARCHAR(200) NOT NULL, \n\tpayload TEXT NOT NULL, \n\tPRIMARY KEY (key)\n)\n\n",
+    "\nCREATE TABLE IF NOT EXISTS learning_state (\n\tid SERIAL NOT NULL, \n\tenabled BOOLEAN NOT NULL, \n\towner VARCHAR(40), \n\tlease_until TIMESTAMP WITH TIME ZONE, \n\theartbeat TIMESTAMP WITH TIME ZONE, \n\tcollected_at TIMESTAMP WITH TIME ZONE, \n\tresearched_at TIMESTAMP WITH TIME ZONE, \n\tevaluated_at TIMESTAMP WITH TIME ZONE, \n\terror TEXT, \n\tPRIMARY KEY (id)\n)\n\n",
+    "\nCREATE TABLE IF NOT EXISTS paper_account (\n\tid SERIAL NOT NULL, \n\tinitial_cash NUMERIC(20, 4) NOT NULL, \n\tcash NUMERIC(20, 4) NOT NULL, \n\tallocation NUMERIC(20, 4) NOT NULL, \n\treserve NUMERIC(20, 4) NOT NULL, \n\trealized_pnl NUMERIC(20, 4) NOT NULL, \n\tday_pnl NUMERIC(20, 4) NOT NULL, \n\tday VARCHAR(10) NOT NULL, \n\tday_equity NUMERIC(20, 4) NOT NULL, \n\thalted BOOLEAN NOT NULL, \n\tPRIMARY KEY (id)\n)\n\n",
+    "\nCREATE TABLE IF NOT EXISTS paper_book_consumption (\n\tkey VARCHAR(64) NOT NULL, \n\tquantity INTEGER NOT NULL, \n\tPRIMARY KEY (key)\n)\n\n",
+    "\nCREATE TABLE IF NOT EXISTS paper_bot_state (\n\tid SERIAL NOT NULL, \n\tenabled BOOLEAN NOT NULL, \n\tgeneration INTEGER NOT NULL, \n\towner VARCHAR(40), \n\tlease_until TIMESTAMP WITH TIME ZONE, \n\theartbeat TIMESTAMP WITH TIME ZONE, \n\treason TEXT NOT NULL, \n\tinterval INTEGER NOT NULL, \n\tPRIMARY KEY (id)\n)\n\n",
+    "\nCREATE TABLE IF NOT EXISTS paper_forecast_outcomes (\n\trequest_id VARCHAR(100) NOT NULL, \n\tpayload TEXT NOT NULL, \n\tPRIMARY KEY (request_id)\n)\n\n",
+    "\nCREATE TABLE IF NOT EXISTS paper_market_observations (\n\tid SERIAL NOT NULL, \n\tticker VARCHAR(200) NOT NULL, \n\tobserved_at TIMESTAMP WITH TIME ZONE NOT NULL, \n\tpayload TEXT NOT NULL, \n\tPRIMARY KEY (id)\n)\n\n",
+    "\nCREATE TABLE IF NOT EXISTS paper_order_attempts (\n\trequest_id VARCHAR(100) NOT NULL, \n\tpayload TEXT NOT NULL, \n\towner VARCHAR(40), \n\tgeneration INTEGER, \n\tcreated_at TIMESTAMP WITH TIME ZONE NOT NULL, \n\tcompleted_at TIMESTAMP WITH TIME ZONE, \n\tstatus VARCHAR(20) NOT NULL, \n\treason TEXT, \n\tPRIMARY KEY (request_id)\n)\n\n",
+    "\nCREATE TABLE IF NOT EXISTS paper_performance (\n\tid SERIAL NOT NULL, \n\ttimestamp TIMESTAMP WITH TIME ZONE NOT NULL, \n\tequity NUMERIC(20, 4) NOT NULL, \n\tcash NUMERIC(20, 4) NOT NULL, \n\trealized NUMERIC(20, 4) NOT NULL, \n\tunrealized NUMERIC(20, 4) NOT NULL, \n\tmarks_complete BOOLEAN NOT NULL, \n\tsource VARCHAR(40) NOT NULL, \n\tPRIMARY KEY (id)\n)\n\n",
+    "\nCREATE TABLE IF NOT EXISTS paper_trade_context (\n\trequest_id VARCHAR(100) NOT NULL, \n\tpayload TEXT NOT NULL, \n\tPRIMARY KEY (request_id)\n)\n\n",
+    "\nCREATE TABLE IF NOT EXISTS paper_trades (\n\trequest_id VARCHAR(100) NOT NULL, \n\tfingerprint VARCHAR(64) NOT NULL, \n\tticker VARCHAR(200) NOT NULL, \n\tevent_ticker VARCHAR(200) NOT NULL, \n\tside VARCHAR(3) NOT NULL, \n\tquantity INTEGER NOT NULL, \n\trequested_quantity INTEGER NOT NULL, \n\tcost NUMERIC(20, 4) NOT NULL, \n\tfees NUMERIC(20, 4) NOT NULL, \n\tstatus VARCHAR(20) NOT NULL, \n\tpayout NUMERIC(20, 4) NOT NULL, \n\tcreated_at TIMESTAMP WITH TIME ZONE NOT NULL, \n\tsettled_at TIMESTAMP WITH TIME ZONE, \n\tforecast TEXT NOT NULL, \n\tfills TEXT NOT NULL, \n\tPRIMARY KEY (request_id)\n)\n\n",
+    "\nCREATE TABLE IF NOT EXISTS paper_worker_health (\n\tname VARCHAR(40) NOT NULL, \n\towner VARCHAR(40) NOT NULL, \n\theartbeat TIMESTAMP WITH TIME ZONE NOT NULL, \n\tlast_success TIMESTAMP WITH TIME ZONE, \n\tfailures INTEGER NOT NULL, \n\tphase VARCHAR(20) NOT NULL, \n\terror TEXT, \n\tPRIMARY KEY (name)\n)\n\n",
+    "\nCREATE TABLE IF NOT EXISTS position_groups (\n\trequest_id VARCHAR(100) NOT NULL, \n\tgroups TEXT NOT NULL, \n\tPRIMARY KEY (request_id)\n)\n\n",
+    "\nCREATE TABLE IF NOT EXISTS position_marks (\n\trequest_id VARCHAR(100) NOT NULL, \n\tliquidation_value NUMERIC(20, 4) NOT NULL, \n\tobserved_at TIMESTAMP WITH TIME ZONE NOT NULL, \n\tverified BOOLEAN NOT NULL, \n\tPRIMARY KEY (request_id)\n)\n\n",
+    "\nCREATE TABLE IF NOT EXISTS predictions (\n\tid SERIAL NOT NULL, \n\tticker VARCHAR(200) NOT NULL, \n\tobserved_at TIMESTAMP WITH TIME ZONE NOT NULL, \n\tpayload TEXT NOT NULL, \n\tPRIMARY KEY (id)\n)\n\n",
+    "\nCREATE TABLE IF NOT EXISTS research_decisions (\n\tkey VARCHAR(64) NOT NULL, \n\tticker VARCHAR(200) NOT NULL, \n\tside VARCHAR(3) NOT NULL, \n\tgame_id VARCHAR(200), \n\ttarget_team VARCHAR(20), \n\tgame_starts_at TIMESTAMP WITH TIME ZONE, \n\tleague VARCHAR(10) NOT NULL, \n\tobserved_at TIMESTAMP WITH TIME ZONE NOT NULL, \n\tcloses_at TIMESTAMP WITH TIME ZONE NOT NULL, \n\tmodel_version VARCHAR(200) NOT NULL, \n\tmodel_probability NUMERIC(20, 12), \n\tconservative_probability NUMERIC(20, 12) NOT NULL, \n\texpected_roi NUMERIC(20, 12), \n\tprice NUMERIC(20, 8), \n\tfee NUMERIC(20, 8), \n\tliquidity INTEGER NOT NULL, \n\teligible BOOLEAN NOT NULL, \n\trejection_category VARCHAR(40) NOT NULL, \n\tpayload TEXT NOT NULL, \n\tPRIMARY KEY (key)\n)\n\n",
+    "\nCREATE TABLE IF NOT EXISTS research_observation_settlements (\n\tticker VARCHAR(200) NOT NULL, \n\tobserved_at TIMESTAMP WITH TIME ZONE NOT NULL, \n\tstatus VARCHAR(30) NOT NULL, \n\tpayload TEXT NOT NULL, \n\tPRIMARY KEY (ticker)\n)\n\n",
+    "\nCREATE TABLE IF NOT EXISTS risk_policy (\n\tid SERIAL NOT NULL, \n\ttrade_fraction NUMERIC(12, 6) NOT NULL, \n\tevent_fraction NUMERIC(12, 6) NOT NULL, \n\tdrawdown_fraction NUMERIC(12, 6) NOT NULL, \n\tprobability_threshold NUMERIC(12, 6) NOT NULL, \n\tminimum_roi NUMERIC(12, 6) NOT NULL, \n\tPRIMARY KEY (id)\n)\n\n",
+    "\nCREATE TABLE IF NOT EXISTS sports_records (\n\tkey VARCHAR(250) NOT NULL, \n\tkind VARCHAR(20) NOT NULL, \n\tleague VARCHAR(10) NOT NULL, \n\tobserved_at TIMESTAMP WITH TIME ZONE NOT NULL, \n\tpayload TEXT NOT NULL, \n\tPRIMARY KEY (key)\n)\n\n",
+    "CREATE INDEX IF NOT EXISTS ix_learning_data_observations_available_at ON learning_data_observations (available_at)",
+    "CREATE INDEX IF NOT EXISTS ix_learning_data_observations_event_id ON learning_data_observations (event_id)",
+    "CREATE INDEX IF NOT EXISTS ix_learning_data_observations_kind ON learning_data_observations (kind)",
+    "CREATE INDEX IF NOT EXISTS ix_learning_data_observations_league ON learning_data_observations (league)",
+    "CREATE INDEX IF NOT EXISTS ix_learning_data_observations_retrieved_at ON learning_data_observations (retrieved_at)",
+    "CREATE INDEX IF NOT EXISTS ix_learning_events_action ON learning_events (action)",
+    "CREATE INDEX IF NOT EXISTS ix_learning_events_at ON learning_events (at)",
+    "CREATE INDEX IF NOT EXISTS ix_learning_jobs_league ON learning_jobs (league)",
+    "CREATE INDEX IF NOT EXISTS ix_learning_jobs_status ON learning_jobs (status)",
+    "CREATE INDEX IF NOT EXISTS ix_learning_models_created_at ON learning_models (created_at)",
+    "CREATE INDEX IF NOT EXISTS ix_learning_models_league ON learning_models (league)",
+    "CREATE INDEX IF NOT EXISTS ix_learning_shadow_observations_challenger_version ON learning_shadow_observations (challenger_version)",
+    "CREATE INDEX IF NOT EXISTS ix_learning_shadow_observations_champion_version ON learning_shadow_observations (champion_version)",
+    "CREATE INDEX IF NOT EXISTS ix_learning_shadow_observations_game_id ON learning_shadow_observations (game_id)",
+    "CREATE INDEX IF NOT EXISTS ix_learning_shadow_observations_league ON learning_shadow_observations (league)",
+    "CREATE INDEX IF NOT EXISTS ix_learning_shadow_observations_observed_at ON learning_shadow_observations (observed_at)",
+    "CREATE INDEX IF NOT EXISTS ix_learning_shadow_observations_ticker ON learning_shadow_observations (ticker)",
+    "CREATE INDEX IF NOT EXISTS ix_paper_market_observations_observed_at ON paper_market_observations (observed_at)",
+    "CREATE INDEX IF NOT EXISTS ix_paper_market_observations_ticker ON paper_market_observations (ticker)",
+    "CREATE INDEX IF NOT EXISTS ix_paper_performance_timestamp ON paper_performance (timestamp)",
+    "CREATE INDEX IF NOT EXISTS ix_research_decisions_closes_at ON research_decisions (closes_at)",
+    "CREATE INDEX IF NOT EXISTS ix_research_decisions_game_id ON research_decisions (game_id)",
+    "CREATE INDEX IF NOT EXISTS ix_research_decisions_league ON research_decisions (league)",
+    "CREATE INDEX IF NOT EXISTS ix_research_decisions_model_version ON research_decisions (model_version)",
+    "CREATE INDEX IF NOT EXISTS ix_research_decisions_observed_at ON research_decisions (observed_at)",
+    "CREATE INDEX IF NOT EXISTS ix_research_decisions_ticker ON research_decisions (ticker)",
+    "CREATE INDEX IF NOT EXISTS ix_sports_records_kind ON sports_records (kind)",
+    "CREATE INDEX IF NOT EXISTS ix_sports_records_league ON sports_records (league)"
+  ]
+}

@@ -211,9 +211,13 @@ class ObservationSettlement(Base):
 
 
 def make_database(url: str):
+    from .forward import schema as forward_schema  # noqa: F401 — additive prospective/operational tables.
     from .learning import schema  # noqa: F401 — register additive research tables before create_all.
+    from .migrations import upgrade
 
     kwargs = {"connect_args": {"check_same_thread": False, "timeout": 30}} if url.startswith("sqlite") else {}
-    engine = create_engine(url, **kwargs)
-    Base.metadata.create_all(engine)
+    if not url.startswith("sqlite"):
+        kwargs.update(connect_args={"connect_timeout": 5}, pool_timeout=5)
+    engine = create_engine(url, pool_pre_ping=True, **kwargs)
+    upgrade(engine)
     return engine, sessionmaker(engine, expire_on_commit=False)
