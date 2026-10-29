@@ -100,3 +100,29 @@ async def test_provider_quota_headers_and_restart_backoff_are_durable(durable_db
         assert restarted.store.status()["feeds"][0]["quota"]["remaining"] == 0
     finally:
         await provider.close()
+
+
+async def test_retry_after_honors_long_delays_and_http_dates(durable_db):
+    from datetime import timedelta
+    from email.utils import format_datetime
+
+    from app.domain import utcnow
+
+    _, sessions = durable_db
+    target = utcnow() + timedelta(days=3)
+    for header in [str(3 * 86400), format_datetime(target)]:
+        provider = TheOddsAPI(
+            "SYNTHETIC-ONLY",
+            httpx.MockTransport(
+                lambda request, header=header: httpx.Response(429, json={}, headers={"retry-after": header})
+            ),
+        )
+        try:
+            with pytest.raises(DataUnavailable, match="rate_limited") as error:
+                await provider.fetch("NBA")
+            assert provider.last_health["retry_after_seconds"] >= 3 * 86400 - 1
+            service = SportsService(Settings(_env_file=None), sessions)
+            service.provider_failure("the-odds-api-NBA", str(error.value), provider)
+            assert not service.provider_due("the-odds-api-NBA")
+        finally:
+            await provider.close()

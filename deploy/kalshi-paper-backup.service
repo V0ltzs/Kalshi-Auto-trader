@@ -1,0 +1,15 @@
+[Unit]
+Description=Private stopped-service Kalshi paper backup
+After=network-online.target
+
+[Service]
+Type=oneshot
+WorkingDirectory=/opt/kalshi-quant
+EnvironmentFile=/etc/kalshi-paper.env
+Environment=RESEARCH_DIRECTORY=/var/lib/kalshi-paper/research
+Environment=BACKUP_DIRECTORY=/var/backups/kalshi-paper
+ExecStart=/bin/bash /opt/kalshi-quant/deploy/backup.sh
+UMask=0077
+TimeoutStartSec=300
+TimeoutStopSec=45
+Nice=10

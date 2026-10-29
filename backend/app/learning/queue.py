@@ -1,8 +1,10 @@
 """Durable idempotent jobs with fenced claims, bounded retries and recovery."""
 
 import json
+import shutil
 import uuid
 from datetime import timedelta
+from pathlib import Path
 
 from sqlalchemy import select
 
@@ -85,6 +87,11 @@ class JobQueue:
             if (training is not None and not training.enabled) or (
                 research is not None and not research.enabled
             ):
+                return None
+            directory = Path(self.settings.research_directory).resolve()
+            while not directory.exists():
+                directory = directory.parent
+            if shutil.disk_usage(directory).free < self.settings.learning_min_free_disk_mib * 1048576:
                 return None
             if s.scalar(select(LearningJob.id).where(LearningJob.status == "running")):
                 return None

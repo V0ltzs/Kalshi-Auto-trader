@@ -125,7 +125,10 @@ class SportsService:
                                 "Provider backoff active; previous quota/access failure remains BLOCKED"
                             )
                         quotes = await odds.fetch(league)
-                        self.store.save("odds", quotes, "the-odds-api-" + league, odds.last_health)
+                        health = dict(odds.last_health)
+                        if (health.get("quota") or {}).get("remaining") == 0:
+                            health["retry_at"] = (utcnow() + timedelta(hours=6)).isoformat()
+                        self.store.save("odds", quotes, "the-odds-api-" + league, health)
                         result["odds-" + league] = {"status": "ok", "quotes": len(quotes)}
                     except (DataUnavailable, ValueError, KeyError) as exc:
                         message = (

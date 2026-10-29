@@ -2,8 +2,10 @@
 
 import hashlib
 import json
+from concurrent.futures import ThreadPoolExecutor
 from datetime import timedelta
 from decimal import Decimal as D
+from threading import Event
 from types import SimpleNamespace
 
 import pytest
@@ -323,3 +325,49 @@ def test_forward_policy_floors_cannot_be_lowered():
 def test_unreviewed_forward_gate_never_authorizes_promotion(forward_system):
     evaluation = ForwardEvaluation(forward_system.ledger, forward_system.cfg)
     assert not evaluation.approval_ready("nfl-SYNTHETIC-not-approved")
+
+
+def test_low_disk_blocks_new_training_without_clearing_halt(forward_system, monkeypatch):
+    s = forward_system
+    job = s.learning.queue.enqueue(
+        "NFL",
+        {
+            "dataset_version": "a" * 64,
+            "champion_version": s.learning.registry.current("NFL")["version"],
+            "configuration": {},
+        },
+    )
+    monkeypatch.setattr("app.learning.queue.shutil.disk_usage", lambda path: SimpleNamespace(free=1))
+    assert s.learning.queue.claim("SYNTHETIC-worker") is None
+    with s.sessions() as db:
+        from app.learning.schema import LearningJob
+
+        row = db.get(LearningJob, job["id"])
+        assert row.status == "queued" and row.attempts == 0
+    assert s.paper.portfolio()["halted"]
+
+
+def test_operational_model_snapshot_waits_for_atomic_reload(forward_system, monkeypatch):
+    system = forward_system
+    app = create_app(system.cfg, Books(system.market))
+    forecasts = app.state.forecasts
+    reached = Event()
+    load = app.state.learning.registry.load
+
+    def checked(version):
+        result = load(version)
+        reached.set()
+        return result
+
+    monkeypatch.setattr(app.state.learning.registry, "load", checked)
+    with ThreadPoolExecutor(1) as pool:
+        with forecasts.lock:
+            saved = forecasts.models
+            forecasts.models = {}
+            future = pool.submit(app.state.monitoring.report)
+            assert reached.wait(5)
+            assert not future.done()
+            forecasts.models = saved
+        report = future.result(timeout=5)
+    assert report["models"]["NFL"]["ready"]
+    app.state.paper.engine.dispose()

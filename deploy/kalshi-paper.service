@@ -9,11 +9,12 @@ User=kalshi
 Group=kalshi
 WorkingDirectory=/opt/kalshi-quant
 EnvironmentFile=/etc/kalshi-paper.env
-Environment=DATABASE_URL=sqlite:////var/lib/kalshi-paper/paper.db
 Environment=RESEARCH_DIRECTORY=/var/lib/kalshi-paper/research
+Environment=WORKER_SUPERVISION_ENABLED=true
+ExecStartPre=/opt/kalshi-quant/.venv/bin/python /opt/kalshi-quant/scripts/migrate.py --require-postgresql
 ExecStart=/opt/kalshi-quant/.venv/bin/python -m uvicorn app.main:create_app --factory --host 127.0.0.1 --port 8000 --workers 1
-Restart=on-failure
-RestartSec=5
+Restart=always
+RestartSec=15
 TimeoutStopSec=30
 StateDirectory=kalshi-paper
 UMask=0077

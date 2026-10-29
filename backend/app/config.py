@@ -29,6 +29,8 @@ class Settings(BaseSettings):
     background_workers_enabled: bool = True
     worker_heartbeat_seconds: int = Field(default=5, ge=1, le=10)
     worker_lease_seconds: int = Field(default=30, ge=20, le=120)
+    worker_supervision_enabled: bool = False
+    worker_supervision_seconds: int = Field(default=15, ge=1, le=60)
     maintenance_interval_seconds: int = Field(default=15, ge=5, le=60)
     public_data_refresh_seconds: int = Field(default=21600, ge=3600)
     book_snapshots_per_cycle: int = Field(default=12, ge=1, le=200)
@@ -44,6 +46,7 @@ class Settings(BaseSettings):
     learning_min_new_games_nfl: int = Field(default=32, ge=1)
     learning_min_new_games_nba: int = Field(default=100, ge=1)
     learning_training_timeout_seconds: int = Field(default=300, ge=10, le=1800)
+    learning_min_free_disk_mib: int = Field(default=1024, ge=1024)
     learning_max_attempts: int = Field(default=3, ge=1, le=3)
     learning_max_shadow_models: int = Field(default=4, ge=1, le=4)
     learning_forward_min_games: int = Field(default=100, ge=100)

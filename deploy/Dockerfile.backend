@@ -1,0 +1,23 @@
+# syntax=docker/dockerfile:1
+FROM postgres:17-bookworm@sha256:839fbb5a4942a7758dd93e18b42ea5649807491a0545b5eeeb8f0b8bb11857a5 AS pgtools
+FROM python:3.12-slim-bookworm@sha256:e697c81897302a4c4333bade000d98038fbb21eb064f8ee1fd42d02ebcd9d337
+WORKDIR /app
+RUN apt-get update && apt-get install -y --no-install-recommends libgomp1 libpq5 liblz4-1 libzstd1 && rm -rf /var/lib/apt/lists/*
+# This tested deployment targets linux/amd64. Use the matching native client version.
+COPY --from=pgtools /usr/lib/postgresql/17/bin/pg_dump /usr/local/bin/pg_dump
+COPY --from=pgtools /usr/lib/postgresql/17/bin/pg_restore /usr/local/bin/pg_restore
+COPY --from=pgtools /usr/lib/x86_64-linux-gnu/libpq.so.* /usr/local/lib/
+RUN ldconfig && pg_dump --version && pg_restore --version
+COPY requirements-lock.txt pyproject.toml ./
+COPY backend ./backend
+COPY scripts ./scripts
+# Keep dependency installation and packaging in one filesystem layer: managed VFS
+# builders otherwise duplicate the full ML environment for each later COPY/RUN.
+RUN --mount=type=secret,id=proxy_ca \
+    if [ -f /run/secrets/proxy_ca ]; then export PIP_CERT=/run/secrets/proxy_ca; fi; \
+    pip install --no-cache-dir -r requirements-lock.txt && pip install --no-cache-dir --no-deps -e . && \
+    groupadd --system --gid 10001 app && useradd --system --uid 10001 --gid 10001 app && \
+    install -d -m 0700 -o app -g app /var/lib/kalshi-paper /var/backups/kalshi-paper
+ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 OMP_NUM_THREADS=2 OPENBLAS_NUM_THREADS=2 MKL_NUM_THREADS=2
+USER 10001:10001
+CMD ["sh", "-c", "python scripts/migrate.py --require-postgresql && exec python -m uvicorn app.main:create_app --factory --host 0.0.0.0 --port 8000 --workers 1 --no-access-log"]

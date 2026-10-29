@@ -103,3 +103,96 @@ Use its `isolated.db` as DATABASE_URL and its `research` directory as
 RESEARCH_DIRECTORY. Keep background collection disabled for initial offline checks.
 The paper bot must be OFF and halted, both champions unchanged and four challengers
 visible. Choose a new private control token before any authenticated operation.
+
+## Phase 7 dedicated-host configuration
+
+See [Phase 7](../docs/PHASE_7.md), [recovery runbook](../docs/BACKUP_RESTORE.md)
+and [provider guide](../docs/PROVIDER_CONFIGURATION.md). The Compose stack and
+updated native unit require PostgreSQL explicitly. Existing development SQLite
+workflows remain supported by the application; no original DB is converted in place.
+The latest native unit is a PostgreSQL template: provide a private DATABASE_URL,
+matching PostgreSQL clients and trusted artifacts before installation.
+
+Prepare a dedicated Linux/amd64 Docker/Compose host. Keep its project checkout,
+private configuration and persistent data separate. Image digests and runtime
+lockfiles are pinned. Build outside the operational host where possible: the
+managed VFS builder demonstrated severe layer-cache amplification during repeated
+ML-image builds. The Dockerfile consolidates dependency installation/packaging to
+reduce that overhead. Monitor build and data capacity independently.
+
+Create a private configuration directory **outside the repository**, mode 0700.
+Copy `production.env.example` into it as a mode-0600 runtime file. Generate separate
+random DB admin/app passwords and a control token. Put password files in that private
+directory. File-backed Compose secrets retain host permissions: make these two
+password files readable to their intended container process (for example 0444
+inside the owner-only 0700 parent). Never relax the parent directory or commit the
+files. Give only the app password to the backend URL; use the admin credential
+solely for provisioning/recovery. Provider credentials stay in the private runtime
+file or a reviewed secret manager, never in the frontend.
+
+Set only nonsecret file selectors in your shell:
+
+```sh
+export KALSHI_RUNTIME_ENV_FILE=/private/kalshi/backend.env
+export KALSHI_POSTGRES_ADMIN_FILE=/private/kalshi/admin-password
+export KALSHI_APP_DATABASE_FILE=/private/kalshi/app-password
+export KALSHI_PROXY_CA_FILE=/etc/ssl/certs/ca-certificates.crt
+```
+
+The runtime DB URL uses host `database`, role/database `kalshi`, and the app password.
+Use URL escaping. `postgres-init.sh` creates the non-superuser app role with bounded
+lock/statement/idle-transaction timeouts. These initialization scripts run only on
+an empty named DB volume. Do not remove an existing volume to rerun initialization.
+For managed/external PostgreSQL have its operator provision equivalent ownership,
+TLS/role limits and backup access instead.
+
+```sh
+docker compose -f deploy/compose.yaml config --quiet
+docker compose -f deploy/compose.yaml build
+docker compose -f deploy/compose.yaml up -d
+```
+
+Do not print expanded `compose config`: it includes private environment values.
+Managed cloud builders may need `BUILDX_CONFIG` in a writable temporary directory;
+keep Docker registry configuration unchanged. Supply the inherited proxy and
+combined CA as the supported read-only build secret. Never disable certificate
+verification or bake session CA files into images. Ordinary dedicated hosts use
+normal trusted roots; reviewed private CA configuration can replace the selector.
+
+The web port binds only to host loopback (default 18080); DB/backend have no public
+ports. Use SSH/private authenticated HTTPS ingress, protect the control token and
+retain request-size/security headers. Do not expose plain public HTTP or assume
+this template provisions a domain, TLS certificate, firewall, remote identity or
+multi-user authentication. It does not provision a host or prove 24/7 availability.
+
+The backend image is read-only and nonroot; private volumes contain artifacts and
+backups. The postgres volume contains DB state. Docker logs use the bounded local
+driver (three 10 MB files/service). Native hosts can review the optional journal
+namespace configuration. nginx logs method/path/status/duration without query
+strings or authorization headers. Structured backend failures use error types and
+safe actions, not raw provider exceptions or credentials. Database audit/forecast
+history remains append-only; log rotation does not delete it.
+
+Observe `/api/operations` in addition to health/bot/research. Healthy DB connection
+is distinct from model readiness, provider entitlement, training permission and
+paper authorization. Missing artifacts or provider data fail closed. Restore a
+trusted complete DB/research pair before expecting model readiness; never train
+or promote a replacement as part of deployment. Current odds/injury blockers are
+explicit. The retained original account remains halted and must not be enabled
+as a deployment check.
+
+Deployment enables worker supervision. Lost heartbeat/ownership latches execution,
+waits until the halt can be persisted, then exits gracefully; Docker or the native
+`Restart=always` policy restarts it. PAPER boots OFF and the halt survives. A
+research/training pause is not a worker failure. Resource caps (two backend CPUs,
+2 GiB backend, 512 MiB DB, 64 MiB nginx) are **starter safety caps**, not measured
+minimum host requirements. Actual measurements and limits of that evidence are
+in the validation report. Size a host with measured headroom for ingestion/training,
+DB/OS and growing private history, and verify it under its own workload.
+
+Backups require a brief stopped-service window. The recovery runbook provides
+refuse-overwrite restore and read-only SQLite-to-new-PostgreSQL copy commands.
+The native backup service/timer is uninstalled; review its schedule and permissions.
+Copy checksummed backups off-host and test a new-target restore. Do not run
+`compose down -v` on a retained deployment. A new container using the same volume
+is not an independent disaster-recovery backup.

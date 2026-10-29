@@ -2,6 +2,7 @@
 
 import math
 from datetime import UTC, datetime, timedelta
+from email.utils import parsedate_to_datetime
 
 import httpx
 
@@ -192,10 +193,19 @@ class ProviderClient:
             if value.isdigit():
                 quota[name] = int(value)
         retry = response.headers.get("retry-after", "")
+        retry_seconds = None
+        try:
+            if retry.isdigit():
+                retry_seconds = int(retry)
+            elif retry:
+                retry_at = parsedate_to_datetime(retry)
+                retry_seconds = max(0, math.ceil((retry_at.astimezone(UTC) - utcnow()).total_seconds()))
+        except (ValueError, TypeError, OverflowError):
+            pass
         self.last_health = {
             "http_status": response.status_code,
             "quota": quota or None,
-            "retry_after_seconds": min(86400, int(retry)) if retry.isdigit() else None,
+            "retry_after_seconds": retry_seconds,
         }
         if response.status_code != 200:
             # Provider messages may echo keys or URLs; retain only known error codes.

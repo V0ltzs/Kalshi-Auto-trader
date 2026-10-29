@@ -1,3 +1,4 @@
+import asyncio
 import hashlib
 import secrets
 from contextlib import asynccontextmanager
@@ -28,6 +29,7 @@ from .research.observation import ObservationService
 from .scanner import Scanner
 from .settlement import SettlementService
 from .sports.service import SportsService
+from .supervision import WorkerSupervisor
 from .workers import WorkerSuite
 
 
@@ -89,11 +91,19 @@ def create_app(settings: Settings | None = None, client=None):
 
     @asynccontextmanager
     async def lifespan(app):
+        supervisor_task = None
         try:
             workers.start()
             await learning.start()
+            if settings.background_workers_enabled and settings.worker_supervision_enabled:
+                supervisor_task = asyncio.create_task(
+                    WorkerSupervisor(workers, learning, settings).run(), name="worker-supervisor"
+                )
             yield
         finally:
+            if supervisor_task:
+                supervisor_task.cancel()
+                await asyncio.gather(supervisor_task, return_exceptions=True)
             await learning.stop()
             await workers.stop()
             await kalshi.close()

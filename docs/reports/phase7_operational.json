@@ -1,0 +1,668 @@
+{
+  "started_at": "2026-10-29T16:57:10.943134+00:00",
+  "code_sha256": "cb67cacd79be059468199e9ded7d742034311112bf6c174e6fb78f02b520b135",
+  "scope": "Bounded genuine-data, isolated PostgreSQL demonstration. No original-account writes, live orders, model promotion or fabricated outcomes. Not production deployment or multiweek evidence.",
+  "live_enabled": false,
+  "profitability_supported": false,
+  "retained_before": {
+    "sha256": "6c22899eaed728ba13f5ffc18230a558900040257c86d8fcd89ecd39e3445c4d",
+    "halted": true,
+    "trades": 0
+  },
+  "sqlite_to_postgres": {
+    "source_unchanged": true,
+    "tables_copied": 29,
+    "artifacts_verified": 79,
+    "queued_inputs_relocated": 0,
+    "financial_rows_verified": true,
+    "paper_must_boot_off": true
+  },
+  "copy_seconds": 6.508,
+  "real_data_seconds": 78.5,
+  "scan_cycles": 2,
+  "forward": {
+    "predictions": 12,
+    "genuine_predictions": 12,
+    "genuine_resolved_predictions": 0,
+    "unique_games": 2,
+    "resolved_predictions": 0,
+    "unresolved_predictions": 12,
+    "latest_valid_prediction": "2026-10-29T16:58:24.085293+00:00",
+    "last_resolved_game_at": null
+  },
+  "providers": [
+    {
+      "source": "public-history-NFL",
+      "status": "ok",
+      "last_check": "2026-10-29T16:57:26.021154+00:00",
+      "quota": null,
+      "retry_at": null,
+      "reason": null
+    },
+    {
+      "source": "public-history-NBA",
+      "status": "ok",
+      "last_check": "2026-10-29T16:57:33.408180+00:00",
+      "quota": null,
+      "retry_at": null,
+      "reason": null
+    },
+    {
+      "source": "public-stats-NFL",
+      "status": "ok",
+      "last_check": "2026-10-29T16:57:33.385150+00:00",
+      "quota": null,
+      "retry_at": null,
+      "reason": null
+    },
+    {
+      "source": "public-stats-NBA",
+      "status": "ok",
+      "last_check": "2026-10-29T16:58:10.840147+00:00",
+      "quota": null,
+      "retry_at": null,
+      "reason": null
+    },
+    {
+      "source": "sportsdataio-NFL",
+      "status": "BLOCKED",
+      "last_check": "2026-10-29T16:57:20.823307+00:00",
+      "quota": null,
+      "retry_at": "2026-10-29T22:57:20.823225+00:00",
+      "reason": "Production data entitlement must be confirmed; scrambled trial data is prohibited"
+    },
+    {
+      "source": "sportsdataio-NBA",
+      "status": "BLOCKED",
+      "last_check": "2026-10-29T16:57:22.925200+00:00",
+      "quota": null,
+      "retry_at": "2026-10-29T22:57:22.925173+00:00",
+      "reason": "Production data entitlement must be confirmed; scrambled trial data is prohibited"
+    },
+    {
+      "source": "the-odds-api-NFL",
+      "status": "BLOCKED",
+      "last_check": "2026-10-29T16:57:22.922106+00:00",
+      "quota": {
+        "remaining": 0,
+        "used": 500,
+        "last_request_credits": 0
+      },
+      "retry_at": "2026-10-29T22:57:22.922046+00:00",
+      "reason": "Licensed provider returned HTTP 401: quota_exhausted"
+    },
+    {
+      "source": "the-odds-api-NBA",
+      "status": "BLOCKED",
+      "last_check": "2026-10-29T16:57:23.385262+00:00",
+      "quota": {
+        "remaining": 0,
+        "used": 500,
+        "last_request_credits": 0
+      },
+      "retry_at": "2026-10-29T22:57:23.385100+00:00",
+      "reason": "Licensed provider returned HTTP 401: quota_exhausted"
+    },
+    {
+      "source": "Kalshi public books",
+      "status": "ok",
+      "last_check": "2026-10-29T16:58:24.310771+00:00",
+      "quota": null,
+      "retry_at": null,
+      "reason": null
+    }
+  ],
+  "resources": {
+    "disk_free_mib": 16728.83984375,
+    "resident_mib": 592.453125,
+    "peak_mib": 623.41015625,
+    "last_ingestion_ms": 49141.01027199649,
+    "last_ledger_capture_ms": 123.62182600190863,
+    "last_prediction_ms": 15.603737003402784,
+    "last_training_seconds": 11.273169,
+    "oldest_queued_at": null,
+    "limits": {
+      "training_cpu_threads": 2,
+      "training_timeout_seconds": 300
+    }
+  },
+  "scheduled_research": {
+    "enabled": true,
+    "training_enabled": false,
+    "worker_alive": true,
+    "heartbeat": "2026-10-29T16:58:42.230458+00:00",
+    "last_collection": "2026-10-29T16:58:21.760634+00:00",
+    "next_evaluation": "2026-10-29T16:59:24.701026+00:00",
+    "job_totals": {
+      "queued": 0,
+      "running": 0,
+      "completed": 1,
+      "failed": 0
+    },
+    "error": null
+  },
+  "champions": {
+    "NFL": "nfl-sports-results-v3-20261027T181502-bb2d7e8b27-3eb62c07",
+    "NBA": "nba-sports-results-v3-20261027T181506-4b018d30e8-805fa526"
+  },
+  "stop_and_halted_start_protocol_verified": true,
+  "supervised_exit_after_persisting_halt": true,
+  "actual_database_interruption_reconnection": true,
+  "actual_backend_process_restart_preserved_predictions_models_off_and_halt": true,
+  "post_restart_operations": {
+    "status": "warning",
+    "observed_at": "2026-10-29T16:58:52.430671+00:00",
+    "mode": "paper",
+    "live_enabled": false,
+    "database": {
+      "healthy": true,
+      "backend": "postgresql",
+      "latency_ms": 1.169,
+      "revisions": [
+        "0001_phase6",
+        "0002_forward"
+      ]
+    },
+    "workers": {
+      "running": true,
+      "degraded": false,
+      "workers": [
+        {
+          "name": "heartbeat",
+          "phase": "sleeping",
+          "heartbeat": "2026-10-29T16:58:51.011246+00:00",
+          "last_success": "2026-10-29T16:58:51.011252+00:00",
+          "consecutive_failures": 0,
+          "error": null,
+          "alive": true
+        },
+        {
+          "name": "analysis",
+          "phase": "running",
+          "heartbeat": "2026-10-29T16:58:51.012880+00:00",
+          "last_success": null,
+          "consecutive_failures": 0,
+          "error": null,
+          "alive": true
+        },
+        {
+          "name": "sports_data",
+          "phase": "running",
+          "heartbeat": "2026-10-29T16:58:52.367427+00:00",
+          "last_success": null,
+          "consecutive_failures": 0,
+          "error": null,
+          "alive": true
+        },
+        {
+          "name": "maintenance",
+          "phase": "sleeping",
+          "heartbeat": "2026-10-29T16:58:52.415504+00:00",
+          "last_success": "2026-10-29T16:58:52.415515+00:00",
+          "consecutive_failures": 0,
+          "error": null,
+          "alive": true
+        }
+      ]
+    },
+    "research": {
+      "enabled": true,
+      "training_enabled": false,
+      "worker_alive": true,
+      "heartbeat": "2026-10-29T16:58:52.380686+00:00",
+      "last_collection": "2026-10-29T16:58:21.760634+00:00",
+      "next_evaluation": "2026-10-29T16:59:24.701026+00:00",
+      "job_totals": {
+        "queued": 0,
+        "running": 0,
+        "completed": 1,
+        "failed": 0
+      },
+      "error": null
+    },
+    "paper": {
+      "mode": "paper",
+      "live_enabled": false,
+      "enabled": false,
+      "authorized": false,
+      "account_halted": true,
+      "worker_alive": true,
+      "heartbeat": "2026-10-29T16:58:51.007085+00:00",
+      "reason": "Backend startup: automatic paper trading OFF; explicit START required",
+      "scan_interval_seconds": 30,
+      "pending_orders": 0
+    },
+    "providers": [
+      {
+        "source": "public-history-NFL",
+        "status": "ok",
+        "last_check": "2026-10-29T16:57:26.021154+00:00",
+        "quota": null,
+        "retry_at": null,
+        "reason": null
+      },
+      {
+        "source": "public-history-NBA",
+        "status": "ok",
+        "last_check": "2026-10-29T16:57:33.408180+00:00",
+        "quota": null,
+        "retry_at": null,
+        "reason": null
+      },
+      {
+        "source": "public-stats-NFL",
+        "status": "ok",
+        "last_check": "2026-10-29T16:57:33.385150+00:00",
+        "quota": null,
+        "retry_at": null,
+        "reason": null
+      },
+      {
+        "source": "public-stats-NBA",
+        "status": "ok",
+        "last_check": "2026-10-29T16:58:10.840147+00:00",
+        "quota": null,
+        "retry_at": null,
+        "reason": null
+      },
+      {
+        "source": "sportsdataio-NFL",
+        "status": "BLOCKED",
+        "last_check": "2026-10-29T16:57:20.823307+00:00",
+        "quota": null,
+        "retry_at": "2026-10-29T22:57:20.823225+00:00",
+        "reason": "Production data entitlement must be confirmed; scrambled trial data is prohibited"
+      },
+      {
+        "source": "sportsdataio-NBA",
+        "status": "BLOCKED",
+        "last_check": "2026-10-29T16:57:22.925200+00:00",
+        "quota": null,
+        "retry_at": "2026-10-29T22:57:22.925173+00:00",
+        "reason": "Production data entitlement must be confirmed; scrambled trial data is prohibited"
+      },
+      {
+        "source": "the-odds-api-NFL",
+        "status": "BLOCKED",
+        "last_check": "2026-10-29T16:57:22.922106+00:00",
+        "quota": {
+          "remaining": 0,
+          "used": 500,
+          "last_request_credits": 0
+        },
+        "retry_at": "2026-10-29T22:57:22.922046+00:00",
+        "reason": "Licensed provider returned HTTP 401: quota_exhausted"
+      },
+      {
+        "source": "the-odds-api-NBA",
+        "status": "BLOCKED",
+        "last_check": "2026-10-29T16:57:23.385262+00:00",
+        "quota": {
+          "remaining": 0,
+          "used": 500,
+          "last_request_credits": 0
+        },
+        "retry_at": "2026-10-29T22:57:23.385100+00:00",
+        "reason": "Licensed provider returned HTTP 401: quota_exhausted"
+      },
+      {
+        "source": "Kalshi public books",
+        "status": "unavailable",
+        "last_check": null,
+        "quota": null,
+        "retry_at": null,
+        "reason": null
+      }
+    ],
+    "models": {
+      "NFL": {
+        "version": "nfl-sports-results-v3-20261027T181502-bb2d7e8b27-3eb62c07",
+        "ready": true
+      },
+      "NBA": {
+        "version": "nba-sports-results-v3-20261027T181506-4b018d30e8-805fa526",
+        "ready": true
+      }
+    },
+    "forward": {
+      "predictions": 12,
+      "genuine_predictions": 12,
+      "genuine_resolved_predictions": 0,
+      "unique_games": 2,
+      "resolved_predictions": 0,
+      "unresolved_predictions": 12,
+      "latest_valid_prediction": "2026-10-29T16:58:24.085293+00:00",
+      "last_resolved_game_at": null
+    },
+    "comparisons": [
+      {
+        "protocol_id": "2924e4836e9a0382b8d78a603e93d25d86d96ae961d1b865876c2a651af522b6",
+        "league": "NBA",
+        "challenger": "nba-learn6-81fd6bd5ba1d-3b95d9d7-ensemble",
+        "champion": "nba-sports-results-v3-20261027T181506-4b018d30e8-805fa526",
+        "registered_at": "2026-10-29T16:57:20.752696+00:00",
+        "requirements": {
+          "primary_games": 400,
+          "primary_weeks": 20,
+          "holdout_games": 200,
+          "holdout_weeks": 10,
+          "family_index": 4,
+          "alpha": 0.0025,
+          "policy": "Earliest same-cutoff pregame pairs after registration. Fixed primary cohort, then disjoint calendar-week final holdout. No outcome-based skipping or refit.",
+          "minimum_justification": "400 independent binary games imply about +/-4.9 percentage points worst-case nominal accuracy precision; weekly dependence widens uncertainty. These floors do not guarantee power or tail calibration."
+        },
+        "review": {
+          "status": "insufficient_evidence",
+          "frozen": false,
+          "primary_games": 1,
+          "primary_weeks": 1,
+          "holdout_games": 0,
+          "holdout_weeks": 0,
+          "resolved_pairs": 0,
+          "missing_outcome_rate": 1.0,
+          "primary_metrics": null,
+          "holdout_metrics": null,
+          "paired_intervals": null,
+          "independent_model_versions": true,
+          "statistical_improvement_supported": false,
+          "limits": "Week bootstrap widened by cluster sandwich / Student-t tails; cross-week dependence and approximation limit alpha spending; not an exact error guarantee"
+        }
+      },
+      {
+        "protocol_id": "de300c9b557da24b797da3bd3dbbbd9ad4b69eb2701aa9bb5e6f1e5e6c2d4562",
+        "league": "NBA",
+        "challenger": "nba-learn6-81fd6bd5ba1d-3b95d9d7-xgboost",
+        "champion": "nba-sports-results-v3-20261027T181506-4b018d30e8-805fa526",
+        "registered_at": "2026-10-29T16:57:20.749581+00:00",
+        "requirements": {
+          "primary_games": 400,
+          "primary_weeks": 20,
+          "holdout_games": 200,
+          "holdout_weeks": 10,
+          "family_index": 3,
+          "alpha": 0.004166666666666667,
+          "policy": "Earliest same-cutoff pregame pairs after registration. Fixed primary cohort, then disjoint calendar-week final holdout. No outcome-based skipping or refit.",
+          "minimum_justification": "400 independent binary games imply about +/-4.9 percentage points worst-case nominal accuracy precision; weekly dependence widens uncertainty. These floors do not guarantee power or tail calibration."
+        },
+        "review": {
+          "status": "insufficient_evidence",
+          "frozen": false,
+          "primary_games": 1,
+          "primary_weeks": 1,
+          "holdout_games": 0,
+          "holdout_weeks": 0,
+          "resolved_pairs": 0,
+          "missing_outcome_rate": 1.0,
+          "primary_metrics": null,
+          "holdout_metrics": null,
+          "paired_intervals": null,
+          "independent_model_versions": true,
+          "statistical_improvement_supported": false,
+          "limits": "Week bootstrap widened by cluster sandwich / Student-t tails; cross-week dependence and approximation limit alpha spending; not an exact error guarantee"
+        }
+      },
+      {
+        "protocol_id": "2876bc15586d1b78dcd4bfd6cab414d5c584b10eca628eb9022ed7e2223eabe4",
+        "league": "NBA",
+        "challenger": "nba-learn6-81fd6bd5ba1d-3b95d9d7-hist_gradient",
+        "champion": "nba-sports-results-v3-20261027T181506-4b018d30e8-805fa526",
+        "registered_at": "2026-10-29T16:57:20.746258+00:00",
+        "requirements": {
+          "primary_games": 400,
+          "primary_weeks": 20,
+          "holdout_games": 200,
+          "holdout_weeks": 10,
+          "family_index": 2,
+          "alpha": 0.008333333333333333,
+          "policy": "Earliest same-cutoff pregame pairs after registration. Fixed primary cohort, then disjoint calendar-week final holdout. No outcome-based skipping or refit.",
+          "minimum_justification": "400 independent binary games imply about +/-4.9 percentage points worst-case nominal accuracy precision; weekly dependence widens uncertainty. These floors do not guarantee power or tail calibration."
+        },
+        "review": {
+          "status": "insufficient_evidence",
+          "frozen": false,
+          "primary_games": 1,
+          "primary_weeks": 1,
+          "holdout_games": 0,
+          "holdout_weeks": 0,
+          "resolved_pairs": 0,
+          "missing_outcome_rate": 1.0,
+          "primary_metrics": null,
+          "holdout_metrics": null,
+          "paired_intervals": null,
+          "independent_model_versions": true,
+          "statistical_improvement_supported": false,
+          "limits": "Week bootstrap widened by cluster sandwich / Student-t tails; cross-week dependence and approximation limit alpha spending; not an exact error guarantee"
+        }
+      },
+      {
+        "protocol_id": "d8f5b4439e39db547830d4bffa6e70cd4daa3ddaf38b01cfc89f31774151e9bc",
+        "league": "NBA",
+        "challenger": "nba-learn6-81fd6bd5ba1d-3b95d9d7-logistic",
+        "champion": "nba-sports-results-v3-20261027T181506-4b018d30e8-805fa526",
+        "registered_at": "2026-10-29T16:57:20.741940+00:00",
+        "requirements": {
+          "primary_games": 400,
+          "primary_weeks": 20,
+          "holdout_games": 200,
+          "holdout_weeks": 10,
+          "family_index": 1,
+          "alpha": 0.025,
+          "policy": "Earliest same-cutoff pregame pairs after registration. Fixed primary cohort, then disjoint calendar-week final holdout. No outcome-based skipping or refit.",
+          "minimum_justification": "400 independent binary games imply about +/-4.9 percentage points worst-case nominal accuracy precision; weekly dependence widens uncertainty. These floors do not guarantee power or tail calibration."
+        },
+        "review": {
+          "status": "insufficient_evidence",
+          "frozen": false,
+          "primary_games": 1,
+          "primary_weeks": 1,
+          "holdout_games": 0,
+          "holdout_weeks": 0,
+          "resolved_pairs": 0,
+          "missing_outcome_rate": 1.0,
+          "primary_metrics": null,
+          "holdout_metrics": null,
+          "paired_intervals": null,
+          "independent_model_versions": true,
+          "statistical_improvement_supported": false,
+          "limits": "Week bootstrap widened by cluster sandwich / Student-t tails; cross-week dependence and approximation limit alpha spending; not an exact error guarantee"
+        }
+      }
+    ],
+    "backup": null,
+    "restoration": null,
+    "resources": {
+      "disk_free_mib": 16728.9609375,
+      "resident_mib": 308.70703125,
+      "peak_mib": 314.05078125,
+      "last_ingestion_ms": 31.432591989869252,
+      "last_ledger_capture_ms": null,
+      "last_prediction_ms": null,
+      "last_training_seconds": 11.273169,
+      "oldest_queued_at": null,
+      "limits": {
+        "training_cpu_threads": 2,
+        "training_timeout_seconds": 300
+      }
+    },
+    "alerts": [
+      {
+        "severity": "warning",
+        "message": "Provider access or freshness is incomplete",
+        "action": "Review quota/production entitlement and last check; missing data cannot qualify trades"
+      },
+      {
+        "severity": "warning",
+        "message": "Backup or restoration evidence unavailable",
+        "action": "Stop this backend safely, run a private backup, then verify restoration on an isolated database"
+      }
+    ]
+  },
+  "backup": {
+    "manifest_sha256": "a9642ceb5104b82b2187563e5f831ce619112b8d7dbc063c29ae9ba06bca0b91",
+    "artifacts": 96
+  },
+  "restoration": {
+    "backup_id": "phase7-backup-20261029T165853-2e6bb678",
+    "manifest_sha256": "a9642ceb5104b82b2187563e5f831ce619112b8d7dbc063c29ae9ba06bca0b91",
+    "tables_verified": 37,
+    "artifacts_verified": 96,
+    "financial_rows_unchanged": true,
+    "paper_authority_off": true,
+    "emergency_halt_preserved": true,
+    "model_hashes_verified": true,
+    "queued_inputs_relocated": 0
+  },
+  "restored_fresh_process_model_readiness": true,
+  "restored_forward_counts": {
+    "predictions": 12,
+    "genuine_predictions": 12,
+    "genuine_resolved_predictions": 0,
+    "unique_games": 2,
+    "resolved_predictions": 0,
+    "unresolved_predictions": 12,
+    "latest_valid_prediction": "2026-10-29T16:58:24.085293+00:00",
+    "last_resolved_game_at": null
+  },
+  "comparisons": [
+    {
+      "protocol_id": "2924e4836e9a0382b8d78a603e93d25d86d96ae961d1b865876c2a651af522b6",
+      "league": "NBA",
+      "challenger": "nba-learn6-81fd6bd5ba1d-3b95d9d7-ensemble",
+      "champion": "nba-sports-results-v3-20261027T181506-4b018d30e8-805fa526",
+      "registered_at": "2026-10-29T16:57:20.752696+00:00",
+      "requirements": {
+        "primary_games": 400,
+        "primary_weeks": 20,
+        "holdout_games": 200,
+        "holdout_weeks": 10,
+        "family_index": 4,
+        "alpha": 0.0025,
+        "policy": "Earliest same-cutoff pregame pairs after registration. Fixed primary cohort, then disjoint calendar-week final holdout. No outcome-based skipping or refit.",
+        "minimum_justification": "400 independent binary games imply about +/-4.9 percentage points worst-case nominal accuracy precision; weekly dependence widens uncertainty. These floors do not guarantee power or tail calibration."
+      },
+      "review": {
+        "status": "insufficient_evidence",
+        "frozen": false,
+        "primary_games": 1,
+        "primary_weeks": 1,
+        "holdout_games": 0,
+        "holdout_weeks": 0,
+        "resolved_pairs": 0,
+        "missing_outcome_rate": 1.0,
+        "primary_metrics": null,
+        "holdout_metrics": null,
+        "paired_intervals": null,
+        "independent_model_versions": true,
+        "statistical_improvement_supported": false,
+        "limits": "Week bootstrap widened by cluster sandwich / Student-t tails; cross-week dependence and approximation limit alpha spending; not an exact error guarantee"
+      }
+    },
+    {
+      "protocol_id": "de300c9b557da24b797da3bd3dbbbd9ad4b69eb2701aa9bb5e6f1e5e6c2d4562",
+      "league": "NBA",
+      "challenger": "nba-learn6-81fd6bd5ba1d-3b95d9d7-xgboost",
+      "champion": "nba-sports-results-v3-20261027T181506-4b018d30e8-805fa526",
+      "registered_at": "2026-10-29T16:57:20.749581+00:00",
+      "requirements": {
+        "primary_games": 400,
+        "primary_weeks": 20,
+        "holdout_games": 200,
+        "holdout_weeks": 10,
+        "family_index": 3,
+        "alpha": 0.004166666666666667,
+        "policy": "Earliest same-cutoff pregame pairs after registration. Fixed primary cohort, then disjoint calendar-week final holdout. No outcome-based skipping or refit.",
+        "minimum_justification": "400 independent binary games imply about +/-4.9 percentage points worst-case nominal accuracy precision; weekly dependence widens uncertainty. These floors do not guarantee power or tail calibration."
+      },
+      "review": {
+        "status": "insufficient_evidence",
+        "frozen": false,
+        "primary_games": 1,
+        "primary_weeks": 1,
+        "holdout_games": 0,
+        "holdout_weeks": 0,
+        "resolved_pairs": 0,
+        "missing_outcome_rate": 1.0,
+        "primary_metrics": null,
+        "holdout_metrics": null,
+        "paired_intervals": null,
+        "independent_model_versions": true,
+        "statistical_improvement_supported": false,
+        "limits": "Week bootstrap widened by cluster sandwich / Student-t tails; cross-week dependence and approximation limit alpha spending; not an exact error guarantee"
+      }
+    },
+    {
+      "protocol_id": "2876bc15586d1b78dcd4bfd6cab414d5c584b10eca628eb9022ed7e2223eabe4",
+      "league": "NBA",
+      "challenger": "nba-learn6-81fd6bd5ba1d-3b95d9d7-hist_gradient",
+      "champion": "nba-sports-results-v3-20261027T181506-4b018d30e8-805fa526",
+      "registered_at": "2026-10-29T16:57:20.746258+00:00",
+      "requirements": {
+        "primary_games": 400,
+        "primary_weeks": 20,
+        "holdout_games": 200,
+        "holdout_weeks": 10,
+        "family_index": 2,
+        "alpha": 0.008333333333333333,
+        "policy": "Earliest same-cutoff pregame pairs after registration. Fixed primary cohort, then disjoint calendar-week final holdout. No outcome-based skipping or refit.",
+        "minimum_justification": "400 independent binary games imply about +/-4.9 percentage points worst-case nominal accuracy precision; weekly dependence widens uncertainty. These floors do not guarantee power or tail calibration."
+      },
+      "review": {
+        "status": "insufficient_evidence",
+        "frozen": false,
+        "primary_games": 1,
+        "primary_weeks": 1,
+        "holdout_games": 0,
+        "holdout_weeks": 0,
+        "resolved_pairs": 0,
+        "missing_outcome_rate": 1.0,
+        "primary_metrics": null,
+        "holdout_metrics": null,
+        "paired_intervals": null,
+        "independent_model_versions": true,
+        "statistical_improvement_supported": false,
+        "limits": "Week bootstrap widened by cluster sandwich / Student-t tails; cross-week dependence and approximation limit alpha spending; not an exact error guarantee"
+      }
+    },
+    {
+      "protocol_id": "d8f5b4439e39db547830d4bffa6e70cd4daa3ddaf38b01cfc89f31774151e9bc",
+      "league": "NBA",
+      "challenger": "nba-learn6-81fd6bd5ba1d-3b95d9d7-logistic",
+      "champion": "nba-sports-results-v3-20261027T181506-4b018d30e8-805fa526",
+      "registered_at": "2026-10-29T16:57:20.741940+00:00",
+      "requirements": {
+        "primary_games": 400,
+        "primary_weeks": 20,
+        "holdout_games": 200,
+        "holdout_weeks": 10,
+        "family_index": 1,
+        "alpha": 0.025,
+        "policy": "Earliest same-cutoff pregame pairs after registration. Fixed primary cohort, then disjoint calendar-week final holdout. No outcome-based skipping or refit.",
+        "minimum_justification": "400 independent binary games imply about +/-4.9 percentage points worst-case nominal accuracy precision; weekly dependence widens uncertainty. These floors do not guarantee power or tail calibration."
+      },
+      "review": {
+        "status": "insufficient_evidence",
+        "frozen": false,
+        "primary_games": 1,
+        "primary_weeks": 1,
+        "holdout_games": 0,
+        "holdout_weeks": 0,
+        "resolved_pairs": 0,
+        "missing_outcome_rate": 1.0,
+        "primary_metrics": null,
+        "holdout_metrics": null,
+        "paired_intervals": null,
+        "independent_model_versions": true,
+        "statistical_improvement_supported": false,
+        "limits": "Week bootstrap widened by cluster sandwich / Student-t tails; cross-week dependence and approximation limit alpha spending; not an exact error guarantee"
+      }
+    }
+  ],
+  "retained_after": {
+    "sha256": "6c22899eaed728ba13f5ffc18230a558900040257c86d8fcd89ecd39e3445c4d",
+    "halted": true,
+    "trades": 0
+  },
+  "retained_financial_records_unchanged": true,
+  "status": "passed",
+  "finished_at": "2026-10-29T16:59:05.021335+00:00"
+}

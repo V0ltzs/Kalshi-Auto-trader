@@ -7,10 +7,10 @@ from pathlib import Path
 import pytest
 from app.database import Account, Audit, make_database
 from app.domain import PaperOrderRequest, utcnow
-from app.learning.schema import LearningState
+from app.learning.schema import LearningJob, LearningState
 from app.operations import BotController
 from app.paper import PaperEngine
-from app.recovery import RecoveryError, backup, copy_sqlite, fingerprints, restore
+from app.recovery import RecoveryError, backup, copy_sqlite, fingerprints, restore, sha256
 from sqlalchemy import select
 from test_phase4 import book as _book
 from test_phase4 import prediction as _prediction
@@ -127,6 +127,54 @@ def test_stopped_sqlite_copy_to_postgres_preserves_source_and_sequences(recovery
                 rows = list(s.scalars(select(Audit)))
                 assert len(rows) == original["audit_log"]["rows"] + 1
                 assert sum(r.action == "AFTER_COPY" for r in rows) == 1
+        finally:
+            target.dispose()
+    finally:
+        engine.dispose()
+
+
+def test_queued_training_inputs_relocate_after_verified_restore(recovery_pair, tmp_path):
+    source_url, target_url = recovery_pair
+    engine, sessions = make_database(source_url)
+    research = tmp_path / "pending-research"
+    research.mkdir()
+    input_file = research / "SYNTHETIC-input.jsonl"
+    input_file.write_text('{"scope":"SYNTHETIC PENDING INPUT ONLY"}\n')
+    try:
+        PaperEngine(engine, sessions, D(1000)).halt()
+        with sessions.begin() as s:
+            s.add(LearningState(id=1, enabled=False))
+            s.add(
+                LearningJob(
+                    id="a" * 64,
+                    league="NFL",
+                    created_at=utcnow(),
+                    status="queued",
+                    not_before=utcnow(),
+                    attempts=0,
+                    payload=json.dumps(
+                        {
+                            "input_file": str(input_file),
+                            "input_sha256": sha256(input_file),
+                            "scope": "SYNTHETIC ONLY",
+                        }
+                    ),
+                )
+            )
+        result = backup(engine, research, tmp_path / "pending-backups")
+        target_root = tmp_path / "new-pending-research"
+        report = restore(Path(result["directory"]), result["manifest_sha256"], target_url, target_root)
+        assert report["queued_inputs_relocated"] == 1
+        target, target_sessions = make_database(target_url)
+        try:
+            with target_sessions() as s:
+                job = s.get(LearningJob, "a" * 64)
+                assert job.status == "queued"
+                path = Path(json.loads(job.payload)["input_file"])
+                assert path == target_root / input_file.name and sha256(path) == sha256(input_file)
+                assert s.get(Account, 1).halted
+            with sessions() as s:
+                assert json.loads(s.get(LearningJob, "a" * 64).payload)["input_file"] == str(input_file)
         finally:
             target.dispose()
     finally:

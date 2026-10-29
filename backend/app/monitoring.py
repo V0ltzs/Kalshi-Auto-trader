@@ -3,6 +3,7 @@
 import json
 import os
 import resource
+import shutil
 import time
 from pathlib import Path
 
@@ -178,10 +179,11 @@ class Monitoring:
                 if current:
                     try:
                         self.learning.registry.load(current["version"])
-                        valid = (
-                            league in self.forecasts.models
-                            and self.forecasts.metadata[league]["model_version"] == current["version"]
-                        )
+                        with self.forecasts.lock:
+                            valid = (
+                                league in self.forecasts.models
+                                and self.forecasts.metadata[league]["model_version"] == current["version"]
+                            )
                     except Exception:
                         pass
                 base["models"][league] = {"version": current["version"] if current else None, "ready": valid}
@@ -235,6 +237,7 @@ class Monitoring:
             except (OSError, ValueError, IndexError):
                 resident = None
             base["resources"] = {
+                "disk_free_mib": shutil.disk_usage(self.learning.settings.research_directory).free / 1048576,
                 "resident_mib": resident,
                 "peak_mib": peak,
                 "last_ingestion_ms": self.sports.last_refresh_ms,
@@ -249,6 +252,14 @@ class Monitoring:
                     "training_timeout_seconds": self.learning.settings.learning_training_timeout_seconds,
                 },
             }
+            if base["resources"]["disk_free_mib"] < self.learning.settings.learning_min_free_disk_mib:
+                alerts.append(
+                    {
+                        "severity": "critical",
+                        "message": "Artifact disk capacity is below the training safety floor",
+                        "action": "New training claims are blocked. Preserve records and verified backups; free only owned temporary/build data or expand storage",
+                    }
+                )
         except Exception:
             alerts.append(
                 {

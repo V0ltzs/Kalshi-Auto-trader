@@ -1,0 +1,91 @@
+name: kalshi-paper
+services:
+  database:
+    image: postgres:17-bookworm@sha256:839fbb5a4942a7758dd93e18b42ea5649807491a0545b5eeeb8f0b8bb11857a5
+    platform: linux/amd64
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD_FILE: /run/secrets/postgres_admin
+      APP_DB_PASSWORD_FILE: /run/secrets/app_database
+    secrets: [postgres_admin, app_database]
+    volumes:
+      - postgres:/var/lib/postgresql/data
+      - ./postgres-init.sh:/docker-entrypoint-initdb.d/app.sh:ro
+    healthcheck:
+      test: [CMD-SHELL, "pg_isready -h 127.0.0.1 -U postgres -d postgres"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    mem_limit: 512m
+    pids_limit: 128
+    security_opt: [no-new-privileges:true]
+    logging: &bounded_logs
+      driver: local
+      options: {max-size: 10m, max-file: "3"}
+  backend:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile.backend
+      secrets: [proxy_ca]
+    platform: linux/amd64
+    restart: unless-stopped
+    env_file: ["${KALSHI_RUNTIME_ENV_FILE:?Set the private runtime env-file path}"]
+    environment:
+      RESEARCH_DIRECTORY: /var/lib/kalshi-paper/research
+      BACKUP_DIRECTORY: /var/backups/kalshi-paper
+      WORKER_SUPERVISION_ENABLED: "true"
+      SSL_CERT_FILE: /run/secrets/proxy_ca
+    secrets: [proxy_ca]
+    depends_on:
+      database: {condition: service_healthy}
+    volumes:
+      - artifacts:/var/lib/kalshi-paper
+      - backups:/var/backups/kalshi-paper
+    read_only: true
+    tmpfs: ["/tmp:size=128m,mode=1777"]
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    init: true
+    stop_grace_period: 45s
+    cpus: 2
+    mem_limit: 2g
+    pids_limit: 128
+    healthcheck:
+      test: [CMD, python, -c, "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/health',timeout=3)"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+    logging: *bounded_logs
+  frontend:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile.frontend
+      secrets: [proxy_ca]
+    platform: linux/amd64
+    restart: unless-stopped
+    depends_on: [backend]
+    ports: ["127.0.0.1:${KALSHI_LOCAL_PORT:-18080}:8080"]
+    read_only: true
+    tmpfs: ["/tmp:size=16m,mode=1777"]
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    mem_limit: 64m
+    pids_limit: 64
+    healthcheck:
+      test: [CMD, wget, -q, -O, /dev/null, http://127.0.0.1:8080/healthz]
+      interval: 15s
+      timeout: 3s
+      retries: 3
+    logging: *bounded_logs
+volumes:
+  postgres:
+  artifacts:
+  backups:
+secrets:
+  postgres_admin:
+    file: "${KALSHI_POSTGRES_ADMIN_FILE:?Set the private admin password file}"
+  app_database:
+    file: "${KALSHI_APP_DATABASE_FILE:?Set the private application DB password file}"
+  proxy_ca:
+    file: "${KALSHI_PROXY_CA_FILE:-/etc/ssl/certs/ca-certificates.crt}"

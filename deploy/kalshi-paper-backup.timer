@@ -1,0 +1,11 @@
+[Unit]
+Description=Daily private paper backup maintenance window
+
+[Timer]
+OnCalendar=*-*-* 07:00:00 UTC
+RandomizedDelaySec=300
+Persistent=true
+Unit=kalshi-paper-backup.service
+
+[Install]
+WantedBy=timers.target

@@ -1,0 +1,17 @@
+.git
+.venv
+.env
+.env.*
+!.env.example
+paper.db*
+*.db
+research
+backups
+frontend/node_modules
+frontend/dist
+frontend/test-results
+frontend/playwright-report
+**/__pycache__
+.pytest_cache
+.ruff_cache
+docs/reports

@@ -316,6 +316,7 @@ def backup(engine, research, directory, retention=7, prune=False):
         "backup",
         {
             "backup_id": destination.name,
+            "created_at": manifest["created_at"],
             "manifest_sha256": checksum,
             "artifacts": len(files),
             "restoration_verified": False,

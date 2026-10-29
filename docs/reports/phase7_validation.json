@@ -1,0 +1,21 @@
+{
+  "backend_passed": 324,
+  "browser_passed": 13,
+  "frontend_modules": 620,
+  "ruff_files": 101,
+  "financial_records_unchanged": true,
+  "live_enabled": false,
+  "verified_improvements": 0,
+  "genuine_predictions": 12,
+  "resolved_predictions": 0,
+  "unique_games": 2,
+  "real_data_seconds": 78.5,
+  "postgres_restore_tables": 37,
+  "restored_artifacts": 96,
+  "images_built": true,
+  "final_compose_start": "Blocked by newly restricted Docker socket: operation not permitted",
+  "hosted_ci_verified": false,
+  "production_deployed": false,
+  "source_baseline": "8cfa74c05886672eef65bf8be81b2ca29f9f43e6",
+  "phase6_unmerged_at_start": true
+}

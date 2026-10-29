@@ -1,0 +1,18 @@
+[
+  {
+    "status": "failed",
+    "error_type": "AssertionError",
+    "message": "",
+    "started_at": "2026-10-29T16:14:39.737593+00:00",
+    "finished_at": "2026-10-29T16:14:51.033365+00:00",
+    "retained_financial_records_unchanged": true
+  },
+  {
+    "status": "failed",
+    "error_type": "OperationalError",
+    "message": "Bounded operational check failed; inspect private logs and retained isolated state",
+    "started_at": "2026-10-29T16:40:38.467037+00:00",
+    "finished_at": "2026-10-29T16:42:25.534280+00:00",
+    "retained_financial_records_unchanged": true
+  }
+]
