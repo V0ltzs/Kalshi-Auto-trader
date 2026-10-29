@@ -16,6 +16,7 @@ class WorkerSuite:
         self.sports, self.forecasts, self.settings = sports, forecasts, settings
         self.paper, self.provider_refresh = controller.paper, provider_refresh
         self.tasks, self.wakes, self.running = {}, {}, False
+        self.forward = self.forward_evaluation = None
 
     def start(self):
         self.controller.claim()
@@ -141,6 +142,9 @@ class WorkerSuite:
         if hasattr(self.scanner.client, "get"):
             await self.settlement.reconcile()
         await self.scanner.refresh_marks()
+        if self.forward:
+            await asyncio.to_thread(self.forward.resolve)
+            await asyncio.to_thread(self.forward_evaluation.evaluate)
 
     async def refresh_sports(self):
         if self.provider_refresh:

@@ -19,3 +19,4 @@ test-results/
 coverage/
 *.tsbuildinfo
 /research/
+/backups/

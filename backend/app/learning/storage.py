@@ -7,7 +7,7 @@ import tempfile
 from contextlib import contextmanager
 from pathlib import Path
 
-from sqlalchemy import select
+from sqlalchemy import select, text
 
 from ..kalshi import DataUnavailable
 from .schema import LearningEvent, LearningState
@@ -29,6 +29,8 @@ def transaction(engine, sessions):
             if engine.dialect.name == "sqlite":
                 s.connection().exec_driver_sql("BEGIN IMMEDIATE")
             else:
+                # Also fence singleton initialization before the first state row exists.
+                s.execute(text("SELECT pg_advisory_xact_lock(74109531)"))
                 s.execute(select(LearningState).where(LearningState.id == 1).with_for_update())
             yield s
             s.commit()

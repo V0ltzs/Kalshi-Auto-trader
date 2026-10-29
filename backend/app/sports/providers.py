@@ -171,6 +171,7 @@ def parse_time(value: str, *, provider_eastern=False, provider_utc=False) -> dat
 class ProviderClient:
     def __init__(self, transport=None):
         self.client = httpx.AsyncClient(timeout=30, transport=transport, follow_redirects=False)
+        self.last_health = {"http_status": None, "quota": None, "retry_after_seconds": None}
 
     async def close(self):
         await self.client.aclose()
@@ -181,6 +182,21 @@ class ProviderClient:
             response = await self.client.get(url, headers=headers, params=params)
         except httpx.HTTPError:
             raise DataUnavailable("Licensed provider network request failed") from None
+        quota = {}
+        for header, name in [
+            ("x-requests-remaining", "remaining"),
+            ("x-requests-used", "used"),
+            ("x-requests-last", "last_request_credits"),
+        ]:
+            value = response.headers.get(header, "")
+            if value.isdigit():
+                quota[name] = int(value)
+        retry = response.headers.get("retry-after", "")
+        self.last_health = {
+            "http_status": response.status_code,
+            "quota": quota or None,
+            "retry_after_seconds": min(86400, int(retry)) if retry.isdigit() else None,
+        }
         if response.status_code != 200:
             # Provider messages may echo keys or URLs; retain only known error codes.
             codes = {

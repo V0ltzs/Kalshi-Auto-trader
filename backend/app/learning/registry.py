@@ -244,6 +244,11 @@ class ModelRegistry:
                     raise DataUnavailable("Promotion/rollback associated data integrity failed")
             evidence = json.loads(row.evidence)
             if action == "approve":
+                forward_gate = getattr(self, "forward_gate", None)
+                if forward_gate is not None and not forward_gate(version):
+                    raise LearningRejected(
+                        "Phase 7 primary and untouched final forward evidence is insufficient"
+                    )
                 if (
                     row.status != "recommended"
                     or not evidence.get("recommended")

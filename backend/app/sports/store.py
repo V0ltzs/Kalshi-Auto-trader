@@ -56,13 +56,13 @@ class SportsStore:
                 )
             )
 
-    def failure(self, source, message):
+    def failure(self, source, message, metadata=None):
         with self.sessions.begin() as session:
             session.add(
                 FeedRun(
                     source=source,
                     observed_at=utcnow(),
-                    metadata_json=json.dumps({"status": "unavailable", "error": message}),
+                    metadata_json=json.dumps({"status": "unavailable", "error": message, **(metadata or {})}),
                 )
             )
 

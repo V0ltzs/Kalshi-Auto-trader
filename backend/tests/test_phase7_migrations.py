@@ -8,8 +8,8 @@ import pytest
 from app.database import Account
 from app.migrations import DIRECTORY, MigrationError, upgrade
 from app.paper import PaperEngine
-from phase7_helpers import durable_db  # noqa: F401
 from sqlalchemy import inspect, select, text
+from sqlalchemy.exc import DBAPIError
 
 
 def test_repeatable_adoption_preserves_financial_records(durable_db):
@@ -49,7 +49,7 @@ def test_failed_ddl_revision_rolls_back_without_destroying_data(durable_db, tmp_
         "postgresql": ["CREATE TABLE phase7_interrupted(id INTEGER)", "THIS IS INVALID SQL"],
     }
     (directory / "0003_failed.json").write_text(json.dumps(migration))
-    with pytest.raises(Exception):
+    with pytest.raises(DBAPIError):
         upgrade(engine, directory)
     assert "phase7_interrupted" not in inspect(engine).get_table_names()
     with sessions() as s:

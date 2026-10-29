@@ -13,6 +13,7 @@ from pathlib import Path
 from sqlalchemy import func, select
 
 from ..domain import utcnow
+from ..forward.schema import TrainingControl
 from ..sports.types import Game
 from ..valuation import aware
 from .data import freeze, record_observation, snapshot
@@ -84,6 +85,9 @@ class LearningService:
             engine, sessions, Path(settings.research_directory) / "models", settings.learning_enabled, clock
         )
         self.registry.bootstrap(forecasts.metadata)
+        with self.registry.tx() as s:
+            if s.get(TrainingControl, 1) is None:
+                s.add(TrainingControl(id=1, enabled=settings.learning_training_enabled))
         self.queue = JobQueue(engine, sessions, settings, clock)
         self.owner = str(uuid.uuid4())
         self.running = False
@@ -151,6 +155,19 @@ class LearningService:
     def enabled(self):
         with self.sessions() as s:
             return bool(s.get(LearningState, 1).enabled)
+
+    def training_enabled(self):
+        with self.sessions() as s:
+            return bool(s.get(TrainingControl, 1).enabled)
+
+    def control_training(self, enabled, actor):
+        with self.registry.tx() as s:
+            s.get(TrainingControl, 1).enabled = enabled
+            if enabled:
+                s.get(LearningState, 1).evaluated_at = None
+            event(s, self.now(), "training_enabled" if enabled else "training_paused", actor=actor)
+        self.signal_work()
+        return self.status()
 
     def control(self, enabled, actor):
         with self.registry.tx() as s:
@@ -282,6 +299,10 @@ class LearningService:
         return [Game.model_validate_json(line).game_id for line in raw.splitlines() if line.strip()]
 
     def schedule(self, league, actor="scheduler", manual=False):
+        if not self.training_enabled():
+            raise LearningRejected(
+                "Training is paused; research collection and paper authority are independent"
+            )
         current = self.registry.current(league)
         if current is None:
             raise LearningRejected("Restore a trusted champion before challenger research")
@@ -358,7 +379,7 @@ class LearningService:
                     pass
             with self.registry.tx() as s:
                 s.get(LearningState, 1).evaluated_at = now
-        if self.enabled():
+        if self.enabled() and self.training_enabled():
             job = self.queue.claim(self.owner)
             if job:
                 await self.run_job(job)
@@ -602,6 +623,7 @@ class LearningService:
             ]
         return {
             "enabled": state.enabled,
+            "training_enabled": self.training_enabled(),
             "worker_alive": bool(state.owner and state.lease_until and aware(state.lease_until) > self.now()),
             "heartbeat": aware(state.heartbeat) if state.heartbeat else None,
             "last_collection": aware(state.collected_at) if state.collected_at else None,

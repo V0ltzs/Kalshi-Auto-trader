@@ -7,8 +7,9 @@ from datetime import timedelta
 from sqlalchemy import select
 
 from ..domain import utcnow
+from ..forward.schema import TrainingControl
 from ..valuation import aware
-from .schema import LearningJob
+from .schema import LearningJob, LearningState
 from .storage import LearningRejected, digest, event, transaction
 
 
@@ -79,6 +80,12 @@ class JobQueue:
                 row.error = "Interrupted training lease expired; previous output fenced"
                 event(s, now, "training_recovered", row.league, job_id=row.id)
             # One local resource slot even across independent queue instances.
+            training = s.get(TrainingControl, 1)
+            research = s.get(LearningState, 1)
+            if (training is not None and not training.enabled) or (
+                research is not None and not research.enabled
+            ):
+                return None
             if s.scalar(select(LearningJob.id).where(LearningJob.status == "running")):
                 return None
             row = s.scalar(

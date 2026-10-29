@@ -7,6 +7,8 @@ from app.domain import Level, Market, utcnow
 from app.paper import PaperEngine
 from app.probability import provisional_consensus
 
+pytest_plugins = ["phase7_helpers"]
+
 
 @pytest.fixture
 def market():

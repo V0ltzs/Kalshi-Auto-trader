@@ -1,5 +1,6 @@
 import re
 import threading
+import time
 from collections import defaultdict
 from datetime import UTC, datetime, timedelta
 from decimal import Decimal
@@ -76,7 +77,12 @@ def synchronized(function):
     @wraps(function)
     def locked(self, *args, **kwargs):
         with self.lock:
-            return function(self, *args, **kwargs)
+            started = time.perf_counter()
+            try:
+                return function(self, *args, **kwargs)
+            finally:
+                if function.__name__ == "for_game":
+                    self.last_prediction_ms = (time.perf_counter() - started) * 1000
 
     return locked
 
@@ -95,6 +101,7 @@ class ForecastService:
         self.by_day = defaultdict(list)
         self.stats = {}
         self.injuries = {}
+        self.last_prediction_ms = None
         self.reload()
 
     @synchronized

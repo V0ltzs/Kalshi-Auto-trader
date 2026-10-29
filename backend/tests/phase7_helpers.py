@@ -11,6 +11,32 @@ from sqlalchemy.engine import make_url
 
 
 @pytest.fixture(params=["sqlite", "postgresql"])
+def recovery_pair(request, tmp_path):
+    if request.param == "sqlite":
+        yield ("sqlite:///" + str(tmp_path / "source.db"), "sqlite:///" + str(tmp_path / "restored.db"))
+        return
+    raw = os.environ.get("TEST_POSTGRES_URL")
+    path = os.environ.get("TEST_POSTGRES_URL_FILE")
+    if path:
+        raw = Path(path).read_text().strip()
+    if not raw:
+        pytest.skip("Explicit PostgreSQL test connection required")
+    url = make_url(raw)
+    admin = create_engine(url, isolation_level="AUTOCOMMIT")
+    names = ["phase7_recovery_" + uuid.uuid4().hex for _ in range(2)]
+    try:
+        with admin.connect() as c:
+            for name in names:
+                c.exec_driver_sql(f'CREATE DATABASE "{name}" TEMPLATE template0')
+        yield tuple(url.set(database=n).render_as_string(hide_password=False) for n in names)
+    finally:
+        with admin.connect() as c:
+            for name in names:
+                c.exec_driver_sql(f'DROP DATABASE IF EXISTS "{name}" WITH (FORCE)')
+        admin.dispose()
+
+
+@pytest.fixture(params=["sqlite", "postgresql"])
 def durable_db(request, tmp_path):
     if request.param == "sqlite":
         engine, sessions = make_database("sqlite:///" + str(tmp_path / "isolated.db"))

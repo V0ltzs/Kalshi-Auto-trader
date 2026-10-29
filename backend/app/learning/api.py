@@ -39,6 +39,10 @@ def router(service, authorize, forecasts, scanner, respond):
     async def collect(actor=Depends(authorize)):
         return respond(await service.collect())
 
+    @api.post("/training-control")
+    def training_control(body: ResearchControl, actor=Depends(authorize)):
+        return respond(service.control_training(body.enabled, actor))
+
     @api.post("/train/{league}")
     def train(league: Literal["NFL", "NBA"], actor=Depends(authorize)):
         return respond(service.schedule(league, actor=actor, manual=True))

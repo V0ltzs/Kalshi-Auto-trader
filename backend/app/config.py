@@ -36,6 +36,7 @@ class Settings(BaseSettings):
     paper_max_slippage: Decimal = Field(default=Decimal(".01"), ge=0, le=Decimal(".03"))
     # Research authority is separate from paper execution and never grants promotion.
     learning_enabled: bool = True
+    learning_training_enabled: bool = True
     learning_poll_seconds: int = Field(default=30, ge=1, le=3600)
     learning_collect_seconds: int = Field(default=21600, ge=60)
     learning_daily_seconds: int = Field(default=86400, ge=60)
@@ -47,3 +48,9 @@ class Settings(BaseSettings):
     learning_max_shadow_models: int = Field(default=4, ge=1, le=4)
     learning_forward_min_games: int = Field(default=100, ge=100)
     learning_forward_min_weeks: int = Field(default=10, ge=10)
+    forward_primary_games: int = Field(default=400, ge=400)
+    forward_primary_weeks: int = Field(default=20, ge=20)
+    forward_holdout_games: int = Field(default=200, ge=200)
+    forward_holdout_weeks: int = Field(default=10, ge=10)
+    backup_directory: str = "./backups"
+    backup_retention: int = Field(default=7, ge=2, le=100)

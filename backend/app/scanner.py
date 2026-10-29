@@ -31,6 +31,7 @@ class Scanner:
         self.analysis_progress = None
         self.consensuses = {}
         self.learning = None
+        self.forward = None
 
     async def refresh(self):
         async with self.lock:
@@ -96,6 +97,8 @@ class Scanner:
                         )
                         if self.learning:
                             self.learning.record_shadow(current, forecast, self.paper)
+                        if self.forward:
+                            self.forward.capture(current, forecast)
                         with self.sessions.begin() as session:
                             session.add(
                                 MarketObservation(

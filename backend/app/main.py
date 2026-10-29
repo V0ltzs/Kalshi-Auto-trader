@@ -14,10 +14,13 @@ from .domain import BotControlRequest, PaperOrderRequest, RiskPolicyRequest, utc
 from .execution import PaperExecution
 from .fee_verification import FeeVerifier
 from .finance import conservative_for, eligible, expected_value, position_size
+from .forward.evaluation import ForwardEvaluation
+from .forward.ledger import ForwardLedger
 from .kalshi import DataUnavailable, KalshiClient
 from .learning.service import LearningService
 from .learning.storage import LearningRejected
 from .ml.service import ForecastService
+from .monitoring import Monitoring
 from .operations import BotController
 from .paper import PaperEngine, RiskRejected
 from .performance import PerformanceService
@@ -51,6 +54,10 @@ def create_app(settings: Settings | None = None, client=None):
         league, actor="authenticated-legacy-training-api", manual=True
     )
     forecasts.reload()
+    forward = ForwardLedger(learning, forecasts)
+    forward_evaluation = ForwardEvaluation(forward, settings)
+    forward_evaluation.register()
+    learning.registry.forward_gate = forward_evaluation.approval_ready
     scanner = Scanner(
         kalshi,
         sessions,
@@ -69,10 +76,15 @@ def create_app(settings: Settings | None = None, client=None):
         settings.paper_max_slippage,
     )
     scanner.learning = learning
+    scanner.forward = forward
     performance = PerformanceService(paper)
     settlement = SettlementService(kalshi, paper, forecasts, sports.store)
     workers = WorkerSuite(
         controller, scanner, settlement, sports, forecasts, settings, provider_refresh=client is None
+    )
+    workers.forward, workers.forward_evaluation = forward, forward_evaluation
+    monitoring = Monitoring(
+        engine, sessions, workers, learning, forecasts, sports, scanner, forward, forward_evaluation
     )
 
     @asynccontextmanager
@@ -91,6 +103,11 @@ def create_app(settings: Settings | None = None, client=None):
     app.state.paper, app.state.scanner = paper, scanner
     app.state.sports, app.state.forecasts = sports, forecasts
     app.state.learning = learning
+    app.state.forward, app.state.forward_evaluation, app.state.monitoring = (
+        forward,
+        forward_evaluation,
+        monitoring,
+    )
     app.state.controller, app.state.execution, app.state.workers = controller, execution, workers
     observation = ObservationService(paper, forecasts, sports, workers)
 
@@ -133,6 +150,40 @@ def create_app(settings: Settings | None = None, client=None):
             "worker_alive": state["worker_alive"],
             "automatic_paper_enabled": state["enabled"],
             "jobs": jobs,
+        }
+
+    @app.get("/api/operations")
+    def operational_status():
+        return respond(monitoring.report())
+
+    @app.get("/api/forward")
+    def forward_status(limit: int = Query(default=50, ge=1, le=200)):
+        return respond(
+            {
+                "counts": forward.counts(),
+                "items": forward.records(limit),
+                "comparisons": forward_evaluation.reports(),
+                "execution_authority": False,
+            }
+        )
+
+    @app.post("/api/forward/evaluate", dependencies=[Depends(authorize)])
+    def forward_evaluate():
+        forward.resolve()
+        forward_evaluation.evaluate()
+        return respond({"counts": forward.counts(), "comparisons": forward_evaluation.reports()})
+
+    from pydantic import BaseModel, ConfigDict, Field
+
+    class Invalidation(BaseModel):
+        model_config = ConfigDict(extra="forbid")
+        reason: str = Field(min_length=3, max_length=500)
+
+    @app.post("/api/forward/{prediction_id}/invalidate")
+    def invalidate_prediction(prediction_id: str, body: Invalidation, actor=Depends(authorize)):
+        return {
+            "event_id": forward.invalidate(prediction_id, body.reason, actor),
+            "prediction_overwritten": False,
         }
 
     @app.get("/api/bot")
