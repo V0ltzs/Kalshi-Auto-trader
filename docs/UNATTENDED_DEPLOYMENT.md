@@ -71,3 +71,14 @@ Paper trading remains optional and OFF on restart. Never reset its halt as a set
 step. All 95% conservative-probability, 2% net ROI, 70% allocation, 30% reserve,
 trade/event/correlation/drawdown limits remain unchanged. No real-money path exists.
 No new forecasts, outcomes, model improvements or profitability are claimed here.
+
+## Validation in this follow-up
+
+The profile was parsed through the actual Settings model and its daily/weekly
+intervals, enabled initial learning/training flags and unchanged 32/100 new-game
+minimums were asserted successfully. Git whitespace checks passed. No persisted
+account or worker control was changed. The selected scheduling/recovery regression
+suite did not complete or emit a result during the bounded attempts in this
+session and was interrupted; no passing test count is claimed for this follow-up.
+Phase 7's previously recorded 324/13 results remain historical evidence, not a
+new run. Repeat the selected tests with bounded BLAS threads on the intended host.
