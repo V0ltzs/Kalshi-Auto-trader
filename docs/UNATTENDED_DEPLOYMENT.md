@@ -82,3 +82,6 @@ suite did not complete or emit a result during the bounded attempts in this
 session and was interrupted; no passing test count is claimed for this follow-up.
 Phase 7's previously recorded 324/13 results remain historical evidence, not a
 new run. Repeat the selected tests with bounded BLAS threads on the intended host.
+
+For the opt-in Oracle Ampere A1 ARM64 profile and private SSH-only access, see
+[Oracle Ubuntu deployment](ORACLE_ARM64.md). Native ARM64 acceptance is required before operation.

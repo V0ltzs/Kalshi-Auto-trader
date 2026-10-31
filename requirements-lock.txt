@@ -13,7 +13,8 @@ iniconfig==2.3.1
 joblib==1.6.0
 narwhals==2.27.1
 numpy==2.5.4
-nvidia-nccl-cu13==2.32.3
+nvidia-nccl-cu13==2.27.7; platform_machine == "aarch64" and sys_platform == "linux"
+nvidia-nccl-cu13==2.32.3; platform_machine == "x86_64" and sys_platform == "linux"
 opentelemetry-api==1.45.1
 packaging==26.3
 pluggy==1.6.0

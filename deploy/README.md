@@ -196,3 +196,6 @@ The native backup service/timer is uninstalled; review its schedule and permissi
 Copy checksummed backups off-host and test a new-target restore. Do not run
 `compose down -v` on a retained deployment. A new container using the same volume
 is not an independent disaster-recovery backup.
+
+For the opt-in Oracle Ampere A1 ARM64 profile and private SSH-only access, see
+[Oracle Ubuntu deployment](../docs/ORACLE_ARM64.md). Native ARM64 acceptance is required before operation.

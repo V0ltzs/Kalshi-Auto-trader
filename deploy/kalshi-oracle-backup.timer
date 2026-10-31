@@ -1,0 +1,10 @@
+[Unit]
+Description=Daily Kalshi backup maintenance window
+
+[Timer]
+OnCalendar=*-*-* 07:00:00 UTC
+Persistent=true
+Unit=kalshi-oracle-backup.service
+
+[Install]
+WantedBy=timers.target

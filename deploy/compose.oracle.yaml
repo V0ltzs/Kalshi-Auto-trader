@@ -1,0 +1,15 @@
+# Opt-in native Ampere A1 profile. Never use this override for an AMD64 host.
+# Keep total steady-state CPU caps within the requested 2 OCPUs, with OS headroom in RAM.
+services:
+  database:
+    platform: linux/arm64
+    cpus: 0.4
+    mem_limit: 1g
+  backend:
+    platform: linux/arm64
+    cpus: 1.5
+    mem_limit: 6g
+  frontend:
+    platform: linux/arm64
+    cpus: 0.1
+    mem_limit: 128m

@@ -128,3 +128,6 @@ The database champion registry is authoritative after initialization. Legacy fil
 The final bounded validation trained four NBA challengers and recorded four shadow snapshots on one shared game. It found no newly finalized games relative to the champion baseline, so the live-source window used an explicit queue request; automatic scheduling is tested separately. No model was promoted, no verified improvement found and no paper trade forced. The four retrospective scores use different windows from the retained champions and do not establish improvement or profit. See [Phase 6 evidence](docs/VALIDATION.md), unresolved quota/injury limits and [deployment instructions](deploy/README.md).
 
 Phase 7 adds [production preparation and prospective validation](docs/PHASE_7.md), an Operations dashboard, PostgreSQL migrations, immutable forward predictions, separate training pause, supervised recovery and [verified backup/restore](docs/BACKUP_RESTORE.md). See [current validation](docs/VALIDATION.md) for executed results and deployment/provider blockers. Paper remains OFF on restart, emergency halts persist, and champion promotion remains manual.
+
+Oracle Always Free ARM64 deployment preparation: [operator guide](docs/ORACLE_ARM64.md)
+and [validation evidence / unverified host checks](docs/ORACLE_ARM64_VALIDATION.md).

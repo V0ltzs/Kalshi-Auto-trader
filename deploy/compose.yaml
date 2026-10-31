@@ -2,7 +2,7 @@ name: kalshi-paper
 services:
   database:
     image: postgres:17-bookworm@sha256:839fbb5a4942a7758dd93e18b42ea5649807491a0545b5eeeb8f0b8bb11857a5
-    platform: linux/amd64
+    platform: ${KALSHI_PLATFORM:-linux/amd64}
     restart: unless-stopped
     environment:
       POSTGRES_USER: postgres
@@ -28,7 +28,7 @@ services:
       context: ..
       dockerfile: deploy/Dockerfile.backend
       secrets: [proxy_ca]
-    platform: linux/amd64
+    platform: ${KALSHI_PLATFORM:-linux/amd64}
     restart: unless-stopped
     env_file: ["${KALSHI_RUNTIME_ENV_FILE:?Set the private runtime env-file path}"]
     environment:
@@ -62,7 +62,7 @@ services:
       context: ..
       dockerfile: deploy/Dockerfile.frontend
       secrets: [proxy_ca]
-    platform: linux/amd64
+    platform: ${KALSHI_PLATFORM:-linux/amd64}
     restart: unless-stopped
     depends_on: [backend]
     ports: ["127.0.0.1:${KALSHI_LOCAL_PORT:-18080}:8080"]

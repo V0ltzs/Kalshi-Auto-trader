@@ -1,0 +1,10 @@
+[Unit]
+Description=Stopped-service Kalshi paper backup (no paper activation)
+Requires=docker.service
+After=docker.service
+
+[Service]
+Type=oneshot
+WorkingDirectory=/opt/kalshi-quant
+ExecStart=/opt/kalshi-quant/deploy/oracle-backup.sh
+UMask=0077
