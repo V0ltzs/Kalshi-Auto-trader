@@ -1,0 +1,158 @@
+{
+  "source": "19ab7eb00e10be278ebce19e5b975035cd7c54c0",
+  "branches": {
+    "main": "d5c6eb516c6c4bd4ce9977e43c32c8903f9c827d",
+    "phase6-autonomous-learning": "8cfa74c05886672eef65bf8be81b2ca29f9f43e6",
+    "phase7-forward-validation": "44b8ece2b026220c4b4c06cbb5c175e8ccba6b7f",
+    "phase7-unattended-readiness": "c7376b07f1b6b06681e66db6515c018bfcc3a9bc",
+    "phase7-oracle-arm64": "19ab7eb00e10be278ebce19e5b975035cd7c54c0"
+  },
+  "dependency_chain_linear": true,
+  "merge_conflicts_at_checked_refs": false,
+  "merges_performed": false,
+  "validation_host": "linux/amd64",
+  "backend": {
+    "passed": 328,
+    "failed": 0,
+    "skipped": 0,
+    "seconds": 38.1,
+    "warning": "Existing Starlette/httpx TestClient deprecation"
+  },
+  "browser": {
+    "passed": 13,
+    "failed": 0,
+    "seconds": 12.0,
+    "scope": "New isolated synthetic SQLite account; background workers disabled"
+  },
+  "frontend_build": {
+    "passed": true,
+    "modules": 620
+  },
+  "ruff": {
+    "passed": true,
+    "files": 106
+  },
+  "prettier_passed": true,
+  "pip_check_passed": true,
+  "trusted_artifacts": {
+    "trusted_champions": {
+      "NFL": {
+        "version": "nfl-sports-results-v3-20261027T181502-bb2d7e8b27-3eb62c07",
+        "artifact_sha256": "87d3cce01108b450db8223fc1e3699f4b025c192bd894106d6be95878408d3ec",
+        "metadata_sha256": "4d58211172a33135121c51c39beb4ec82e9595c354efed8aeefc38c0077aec23",
+        "associated_files_verified": {
+          "training_input": "bb2d7e8b270d37572abaf1f0c08dde007384966e78fe1da989684107a7689f11",
+          "oos_predictions": "76e8dc7968a5ebc3b9890d708955c55c630a453216dfe7cb6dc8306cc0c52424"
+        }
+      },
+      "NBA": {
+        "version": "nba-sports-results-v3-20261027T181506-4b018d30e8-805fa526",
+        "artifact_sha256": "be021ffda032e177dea1d522eb671aef2b0426549e47152b7913946a94583454",
+        "metadata_sha256": "2db4d94d97aa4d2f439de907c5c4b7310f44e4307705e48dd311934378aa9db0",
+        "associated_files_verified": {
+          "training_input": "4b018d30e8efe00f31213572bac82ea3ff0dc734fb08df1e4334760e225bcb39",
+          "oos_predictions": "d7f9e4c6caac7abaf2bd4c8a8833a89e1377bfd650b541750830c0b06ce73f89"
+        }
+      }
+    },
+    "backup": {
+      "trusted_manifest_sha256": "a9642ceb5104b82b2187563e5f831ce619112b8d7dbc063c29ae9ba06bca0b91",
+      "tables": 37,
+      "files": 96,
+      "integrity": "passed"
+    },
+    "restore": {
+      "backup_id": "backup-copy",
+      "manifest_sha256": "a9642ceb5104b82b2187563e5f831ce619112b8d7dbc063c29ae9ba06bca0b91",
+      "tables_verified": 37,
+      "artifacts_verified": 96,
+      "financial_rows_unchanged": true,
+      "paper_authority_off": true,
+      "emergency_halt_preserved": true,
+      "model_hashes_verified": true,
+      "queued_inputs_relocated": 0
+    },
+    "restored_app": {
+      "halt_retained": true,
+      "paper_off": true,
+      "live_disabled": true,
+      "champions_match": true,
+      "workers_disabled": true
+    },
+    "original_backup_untouched": true
+  },
+  "trusted_hashes_match_committed_phase5_phase6_evidence": true,
+  "phase5_bundle_sha256_verified": true,
+  "phase6_snapshot_sha256_verified": true,
+  "synthetic_simulation": {
+    "scope": "SYNTHETIC-LOCAL-READINESS-ONLY",
+    "status": "passed",
+    "wall_seconds": 30.41,
+    "clock": "15 virtual days; NOT a continuous uptime test",
+    "daily_collection": true,
+    "weekly_eligibility": true,
+    "below_threshold": {
+      "NFL": {
+        "status": "insufficient_new_data",
+        "league": "NFL",
+        "new_games": 31,
+        "required": 32
+      },
+      "NBA": {
+        "status": "insufficient_new_data",
+        "league": "NBA",
+        "new_games": 99,
+        "required": 100
+      }
+    },
+    "new_game_floors": {
+      "NFL": 32,
+      "NBA": 100
+    },
+    "completed_experiments": 2,
+    "challengers": 8,
+    "shadow_records": 8,
+    "forward_protocols": 8,
+    "synthetic_prediction_rows": 10,
+    "genuine_prediction_rows": 0,
+    "forward_statuses": [
+      "insufficient_evidence",
+      "insufficient_evidence",
+      "insufficient_evidence",
+      "insufficient_evidence",
+      "insufficient_evidence",
+      "insufficient_evidence",
+      "insufficient_evidence",
+      "insufficient_evidence"
+    ],
+    "unauthenticated_approval": 401,
+    "insufficient_evidence_approval": 409,
+    "actual_promotions": 0,
+    "paper_trades": 0,
+    "halt_retained": true,
+    "restart_token_fencing": true,
+    "persisted_pauses": true,
+    "profitability_supported": false,
+    "provider_requests": 0
+  },
+  "original_integrity": {
+    "all_tables_unchanged": 18,
+    "model_files_unchanged": 34,
+    "original_account_started": false
+  },
+  "deployment_performed": false,
+  "paper_activated": false,
+  "trusted_models_promoted": false,
+  "live_enabled": false,
+  "remaining_unverified": [
+    "Native ARM64 build/import/linkage and model parity",
+    "Oracle host provisioning, SSH and free-tier eligibility (postponed)",
+    "Host reboot, actual backup timer, off-host storage and sustained coverage",
+    "Current sportsbook quota, licensed injury entitlement and production provider access",
+    "Meaningful genuine forward cohorts; calibration and profitability after costs"
+  ],
+  "interrupted_attempts": [
+    "First synthetic simulation stalled in restricted sandbox and was terminated; isolated rerun with local process/event-loop access passed."
+  ],
+  "existing_simulation_directory_refused": true
+}
