@@ -5,6 +5,7 @@ After=docker.service
 
 [Service]
 Type=oneshot
+EnvironmentFile=-/etc/kalshi-paper/backup.env
 WorkingDirectory=/opt/kalshi-quant
 ExecStart=/opt/kalshi-quant/deploy/oracle-backup.sh
 UMask=0077

@@ -91,7 +91,7 @@ class BotController:
         now = self.paper.now()
         with self.paper.transaction() as session:
             row = session.get(BotState, 1)
-            if not row or row.owner != self.owner:
+            if not row or (enabled and row.owner != self.owner):
                 raise RiskRejected("No owned paper worker; restart backend safely")
             if enabled:
                 if session.get(Account, 1).halted:
@@ -105,7 +105,7 @@ class BotController:
                 row.enabled, row.reason = True, "User authorized automatic PAPER trading"
             else:
                 revoke(session, now, "User STOP: automatic paper trading OFF")
-            if interval is not None:
+            if interval is not None and row.owner == self.owner:
                 row.interval = interval
             session.add(Audit(timestamp=now, action="paper_bot_control", detail=row.reason))
         self.blocked = not enabled

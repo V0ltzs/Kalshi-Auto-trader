@@ -4,11 +4,12 @@ import secrets
 from contextlib import asynccontextmanager
 from decimal import Decimal
 
-from fastapi import Depends, FastAPI, Header, HTTPException, Query
+from fastapi import Depends, FastAPI, Header, HTTPException, Query, Request
 from fastapi.encoders import jsonable_encoder
 from fastapi.responses import JSONResponse
 from sqlalchemy import select
 
+from .admin_limits import AdminLimits, is_stopping
 from .config import Settings
 from .database import PaperAttempt, make_database
 from .domain import BotControlRequest, PaperOrderRequest, RiskPolicyRequest, utcnow
@@ -121,12 +122,26 @@ def create_app(settings: Settings | None = None, client=None):
     app.state.controller, app.state.execution, app.state.workers = controller, execution, workers
     observation = ObservationService(paper, forecasts, sports, workers)
 
-    def authorize(authorization: str | None = Header(default=None)):
+    admin_limits = AdminLimits()
+    app.state.admin_limits = admin_limits
+
+    async def authorize(request: Request, authorization: str | None = Header(default=None)):
         if len(settings.control_token) < 24:
             raise HTTPException(503, "Set CONTROL_TOKEN to at least 24 characters before using controls")
         supplied = (authorization or "").removeprefix("Bearer ")
         if not secrets.compare_digest(supplied, settings.control_token):
+            retry = admin_limits.retry_after("failure")
+            if retry:
+                raise HTTPException(
+                    429, "Administrative authentication rate limit", headers={"Retry-After": str(retry)}
+                )
             raise HTTPException(401, "Valid control token required")
+        if not await is_stopping(request):
+            retry = admin_limits.retry_after("mutation")
+            if retry:
+                raise HTTPException(
+                    429, "Administrative mutation rate limit", headers={"Retry-After": str(retry)}
+                )
         return "control-token:" + hashlib.sha256(supplied.encode()).hexdigest()[:16]
 
     from .learning.api import router as learning_router
