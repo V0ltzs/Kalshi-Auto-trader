@@ -1,0 +1,184 @@
+{
+  "validated_code_commit": "c44ed7c36f759476c8aab54b34c624319b24b7b6",
+  "source_baseline": "dd10cdc7b1e415261ba7847148a9a7e0650be973",
+  "branch": "final-predeployment-readiness",
+  "dependencies": {
+    "main": "d5c6eb516c6c4bd4ce9977e43c32c8903f9c827d",
+    "phase6-autonomous-learning": "8cfa74c05886672eef65bf8be81b2ca29f9f43e6",
+    "phase7-forward-validation": "44b8ece2b026220c4b4c06cbb5c175e8ccba6b7f",
+    "phase7-unattended-readiness": "c7376b07f1b6b06681e66db6515c018bfcc3a9bc",
+    "phase7-oracle-arm64": "19ab7eb00e10be278ebce19e5b975035cd7c54c0",
+    "phase7-local-readiness-review": "dd10cdc7b1e415261ba7847148a9a7e0650be973"
+  },
+  "backend": {
+    "passed": 335,
+    "failed": 0,
+    "skipped": 0,
+    "seconds": 76.1,
+    "warning": "Existing upstream Starlette/httpx TestClient deprecation"
+  },
+  "browser": {
+    "passed": 13,
+    "failed": 0,
+    "seconds": 41.9,
+    "scope": "Isolated synthetic paper account; no trusted model promotion"
+  },
+  "frontend_build": {
+    "passed": true,
+    "modules": 620,
+    "vite": "6.4.6"
+  },
+  "checks": {
+    "ruff_lint": true,
+    "ruff_format_files": 109,
+    "prettier": true,
+    "pip_check": true,
+    "shell_syntax": true,
+    "systemd_syntax_with_test_substitutions": true
+  },
+  "security": {
+    "python_amd64_known_vulnerabilities": 0,
+    "python_arm64_known_vulnerabilities": 0,
+    "npm_known_vulnerabilities": 0,
+    "patched_advisory": "GHSA-8g5g-mxqh-grgj",
+    "os_image_scan_performed": false
+  },
+  "arm64": {
+    "wheels": 39,
+    "dependency_closure": true,
+    "compose_private": true,
+    "cpu_caps": 2,
+    "native_execution": false,
+    "base_indexes": [
+      "nginx:stable-alpine@sha256:0e52bd054126cdc040b1276c0af347aeb02a41b9cfe305d6094767ac30e97949",
+      "node:22-bookworm-slim@sha256:4b150b48b4116e2a22f2c39cc27025fbf4f153e2078fd3b14d159fdb5c7279da",
+      "postgres:17-bookworm@sha256:839fbb5a4942a7758dd93e18b42ea5649807491a0545b5eeeb8f0b8bb11857a5",
+      "python:3.12-slim-bookworm@sha256:e697c81897302a4c4333bade000d98038fbb21eb064f8ee1fd42d02ebcd9d337"
+    ],
+    "dockerfile_check_only": true,
+    "native_build_or_execution": false
+  },
+  "assets": {
+    "champions": {
+      "NFL": {
+        "version": "nfl-sports-results-v3-20261027T181502-bb2d7e8b27-3eb62c07",
+        "artifact_sha256": "87d3cce01108b450db8223fc1e3699f4b025c192bd894106d6be95878408d3ec",
+        "metadata_sha256": "4d58211172a33135121c51c39beb4ec82e9595c354efed8aeefc38c0077aec23"
+      },
+      "NBA": {
+        "version": "nba-sports-results-v3-20261027T181506-4b018d30e8-805fa526",
+        "artifact_sha256": "be021ffda032e177dea1d522eb671aef2b0426549e47152b7913946a94583454",
+        "metadata_sha256": "2db4d94d97aa4d2f439de907c5c4b7310f44e4307705e48dd311934378aa9db0"
+      }
+    },
+    "restore": {
+      "backup_id": "backup-copy-history",
+      "manifest_sha256": "a9642ceb5104b82b2187563e5f831ce619112b8d7dbc063c29ae9ba06bca0b91",
+      "tables_verified": 37,
+      "artifacts_verified": 96,
+      "financial_rows_unchanged": true,
+      "paper_authority_off": true,
+      "emergency_halt_preserved": true,
+      "model_hashes_verified": true,
+      "queued_inputs_relocated": 0
+    },
+    "ledger": {
+      "verified_payloads": 12,
+      "promotion_events_found": 0,
+      "champion_generations": 1
+    },
+    "original_backup_unchanged": true,
+    "restored_app_halted_off": true
+  },
+  "original_integrity": {
+    "tables_unchanged": 18,
+    "model_files_unchanged": 34,
+    "original_started": false
+  },
+  "synthetic_workflow": {
+    "scope": "SYNTHETIC-LOCAL-READINESS-ONLY",
+    "status": "passed",
+    "wall_seconds": 83.09,
+    "clock": "15 virtual days; NOT a continuous uptime test",
+    "daily_collection": true,
+    "weekly_eligibility": true,
+    "below_threshold": {
+      "NFL": {
+        "status": "insufficient_new_data",
+        "league": "NFL",
+        "new_games": 31,
+        "required": 32
+      },
+      "NBA": {
+        "status": "insufficient_new_data",
+        "league": "NBA",
+        "new_games": 99,
+        "required": 100
+      }
+    },
+    "new_game_floors": {
+      "NFL": 32,
+      "NBA": 100
+    },
+    "completed_experiments": 2,
+    "challengers": 8,
+    "shadow_records": 8,
+    "forward_protocols": 8,
+    "synthetic_prediction_rows": 10,
+    "genuine_prediction_rows": 0,
+    "forward_statuses": [
+      "insufficient_evidence",
+      "insufficient_evidence",
+      "insufficient_evidence",
+      "insufficient_evidence",
+      "insufficient_evidence",
+      "insufficient_evidence",
+      "insufficient_evidence",
+      "insufficient_evidence"
+    ],
+    "unauthenticated_approval": 401,
+    "insufficient_evidence_approval": 409,
+    "actual_promotions": 0,
+    "paper_trades": 0,
+    "halt_retained": true,
+    "restart_token_fencing": true,
+    "persisted_pauses": true,
+    "profitability_supported": false,
+    "provider_requests": 0
+  },
+  "phase4_pr_review": {
+    "number": 1,
+    "head": "5af8d37c58a8d573ec31a0cadb548ee06a916104",
+    "open_state_confirmed": false,
+    "modified": false,
+    "merged": false,
+    "dry_run_conflicting_paths": 14,
+    "current_global_stop_equivalence_fixed": true
+  },
+  "pull_request": {
+    "created": false,
+    "reason": "GitHub API Forbidden; manual creation route prepared",
+    "manual_url": "https://github.com/V0ltzs/Kalshi-Auto-trader/compare/main...final-predeployment-readiness?expand=1"
+  },
+  "production": {
+    "deployed": false,
+    "resources_created": false,
+    "paper_activated": false,
+    "halt_cleared": false,
+    "live_enabled": false,
+    "actual_model_promotions": 0,
+    "uptime_verified": false
+  },
+  "limitations": [
+    "Native Oracle ARM64 execution and resource/free-tier eligibility unverified",
+    "Off-host export, scheduled host timer, reboot and independent-host restore unverified",
+    "Current licensed data quota/production injury entitlement not retested",
+    "Genuine forward evidence and high-confidence calibration remain insufficient; profitability unsupported",
+    "Old code-bound challenger safety/approval evidence must be renewed without modifying frozen artifacts"
+  ],
+  "initial_failures": [
+    "Sandbox proxy denied dependency audits; allowed proxied escalated retries succeeded",
+    "Fresh npm audit found one moderate Vite advisory; 6.4.6 patch resolved it",
+    "Expanded backup tests initially had two fixture failures (temporary-path substring and inherited umask); corrected, all 335 passed"
+  ]
+}

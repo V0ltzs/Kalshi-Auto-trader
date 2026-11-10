@@ -1,26 +1,62 @@
-# Phase 7 validation — October 29, 2026
+# Current validation — final pre-deployment milestone
 
-Development branch: `phase7-forward-validation`, starting at Phase 6 `8cfa74c05886672eef65bf8be81b2ca29f9f43e6`. Phase 6 was not merged into main at verification; this branch depends on it. Main was not modified. Previous evidence is preserved in [VALIDATION_PHASE6.md](VALIDATION_PHASE6.md).
+Validated implementation commit: `c44ed7c36f759476c8aab54b34c624319b24b7b6`.
+Branch: `final-predeployment-readiness`, containing all required Phase 6/7,
+unattended, ARM64 and local-readiness commits. See [final report](FINAL_READINESS.md).
+The final documentation commit/hash is reported in the handoff; use `git rev-parse
+HEAD` for the current checkout. No merge or deployment occurred.
 
-- Complete backend suite: **324 passed**, zero failed/skipped, including real PostgreSQL variants. One upstream Starlette/httpx deprecation warning remains.
-- Browser suite: **13 passed**, including isolated explicitly synthetic CI artifact setup; prior restored-model browser checks also passed.
-- Production frontend: **620 modules**, TypeScript/Vite passed. Ruff lint/format passed for 101 files; dependency consistency passed.
-- npm and pinned Python dependency audits report no known vulnerabilities after patching PostCSS selector-parser, certifi and pytest/asyncio compatibility dependencies. This is not an OS-image security certification.
-- Final real-source observation: **78.5 seconds**, two scan cycles, **12 genuine prediction records across two games**, **zero resolved forward predictions**. Repeated targets/models are not independent games.
-- Actual PostgreSQL interruption, halt persistence, graceful supervised process exit/restart and fresh-process recovery passed. A backup restored **37 tables and 96 artifacts** into an isolated database; financial fingerprints and champions matched.
-- Original account/trade/risk rows match the separate pre-Phase-7 backup. Original cash/allocation/reserve remain $1,000/$700/$300, emergency halt set, zero trades. No original account was migrated or reset.
-- Both final container images built successfully. **Final Compose startup was blocked by a subsequent environment permission change: Docker socket operation not permitted.** A fully running final packaged stack was not verified. Native PostgreSQL/process validation is separate evidence.
+| Check | Fresh result |
+| --- | --- |
+| Backend, including real isolated PostgreSQL | **335 passed**, 0 failed/skipped; 76.10s |
+| Chromium browser suite after Vite patch | **13 passed**; 41.9s |
+| React/TypeScript/Vite production build | Passed; 620 modules, Vite 6.4.6 |
+| Ruff lint / format | Passed; 109 files |
+| Prettier / pip consistency / shell syntax | Passed |
+| Backup unit syntax with local path/dependency substitutions | Passed; not installed |
+| AMD64 Python / ARM64 Python / npm audits | **0 known dependency vulnerabilities** |
+| ARM64 wheels and active dependency closure | 39 exact wheels downloaded; passed |
+| Pinned base indexes / Dockerfile ARM64 check-only | All four indexes and both checks passed |
+| Trusted model/input/out-of-sample hashes | Passed; unchanged NFL/NBA champions |
+| Retained backup restore into new PostgreSQL DB | 37 tables / 96 artifacts verified |
+| Prediction ledger / promotion history | 12 payload hashes verified; generation 1, zero approval/rollback events |
+| Original account / model files | All 18 tables / 34 files unchanged |
 
-Initial failures are retained: a transient model-reload monitoring race was fixed with synchronized readiness checks and a regression test. Later repeated Docker VFS builds exhausted the development disk, causing verification backup failure. Only owned unused build cache and obsolete images were cleared, preserving all volumes, code and records. Docker dependency layers were consolidated; disk monitoring and a 1 GiB training-claim floor were added. Final native validation passed after cleanup. A successful earlier 80.1-second run is not an additional independent sample.
+New coverage adds two administrative limiter tests, SQLite/PostgreSQL global STOP
+replacement tests and three backup configuration/export/retention cases to the
+previous 328-test baseline. STOP/OFF remains authenticated and usable under rate
+saturation. Stale owners can STOP without taking ownership or changing the new
+owner's scan interval; START remains fenced. Emergency halt, duplicate orders,
+settlement, drawdown, correlated exposure, worker/restart and scheduler protections
+remain covered. No test was removed or safeguard disabled.
 
-NFL champion: **855 games, 63.45% accuracy, Brier 0.225225, log loss 0.641778**. NBA: **3,944 games, 65.99%, 0.211824, 0.611658**. Champions remain unchanged. Four retained NBA challenger protocols all report insufficient evidence. No actual promotion, rollback, new Phase 7 fit or verified improvement occurred. Historical executable profitability remains unmeasurable.
+The isolated synthetic workflow passed in 83.09s using 15 virtual days. It checked
+daily collection, weekly eligibility, rejection at 31 NFL / 99 NBA and acceptance
+at unchanged 32/100 floors; two actual offline experiments registered eight
+challengers and eight shadow records. Ten synthetic prediction rows remained
+excluded from genuine forward evidence. All eight forward reviews were insufficient;
+manual approval attempts returned 401/409. Restart fenced stale job tokens and
+preserved pauses, halt and PAPER OFF. Zero provider requests, trades or promotions.
+This is lifecycle validation, not elapsed multiweek observation or profitability.
 
-All financial protections remain: 95% conservative probability, 2% net ROI, 70% original allocation, 30% reserve, 1% trade risk, 3% correlated event/game/team-week exposure and 5% daily drawdown. Live execution remains absent. Research never clears a halt or starts paper authority.
+Initial audit access failed in the default sandbox; allowed proxied retries
+succeeded. The fresh npm audit found GHSA-8g5g-mxqh-grgj in Vite 6.4.4; patching
+to 6.4.6 cleared it. The expanded suite initially reported 333 passes/two new test
+fixture failures: a substring matched `start` in a temporary directory name, and
+an inherited restrictive umask defeated an intended insecure-permission fixture.
+Both fixtures were corrected, preserving their assertions; final 335 passed.
+One existing upstream Starlette/httpx TestClient deprecation warning remains.
 
-Configured licensed keys do not establish entitlement: Odds API requests remain quota-blocked; SportsDataIO production injury access remains unconfirmed. Public results/schedules and read-only Kalshi books work. No missing injuries, odds or outcomes were invented.
+Native ARM64 build/import/linkage/prediction tests, OS-image vulnerability scanning,
+hosted CI status, actual Oracle startup/reboot, off-host exports/restores and
+sustained coverage remain unverified. No provider API was exercised in this
+milestone; current quota and injury entitlement require fresh authorized checks.
+New runtime code invalidates old code-bound challenger approval evidence; never
+edit frozen reports to bypass that gate. Artifact hashes remain unchanged.
 
-Dedicated hosting, off-host backups, independent-machine restoration, sustained 7/14/30-day operation, production reboot/disk-full behavior and sufficiently resolved prospective cohorts remain unproven. The private demonstration backup remains under ignored research/; preserve it independently before replacing this workspace. Final image runtime verification requires Docker socket access restored through environment settings.
-
-See [Phase 7](PHASE_7.md), [recovery runbook](BACKUP_RESTORE.md), [providers](PROVIDER_CONFIGURATION.md), [summary](reports/phase7_validation.json), [actual run](reports/phase7_operational.json), and [initial failures](reports/phase7_initial_failures.json). Formal comparison requires 400 games/20 weeks plus a separate 200-game/10-week final holdout and all prior safety checks, followed by explicit manual approval. Current evidence supports no superiority or profitability claim.
-
-For sustained operation: review the Phase 6 dependency; provision a private dedicated supervised PostgreSQL host; restore matching trusted DB/artifacts with paper OFF and halt intact; verify provider quota/entitlement and monitoring; intentionally enable bounded training; then accumulate genuinely issued/resolved forward evidence. Never merge or promote automatically.
+[Machine evidence](reports/final_readiness.json),
+[AMD64 dependency audit](reports/final_python-audit.json),
+[ARM64 dependency audit](reports/final_arm64-audit.json),
+[npm audit](reports/final_npm-audit-patched.json).
+Historical [Phase 7 validation](VALIDATION_PHASE7.md), [local review](LOCAL_READINESS.md)
+and [ARM64 preparation](ORACLE_ARM64_VALIDATION.md) remain preserved separately.

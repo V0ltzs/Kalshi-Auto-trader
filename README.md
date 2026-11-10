@@ -4,6 +4,11 @@ NFL/NBA sports research, independent calibrated win models, and safeguarded pape
 
 The authoritative requirements are [PROJECT_SPECIFICATIONS.md](docs/PROJECT_SPECIFICATIONS.md). Phase 2–3 design is in [PHASE_2_3.md](docs/PHASE_2_3.md); archived probability-tail results and historical replay are in [RESEARCH_EXECUTION.md](docs/RESEARCH_EXECUTION.md). Autonomous paper operation is in [PHASE_4.md](docs/PHASE_4.md). Current model restoration, comparisons, observation-only watchlists, data limitations and trusted reproduction commands are in [PHASE_5.md](docs/PHASE_5.md). Autonomous scheduling, shadow challengers, manual champion approval and recovery are in [PHASE_6.md](docs/PHASE_6.md). See [VALIDATION.md](docs/VALIDATION.md) for executed checks.
 
+Current pre-deployment milestone: [readiness report](docs/FINAL_READINESS.md),
+[validation](docs/VALIDATION.md), and [Oracle checklist](docs/FINAL_DEPLOYMENT_CHECKLIST.md).
+All Phase 6/7 dependencies are included on `final-predeployment-readiness` for review.
+Deployment and merge await owner approval; no persistent-host operation is claimed.
+
 ## Install and start
 
 Requires Python 3.12+, Node 22+, and npm:
@@ -20,7 +25,7 @@ cd frontend
 npm run dev
 ```
 
-The frontend proxies `/api` to port 8000. Both development servers bind to loopback. Health is `/api/health`; API documentation is `/docs`. Production deployment still needs HTTPS, multi-user authentication, and deployment hardening.
+The frontend proxies `/api` to port 8000. Both development servers bind to loopback. Health is `/api/health`; API documentation is `/docs`. Production access uses the prepared SSH-only private deployment profile; any HTTPS ingress needs separately reviewed authentication and TLS. Follow the host acceptance checklist before operation.
 
 Backend jobs start independently of the browser. **Automatic paper trading always starts OFF**, including after a crash/restart. Enter the control token and explicitly START only when all risk/data conditions permit. Existing emergency halts are never automatically cleared. Run exactly one backend process per account/database; see the [persistent service template](deploy/README.md).
 

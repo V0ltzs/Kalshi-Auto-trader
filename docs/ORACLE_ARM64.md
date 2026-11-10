@@ -1,7 +1,7 @@
 # Oracle Always Free Ampere A1: deployment preparation
 
-This is an **unactivated deployment candidate**, based on `phase7-unattended-readiness`
-`c7376b0`. Phase 6/7 remain dependencies; nothing is merged into main. The target
+This is an **unactivated deployment candidate**, based on `phase7-local-readiness-review`
+`dd10cdc`. Phase 6/7 remain dependencies; nothing is merged into main. The target
 is Ubuntu 24.04 ARM64, VM.Standard.A1.Flex, **2 OCPUs / 12 GB RAM**. No Oracle
 resources were created and no production service was started. Obtain owner approval
 before provisioning or deployment. Native ARM64 acceptance below remains mandatory.
@@ -49,7 +49,7 @@ sudo apt-get update
 sudo apt-get install -y docker.io docker-compose-v2 git python3 ca-certificates openssl curl
 sudo systemctl enable --now docker
 sudo install -d -m 0755 -o ubuntu -g ubuntu /opt/kalshi-quant
-git clone --branch phase7-oracle-arm64 --single-branch https://github.com/V0ltzs/Kalshi-Auto-trader.git /opt/kalshi-quant
+git clone --branch final-predeployment-readiness --single-branch https://github.com/V0ltzs/Kalshi-Auto-trader.git /opt/kalshi-quant
 cd /opt/kalshi-quant
 git status --short --branch
 git rev-parse HEAD          # compare with the reviewed commit, then pin it:
@@ -286,3 +286,42 @@ production artifacts or enable background workers for browser fixtures. Hosted C
 and ARM64 browser tests have not been run by this preparation.
 
 Local preparation results and failed attempts are recorded in [validation evidence](ORACLE_ARM64_VALIDATION.md).
+
+## Final milestone additions
+
+Follow the numbered [deployment checklist](FINAL_DEPLOYMENT_CHECKLIST.md) and
+[current readiness report](FINAL_READINESS.md); earlier counts are historical.
+After restoration and before workers start, explicitly validate migrations:
+
+```sh
+sudo ./deploy/oracle-compose.sh run --rm --no-deps backend python scripts/migrate.py --require-postgresql
+```
+
+Admin mutations are limited to 60/minute, bad authentication to 20/minute. Valid
+emergency STOP and explicit OFF remain available even when limits are exhausted;
+all require authentication. Status polling stays read-only. A stale/replaced
+backend can STOP the current owner but cannot START or change its scan interval.
+Keep the existing one-worker deployment and private loopback ingress.
+
+The optional backup unit accepts `/etc/kalshi-paper/backup.env` (mode 0600):
+
+```text
+KALSHI_BACKUP_PRUNE_VERIFIED=false
+KALSHI_BACKUP_EXPORT_DIRECTORY=
+```
+
+Leave exports empty until you have an existing private destination. For an existing
+free off-host filesystem mount, verify the mount and remote identity first, then
+set its existing mode-0700 export directory. The wrapper copies backups after a
+successful backup and fails visibly on export errors, while restarting only a
+previously running backend. A local directory or mounted local disk is not an
+independent off-host backup. Check hashes after transfer and test a new-target
+restore; no successful export or independent-machine restore is claimed here.
+Pruning remains opt-in and applies only to restore-verified backup snapshots,
+using BACKUP_RETENTION with a floor of two; it never deletes financial history.
+No new paid storage, backup subscription or remote host is provisioned.
+
+Runtime hardening changes the code-bound safety fingerprint. Existing artifact
+hashes remain intact, but old challenger safety/approval evidence may be stale.
+Do not edit old evidence or promote to bypass it: run a fresh bounded eligible
+experiment under the new code, then collect required genuine forward evidence.

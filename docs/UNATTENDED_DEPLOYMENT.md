@@ -1,5 +1,9 @@
 # Unattended operation readiness
 
+Current results and remaining host gates: [final milestone](FINAL_READINESS.md)
+and [validation](VALIDATION.md). The earlier profile-only validation below is
+historical. The daily/weekly profile is prepared, not activated on a persistent host.
+
 Verified against remote refs: main d5c6eb5, Phase 6 8cfa74c, Phase 7 44b8ece.
 Phase 6 and Phase 7 are unmerged. This follow-up branch depends on Phase 7;
 no merge, reset, original-account startup or control-state modification occurred.
@@ -39,7 +43,7 @@ requires meaningful new final-game data; timer expiry alone does not justify a f
 1. Review Phase 6 and Phase 7 branch dependencies. Merge only through your explicit
    approval, or deploy a reviewed pinned Phase 7/follow-up commit. Do not deploy
    the older main while expecting Phase 7 behavior.
-2. Provide a dedicated persistent Linux/amd64 host with Docker/Compose or the native
+2. Provide an approved persistent Linux host (AMD64 or the Oracle ARM64 override) with Docker/Compose or the native
    service supervisor. No host/SSH/cloud identity was configured for this task.
 3. Copy the unattended profile outside Git into a private runtime file. Supply a
    new strong control token, separate PostgreSQL app/admin password files, and the
@@ -85,3 +89,23 @@ new run. Repeat the selected tests with bounded BLAS threads on the intended hos
 
 For the opt-in Oracle Ampere A1 ARM64 profile and private SSH-only access, see
 [Oracle Ubuntu deployment](ORACLE_ARM64.md). Native ARM64 acceptance is required before operation.
+
+## Current control and backup hardening
+
+Administrative mutation requests share a bounded 60-per-minute process-local
+limit; failed authentication has a separate 20-per-minute limit. Responses include
+429/Retry-After. Valid authenticated emergency STOP, scanner STOP and explicit
+paper/research/training OFF bypass mutation throttling. Authentication remains
+required. GET status polling is unaffected. Deployment uses one backend process.
+A replaced backend may issue global STOP without taking ownership; only the
+current owner can START. STOP cancels pending requests and preserves the halt.
+
+The optional backup timer reads `/etc/kalshi-paper/backup.env`. Exports require an
+existing absolute mode-0700 directory; configure an existing private off-host mount
+only after verifying its identity and availability. A local folder is not off-host
+recovery. `KALSHI_BACKUP_EXPORT_DIRECTORY` defaults empty, so no transfer occurs.
+`KALSHI_BACKUP_PRUNE_VERIFIED` defaults false. If explicitly true, the existing
+recovery CLI applies BACKUP_RETENTION only to backups already verified by restore,
+keeping at least two. No financial/model/journal records are pruned. Verify copied
+manifests and perform an independent restoration. No timer, export or pruning was
+activated during this milestone.

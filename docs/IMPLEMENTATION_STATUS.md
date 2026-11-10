@@ -1,5 +1,14 @@
 # Implementation status
 
+Current milestone: [final readiness](FINAL_READINESS.md). Phase 6/7 and ARM64
+preparation are consolidated on `final-predeployment-readiness` for review.
+The latest validation supersedes historical counts below. Production remains
+unstarted; all trusted models, original records and halts remain intact.
+Administrative rate limits preserve authenticated STOP/OFF access, and a replaced
+controller can STOP the current owner while START remains ownership-fenced.
+Vite is patched to 6.4.6. Optional private backup export and verified-only pruning
+are prepared but not activated. See [validation](VALIDATION.md).
+
 Phase 1–3 functionality remains implemented: FastAPI, React, read-only Kalshi
 scanning, Decimal fees/EV, fixed virtual allocation/reserve, paper ledger,
 correlated exposure and executable-liquidation drawdown protection, actual NFL/NBA
@@ -30,7 +39,9 @@ results and added trusted export/restore, frozen-input reproduction, nested
 chronological candidate comparison and a promotion guard. Both candidates failed
 to establish improvement, so established ensembles remain active. All held-out
 prediction bytes reproduced in fresh processes; the unavailable original binaries
-were not recovered. Background workers never retrain or use market-price fallback.
+were not recovered. The Phase 5 workers did not retrain. Current Phase 6 research schedules bounded
+challengers only after eligibility; no worker automatically promotes a champion
+or substitutes market prices for independent probabilities.
 
 The Odds API index returns 200 but NFL/NBA odds return `401 OUT_OF_USAGE_CREDITS`.
 SportsDataIO Teams/Players return 200, but production/historical point-in-time
